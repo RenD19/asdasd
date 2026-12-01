@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jejak Parabola</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+body { margin: 0; }
+/* Layout: one game screen (canvas world) on top, a field-notebook panel below that changes with the game state. Single dark-teal look taken from the adventurer's tunic and scarf. */
+:root {
+  --ink: #0f1d21;
+  --panel: #17292e;
+  --panel-2: #1f363c;
+  --line: #2f4c53;
+  --sand: #f1e3c6;
+  --muted: #a9bcb6;
+  --scarf: #e0533f;
+  --gold: #e8c040;
+  --teal: #4fb3a6;
+  --ok: #7fd18b;
+  --f-display: "Pixelify Sans", "Courier New", monospace;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-math: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+[hidden] { display: none !important; }
+html, body { background: var(--ink); color: var(--sand); }
+body { font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
+.app { max-width: 1120px; margin: 0 auto; padding-block: 14px 28px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 12px; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.brand { font-family: var(--f-display); font-weight: 700; font-size: 26px; letter-spacing: .5px; margin: 0; line-height: 1.1; }
+.brand span { color: var(--gold); }
+.status { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.stage-label { font-family: var(--f-display); font-size: 15px; color: var(--muted); }
+.stage-label b { color: var(--sand); font-weight: 500; }
+.pips { display: flex; gap: 4px; align-items: center; }
+.pip { width: 12px; height: 12px; border: 2px solid var(--line); background: transparent; }
+.pip.done { background: var(--teal); border-color: var(--teal); }
+.pip.now { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 30%, transparent); }
+.pip-gap { width: 6px; }
+
+.stage-wrap { position: relative; width: 100%; max-width: 100%; aspect-ratio: 16 / 9; max-height: 62vh; min-height: 230px; border: 3px solid #000; outline: 3px solid var(--line); background: #8ccbe2; overflow: hidden; }
+canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(15,29,33,.45); padding: 16px; }
+.card { background: var(--panel); border: 3px solid #000; box-shadow: 0 0 0 3px var(--line), 6px 6px 0 3px rgba(0,0,0,.35); padding: 18px 20px; max-width: 520px; display: grid; gap: 10px; }
+.card h2 { font-family: var(--f-display); font-size: 26px; margin: 0; line-height: 1.15; text-wrap: balance; }
+.card p { margin: 0; color: var(--muted); }
+.toast { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: var(--panel); border: 2px solid #000; box-shadow: 0 0 0 2px var(--line); padding: 6px 14px; font-family: var(--f-display); font-size: 16px; white-space: nowrap; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; }
+
+button { font: inherit; cursor: pointer; }
+.btn { font-family: var(--f-display); font-weight: 700; font-size: 17px; padding: 9px 18px; border: 3px solid #000; background: var(--scarf); color: #fff; box-shadow: inset 0 -4px 0 rgba(0,0,0,.28); transition: transform .06s; }
+.btn:hover { filter: brightness(1.08); }
+.btn:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 rgba(0,0,0,.28); }
+.btn.ghost { background: var(--panel-2); color: var(--sand); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.panel { background: var(--panel); border: 3px solid #000; outline: 3px solid var(--line); padding: 16px 18px; }
+.puzzle { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 18px 28px; }
+@media (max-width: 760px) { .puzzle { grid-template-columns: minmax(0, 1fr); } }
+.eyebrow { font-family: var(--f-display); font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--teal); margin: 0 0 2px; }
+.h3 { font-family: var(--f-display); font-size: 22px; margin: 0 0 8px; line-height: 1.2; }
+.form-tag { display: inline-block; font-family: var(--f-math); font-weight: 700; font-size: 15px; background: var(--ink); border: 2px solid var(--line); padding: 3px 10px; margin-bottom: 10px; }
+.clues { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.clues li { display: flex; gap: 10px; align-items: baseline; }
+.clues .dot { width: 10px; height: 10px; background: var(--gold); border: 2px solid #000; flex: none; transform: translateY(1px); }
+.clues .coord { font-family: var(--f-math); font-weight: 700; }
+.clues .what { color: var(--muted); }
+.hints { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.hints li { background: var(--panel-2); border-left: 4px solid var(--gold); padding: 6px 10px; font-size: 14px; }
+.hints li b { color: var(--gold); font-family: var(--f-display); font-weight: 500; }
+
+label.field-label { display: block; font-family: var(--f-display); font-size: 16px; margin-bottom: 6px; }
+.fx-row { display: flex; align-items: stretch; border: 3px solid #000; background: var(--sand); }
+.fx-row .prefix { font-family: var(--f-math); font-weight: 700; color: var(--ink); padding: 0 4px 0 12px; display: grid; place-items: center; font-size: 19px; }
+#fx { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font-family: var(--f-math); font-weight: 700; font-size: 19px; padding: 10px 10px 10px 2px; }
+#fx:focus { outline: none; }
+.fx-row:focus-within { box-shadow: 0 0 0 3px var(--gold); }
+.keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.key { font-family: var(--f-math); font-weight: 700; font-size: 15px; min-width: 40px; padding: 5px 8px; background: var(--panel-2); color: var(--sand); border: 2px solid var(--line); }
+.key:hover { border-color: var(--muted); }
+.parse { font-size: 14px; min-height: 22px; margin: 8px 0 10px; color: var(--muted); }
+.parse.ok { color: var(--ok); }
+.parse.bad { color: #ffb09f; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.feedback { margin-top: 12px; padding: 10px 12px; border: 2px solid var(--line); background: var(--ink); font-size: 15px; }
+.feedback.bad { border-color: var(--scarf); }
+.feedback.good { border-color: var(--ok); }
+.feedback .tag { font-family: var(--f-display); font-weight: 700; display: block; margin-bottom: 2px; }
+.feedback.bad .tag { color: #ff8f7c; }
+.feedback.good .tag { color: var(--ok); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-top: 10px; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 3px dashed var(--gold); vertical-align: middle; margin-right: 6px; }
+.legend i.terrain { border-top: 4px solid #6cbf5a; }
+
+.walk { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between; }
+.walk p { margin: 0; }
+.stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 6px; }
+@media (max-width: 640px) { .stages { grid-template-columns: minmax(0, 1fr); } }
+.stage-card { border: 2px solid var(--line); padding: 10px 12px; background: var(--panel-2); }
+.stage-card h4 { font-family: var(--f-display); font-size: 16px; margin: 0 0 4px; }
+.stage-card code { font-family: var(--f-math); font-weight: 700; color: var(--gold); font-size: 14px; }
+.stage-card p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+
+.modal { position: fixed; inset: 0; background: rgba(5,10,12,.72); display: grid; place-items: center; padding: 16px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); z-index: 20; overflow-y: auto; }
+.modal .card { max-width: 680px; width: 100%; max-height: calc(100dvh - 32px); overflow-y: auto; }
+.ref { background: var(--ink); border: 2px solid var(--line); padding: 8px 12px; font-size: 14px; }
+.ref .coord, .ref code { font-family: var(--f-math); font-weight: 700; color: var(--gold); }
+.note-field label { display: block; font-weight: 700; margin-bottom: 4px; font-size: 14px; }
+.note-field textarea { width: 100%; box-sizing: border-box; min-height: 74px; resize: vertical; font-family: var(--f-math); font-size: 14px; background: var(--sand); color: var(--ink); border: 3px solid #000; padding: 8px 10px; }
+.note-err { color: #ffb09f; font-size: 14px; min-height: 20px; margin: 0; }
+.jtable-wrap { overflow-x: auto; }
+table.jt { border-collapse: collapse; width: 100%; font-size: 14px; }
+.jt th, .jt td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.jt th { font-family: var(--f-display); font-weight: 500; color: var(--muted); }
+.jt td.fx { font-family: var(--f-math); font-weight: 700; white-space: nowrap; }
+.jt td.num { font-variant-numeric: tabular-nums; }
+.stars { color: var(--gold); letter-spacing: 2px; white-space: nowrap; }
+.jnotes { display: grid; gap: 8px; }
+.jnotes div { background: var(--ink); border: 2px solid var(--line); padding: 8px 10px; font-size: 14px; white-space: pre-wrap; }
+.jnotes b { font-family: var(--f-display); font-weight: 500; color: var(--teal); }
+footer { color: var(--muted); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <h1 class="brand">Jejak <span>Parabola</span></h1>
+    <div class="status">
+      <div class="stage-label" id="stageLabel">Tahap 1 · <b>Bentuk Puncak</b></div>
+      <div class="pips" id="pips" aria-label="Kemajuan perjalanan"></div>
+    </div>
+  </header>
+
+  <div class="stage-wrap" id="stageWrap">
+    <canvas id="cv" aria-label="Dunia petualangan: petualang berjalan dan bertemu bukit atau lembah berbentuk parabola"></canvas>
+    <div class="overlay" id="introOverlay">
+      <div class="card">
+        <p class="eyebrow">Menuju Desa Puncak</p>
+        <h2>Sembilan bukit dan lembah menghadang jalan</h2>
+        <p>Setiap rintangan berbentuk parabola. Saat petualang berhenti di depannya, sumbu x dan y akan muncul. Tuliskan fungsi kuadrat yang tepat sama dengan bentuk rintangan, maka petualang bisa melintas mengikuti grafikmu.</p>
+        <div><button class="btn" id="startBtn">Mulai berjalan</button></div>
+      </div>
+    </div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+
+  <!-- Panel: intro / walking -->
+  <section class="panel" id="panelIntro">
+    <p class="eyebrow">Peta perjalanan</p>
+    <div class="stages">
+      <div class="stage-card"><h4>Tahap 1 · Bentuk Puncak</h4><code>y = a(x − h)² + k</code><p>Baca titik puncak (h, k), lalu cari a dari satu titik lain.</p></div>
+      <div class="stage-card"><h4>Tahap 2 · Bentuk Akar</h4><code>y = a(x − x₁)(x − x₂)</code><p>Baca kaki rintangan di sumbu x, lalu cari a dari satu titik lain.</p></div>
+      <div class="stage-card"><h4>Tahap 3 · Bentuk Umum</h4><code>y = ax² + bx + c</code><p>Tiga titik diketahui. Susun dan selesaikan sistem persamaannya.</p></div>
+    </div>
+    <p style="margin:12px 0 0;color:var(--muted);font-size:14px">Setiap tahap ditutup dengan <b style="color:var(--sand)">Catatan Aljabar</b>: kamu menuliskan langkah penyelesaianmu sebelum perjalanan berlanjut.</p>
+  </section>
+
+  <section class="panel walk" id="panelWalk" hidden>
+    <p id="walkText">Petualang sedang berjalan…</p>
+    <p style="color:var(--muted);font-size:14px" id="walkSub"></p>
+  </section>
+
+  <!-- Panel: puzzle -->
+  <section class="panel puzzle" id="panelPuzzle" hidden>
+    <div>
+      <p class="eyebrow" id="pzEyebrow">Rintangan 1·1</p>
+      <h3 class="h3" id="pzTitle">Bukit</h3>
+      <div class="form-tag" id="pzForm">y = a(x − h)² + k</div>
+      <ul class="clues" id="pzClues"></ul>
+      <ul class="hints" id="pzHints"></ul>
+    </div>
+    <div>
+      <label class="field-label" for="fx">Fungsi kuadratmu</label>
+      <div class="fx-row"><span class="prefix">y =</span><input id="fx" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="misal -(x-2)^2+4"></div>
+      <div class="keys" id="keys">
+        <button class="key" type="button" data-k="x">x</button>
+        <button class="key" type="button" data-k="^2">x²</button>
+        <button class="key" type="button" data-k="(">(</button>
+        <button class="key" type="button" data-k=")">)</button>
+        <button class="key" type="button" data-k="-">−</button>
+        <button class="key" type="button" data-k="+">+</button>
+        <button class="key" type="button" data-k=",">,</button>
+        <button class="key" type="button" data-k="/">/</button>
+      </div>
+      <div class="parse" id="parse" aria-live="polite">Grafikmu akan tergambar langsung di sumbu saat kamu mengetik.</div>
+      <div class="actions">
+        <button class="btn" id="goBtn" disabled>Lintasi!</button>
+        <button class="btn ghost" id="hintBtn">Petunjuk (3)</button>
+      </div>
+      <div class="legend"><span><i></i>grafik fungsimu</span><span><i class="terrain"></i>bentuk rintangan</span></div>
+      <div class="feedback" id="feedback" hidden aria-live="polite"></div>
+    </div>
+  </section>
+
+  <footer>Ketik pecahan dengan koma atau garis miring, misalnya <b>0,5</b> atau <b>1/2</b>. Pangkat ditulis <b>^2</b>. Tekan Enter untuk melintas.</footer>
+</div>
+
+<!-- Catatan aljabar -->
+<div class="modal" id="notesModal" role="dialog" aria-modal="true" aria-labelledby="notesTitle" hidden>
+  <div class="card">
+    <p class="eyebrow" id="notesEyebrow">Akhir Tahap 1</p>
+    <h2 id="notesTitle">Catatan Aljabar</h2>
+    <p id="notesIntro">Tuliskan langkahmu untuk rintangan terakhir di tahap ini, seperti menulis di buku catatan.</p>
+    <div class="ref" id="notesRef"></div>
+    <div id="notesFields" style="display:grid;gap:10px"></div>
+    <p class="note-err" id="notesErr" aria-live="polite"></p>
+    <div><button class="btn" id="notesBtn">Simpan dan lanjutkan</button></div>
+  </div>
+</div>
+
+<!-- Jurnal akhir -->
+<div class="modal" id="doneModal" role="dialog" aria-modal="true" aria-labelledby="doneTitle" hidden>
+  <div class="card">
+    <p class="eyebrow">Sampai di Desa Puncak</p>
+    <h2 id="doneTitle">Jurnal Petualang</h2>
+    <p id="doneSummary"></p>
+    <div class="jtable-wrap"><table class="jt" id="doneTable"></table></div>
+    <div class="jnotes" id="doneNotes"></div>
+    <div class="actions">
+      <button class="btn" id="copyBtn">Salin jurnal</button>
+      <button class="btn ghost" id="againBtn">Main lagi</button>
+    </div>
+    <textarea id="copyFallback" hidden readonly style="width:100%;min-height:120px;font-family:var(--f-math)"></textarea>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const SPRITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABgCAYAAACaJ3mZAAAWfmNhQlgAABZ+anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFlhqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOjYwMzFlNjg3LWE4MDctNDA3My04NGUzLTY4YmVhMDRkMzE3YQAAAAOTanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuGp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNo/epKxfr9cr8KNMPGMm29pAAAAGxjYm9yo2lkYzpmb3JtYXRpaW1hZ2UvcG5namluc3RhbmNlSUR4LHhtcDppaWQ6ZjIyZmMzNmQtMmI0Ny00YjJmLWJmMmQtYTNlOTZiNzA5YzYwbHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaC9Zo4ZPzhmvwxxj0B9Md8IAAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYIHIPXp6YIgd0fP8lgdMIY7Za/t++7fWzKFTM64UgBDtPpGZhY3Rpb254HWNvbS5hbnRocm9waWMuY2xhdWRlLnByb3ZpZGVkanBhcmFtZXRlcnOheB9jb20uYW50aHJvcGljLm9yaWdpbi1jb25maWRlbmNlZ3Vua25vd25rZGVzY3JpcHRpb254ZkNsYXVkZSBwcm92aWRlZCB0aGlzIGZpbGUgYXQgdGhlIHJlcXVlc3Qgb2YgYSB1c2VyIGFuZCBtYXkgaGF2ZSBjcmVhdGVkIG9yIG1vZGlmaWVkIHRoZSBmaWxlIGNvbnRlbnRzLm1zb2Z0d2FyZUFnZW50oWRuYW1lZkNsYXVkZXJhbGxBY3Rpb25zSW5jbHVkZWT1AAAAyGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2iCQCXLsswjFIkNigRXjzPAAAAAgGNib3KlY2FsZ2ZzaGEyNTZjcGFkTQAAAAAAAAAAAAAAAABkaGFzaFggjToihRAaDWlsuT4NGoogeoqOm/HRIYjcHgGzfnxT1nBkbmFtZW5qdW1iZiBtYW5pZmVzdGpleGNsdXNpb25zgaJlc3RhcnQYIWZsZW5ndGgZFooAAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTo2MDMxZTY4Ny1hODA3LTQwNzMtODRlMy02OGJlYTA0ZDMxN2EvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDo0M2IwZWUyNy04NTcyLTRmYzMtODgyNC1jNjRmMmQzMjI5MDNyY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggcg9enpgiB3R8/yWB0whjtlr+377t9bMoVMzrhSAEO0+iY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYICm0gtfQET4yhzmWvBqXsjZqNUgxK+ALAcuINS9lRzxoomN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYILW9DyEm5WmBxVX+ETo6PdVZB/KjOBM9PqQBsTU5WwOVdGNsYWltX2dlbmVyYXRvcl9pbmZvo2RuYW1lb0FudGhyb3BpYyBGaWxlc2d2ZXJzaW9uZTEuMC4wa3NwZWNWZXJzaW9uZTIuNC4wAAAQOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAQCGNib3LShFkCEqIBJhghWQIKMIICBjCCAY2gAwIBAgIUQOWgCu7COdC+uIP6BkIFPWdVEwAwCgYIKoZIzj0EAwMwSTEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxLjAsBgNVBAMTJUFudGhyb3BpYyBDb250ZW50IENyZWRlbnRpYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFM5R4gSBTmRbI/jjxM+aPpzB11zCMAoGCCqGSM49BAMDA2cAMGQCMDFzHRSeAXrSy1WOzkbhPZ6Km2wGTmZ/2gK18k8BQGXyqz88Rdrz6CTX9flAnYNVxgIwcF9c3fVhqmJKpi+UhasNUMko69cyX6STPfta3Q8EjyzDjzoyrol46FP6VFHhvUcJoWNwYWRZDZ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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';
+
+/* ---------- Data level ---------- */
+// Lokal: y = A x² + B x + C, tanah di y = 0, kaki rintangan di x = p dan x = q.
+const STAGES = [
+  { name: 'Bentuk Puncak', form: 'y = a(x − h)² + k', kind: 'vertex' },
+  { name: 'Bentuk Akar', form: 'y = a(x − x₁)(x − x₂)', kind: 'roots' },
+  { name: 'Bentuk Umum', form: 'y = ax² + bx + c', kind: 'general' },
+];
+const LEVELS = [
+  { s:0, A:-1,  B:4,  C:0,    p:0,  q:4, clues:[[2,4,'puncak bukit'],[1,3,'titik pada bukit']] },
+  { s:0, A:1,   B:-2, C:-3,   p:-1, q:3, clues:[[1,-4,'titik terendah lembah'],[0,-3,'titik pada lembah']] },
+  { s:0, A:-0.5,B:3,  C:-2.5, p:1,  q:5, clues:[[3,2,'puncak bukit'],[1,0,'kaki bukit']] },
+  { s:1, A:0.5, B:0,  C:-2,   p:-2, q:2, clues:[[-2,0,'kaki kiri'],[2,0,'kaki kanan'],[0,-2,'titik pada lembah']] },
+  { s:1, A:-1,  B:5,  C:-4,   p:1,  q:4, clues:[[1,0,'kaki kiri'],[4,0,'kaki kanan'],[2,2,'titik pada bukit']] },
+  { s:1, A:1,   B:-3, C:0,    p:0,  q:3, clues:[[0,0,'kaki kiri'],[3,0,'kaki kanan'],[1,-2,'titik pada lembah']] },
+  { s:2, A:-1,  B:2,  C:3,    p:-1, q:3, clues:[[0,3,'titik A'],[1,4,'titik B'],[2,3,'titik C']] },
+  { s:2, A:0.5, B:-1, C:-4,   p:-2, q:4, clues:[[0,-4,'titik A'],[2,-4,'titik B'],[4,0,'titik C']] },
+  { s:2, A:-0.5,B:-1, C:4,    p:-4, q:2, clues:[[0,4,'titik A'],[-2,4,'titik B'],[2,0,'titik C']] },
+];
+LEVELS.forEach((L, i) => {
+  L.f = x => L.A*x*x + L.B*x + L.C;
+  L.h = -L.B/(2*L.A); L.k = L.f(L.h);
+  L.hill = L.A < 0;
+  L.idx = i; L.inStage = i % 3;
+  L.attempts = 0; L.hintsUsed = 0; L.answer = null;
+});
+
+/* ---------- Format angka ---------- */
+const fmt = v => {
+  const r = Math.round(v*100)/100;
+  const s = (Math.abs(r) < 1e-9 ? 0 : Math.abs(r)).toString().replace('.', ',');
+  return (r < -1e-9 ? '−' : '') + s;
+};
+const term = v => (v < 0 ? '− ' + fmt(-v) : '+ ' + fmt(v));
+const factor = r => r === 0 ? 'x' : `(x ${r > 0 ? '−' : '+'} ${fmt(Math.abs(r))})`;
+const pt = (x, y) => `(${fmt(x)}, ${fmt(y)})`;
+const poly = (a, b, c) => {
+  let s = `y = ${coefA(Math.round(a*100)/100)}x²`;
+  if (Math.abs(b) > 1e-9) s += ` ${b < 0 ? '−' : '+'} ${close(Math.abs(b), 1, 1e-9) ? '' : fmt(Math.abs(b))}x`;
+  if (Math.abs(c) > 1e-9) s += ` ${term(c)}`;
+  return s;
+};
+const coefA = a => a === 1 ? '' : a === -1 ? '−' : fmt(a);
+
+function hintsFor(L) {
+  const st = STAGES[L.s].kind;
+  if (st === 'vertex') {
+    const [xp, yp] = L.clues[1];
+    const sq = (xp - L.h)**2;
+    return [
+      `${L.hill ? 'Puncak bukit' : 'Titik terendah lembah'} ada di ${pt(L.h, L.k)}. Jadi h = ${fmt(L.h)} dan k = ${fmt(L.k)}: y = a${factor(L.h)}² ${term(L.k)}.`,
+      `Substitusi titik ${pt(xp, yp)}: ${fmt(yp)} = a(${fmt(xp)} ${term(-L.h)})² ${term(L.k)}, sehingga ${fmt(yp)} = ${fmt(sq)}a ${term(L.k)}.`,
+      `Selesaikan: a = ${fmt(L.A)}. Tulis fungsi lengkapnya dengan h, k, dan a tadi.`,
+    ];
+  }
+  if (st === 'roots') {
+    const [xp, yp] = L.clues[2];
+    const m = (xp - L.p)*(xp - L.q);
+    return [
+      `Kaki rintangan memotong sumbu x di x = ${fmt(L.p)} dan x = ${fmt(L.q)}. Jadi y = a·${factor(L.p)}${factor(L.q)}.`,
+      `Substitusi titik ${pt(xp, yp)}: ${fmt(yp)} = a·(${fmt(xp)} ${term(-L.p)})(${fmt(xp)} ${term(-L.q)}) = ${fmt(m)}a.`,
+      `Selesaikan: a = ${fmt(L.A)}. Tulis fungsi lengkapnya dalam bentuk akar.`,
+    ];
+  }
+  const [[x1,y1],[x2,y2],[x3,y3]] = L.clues;
+  return [
+    `Titik ${pt(x1,y1)} ada di sumbu y. Saat x = 0, hanya c yang tersisa, jadi c = ${fmt(L.C)}.`,
+    `Dua titik lain memberi: ${fmt(y2)} = ${fmt(x2*x2)}a ${term(x2)}b ${term(L.C)} dan ${fmt(y3)} = ${fmt(x3*x3)}a ${term(x3)}b ${term(L.C)}. Eliminasi salah satu variabel.`,
+    `Hasil eliminasi: a = ${fmt(L.A)}. Substitusi kembali untuk mendapat b.`,
+  ];
+}
+function answerText(L) {
+  const st = STAGES[L.s].kind;
+  if (st === 'vertex') return `y = ${coefA(L.A)}${factor(L.h)}² ${term(L.k)}`;
+  if (st === 'roots') return `y = ${coefA(L.A)}${factor(L.p)}${factor(L.q)}`;
+  let s = `y = ${coefA(L.A)}x²`;
+  if (L.B) s += ` ${L.B < 0 ? '−' : '+'} ${Math.abs(L.B) === 1 ? '' : fmt(Math.abs(L.B))}x`;
+  if (L.C) s += ` ${term(L.C)}`;
+  return s;
+}
+
+/* ---------- Parser fungsi ---------- */
+function parseFx(src) {
+  let s = src.trim();
+  const eq = s.lastIndexOf('=');
+  if (eq >= 0) s = s.slice(eq + 1);
+  s = s.replace(/[−–—]/g, '-').replace(/[×·∙]/g, '*').replace(/÷/g, '/').replace(/²/g, '^2')
+       .replace(/X/g, 'x').replace(/½/g, '(1/2)').replace(/¼/g, '(1/4)').replace(/\s+/g, '');
+  if (!s) throw new Error('empty');
+  const toks = [];
+  let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (/[0-9.,]/.test(ch)) {
+      let j = i; while (j < s.length && /[0-9.,]/.test(s[j])) j++;
+      const raw = s.slice(i, j).replace(',', '.');
+      if ((raw.match(/\./g) || []).length > 1 || raw === '.' || raw.includes(',')) throw new Error(`Angka "${s.slice(i, j)}" tidak terbaca.`);
+      toks.push({ t: 'n', v: parseFloat(raw) }); i = j;
+    } else if (ch === 'x') { toks.push({ t: 'x' }); i++; }
+    else if ('+-*/^()'.includes(ch)) { toks.push({ t: ch }); i++; }
+    else if (ch === '[' || ch === '{') { toks.push({ t: '(' }); i++; }
+    else if (ch === ']' || ch === '}') { toks.push({ t: ')' }); i++; }
+    else throw new Error(`Simbol "${ch}" belum dikenal. Pakai x, angka, + − * / ^ dan tanda kurung.`);
+  }
+  let p = 0;
+  const peek = () => toks[p];
+  const is = (...ts) => peek() && ts.includes(peek().t);
+  function expr() {
+    let f = termP();
+    while (is('+', '-')) { const op = toks[p++].t, g = termP(), a = f; f = op === '+' ? x => a(x) + g(x) : x => a(x) - g(x); }
+    return f;
+  }
+  function termP() {
+    let f = unary();
+    while (is('*', '/', 'n', 'x', '(')) {
+      let op = '*'; if (is('*', '/')) op = toks[p++].t;
+      const g = unary(), a = f; f = op === '*' ? x => a(x) * g(x) : x => a(x) / g(x);
+    }
+    return f;
+  }
+  function unary() {
+    if (is('-')) { p++; const g = unary(); return x => -g(x); }
+    if (is('+')) { p++; return unary(); }
+    return power();
+  }
+  function power() {
+    const b = primary();
+    if (is('^')) { p++; const e = unary(); return x => Math.pow(b(x), e(x)); }
+    return b;
+  }
+  function primary() {
+    const t = toks[p++];
+    if (!t) throw new Error('Penulisan fungsinya belum selesai.');
+    if (t.t === 'n') return () => t.v;
+    if (t.t === 'x') return x => x;
+    if (t.t === '(') {
+      const f = expr();
+      if (!is(')')) throw new Error('Ada tanda kurung yang belum ditutup.');
+      p++; return f;
+    }
+    throw new Error(`Tanda "${t.t}" ada di tempat yang tidak tepat.`);
+  }
+  const f = expr();
+  if (p < toks.length) throw new Error(`Tanda "${toks[p].t}" ada di tempat yang tidak tepat.`);
+  return f;
+}
+function analyse(src) {
+  const f = parseFx(src);
+  const c = f(0), f1 = f(1), fm = f(-1);
+  const a = (f1 + fm - 2*c)/2, b = (f1 - fm)/2;
+  const ok = [c, a, b].every(Number.isFinite) &&
+    [2, -3, 0.5, 4, -1.5].every(x => { const v = f(x), w = a*x*x + b*x + c; return Number.isFinite(v) && Math.abs(v - w) < 1e-6*(1 + Math.abs(w)); });
+  if (!ok) throw new Error('Ini belum fungsi kuadrat. Pangkat tertinggi x harus 2.');
+  if (Math.abs(a) < 1e-9) throw new Error('Tidak ada suku x², jadi grafiknya garis lurus, bukan parabola.');
+  return { f, a, b, c };
+}
+
+/* ---------- Umpan balik ---------- */
+const close = (u, v, t = 1e-3) => Math.abs(u - v) < t;
+function feedbackFor(L, g) {
+  const { a, b, c, f } = g;
+  const kind = STAGES[L.s].kind;
+  if (Math.sign(a) !== Math.sign(L.A))
+    return `Grafikmu terbuka ke ${a > 0 ? 'atas' : 'bawah'} karena a ${a > 0 ? 'positif' : 'negatif'}. Rintangan ini ${L.hill ? 'bukit, jadi parabolanya harus terbuka ke bawah (a negatif)' : 'lembah, jadi parabolanya harus terbuka ke atas (a positif)'}.`;
+  const h = -b/(2*a), k = f(h);
+  const pointMsg = () => {
+    for (const [x, y] of L.clues) {
+      const v = f(x);
+      if (!close(v, y, 0.01)) return `Coba substitusi x = ${fmt(x)} ke fungsimu: hasilnya y = ${fmt(v)}, padahal titik di rintangan adalah ${pt(x, y)}.`;
+    }
+    return null;
+  };
+  if (kind === 'vertex') {
+    if (!close(h, L.h, 0.01)) return `Puncak grafikmu ada di x = ${fmt(h)}, padahal ${L.hill ? 'puncak bukit' : 'titik terendah lembah'} ada di x = ${fmt(L.h)}. Ingat, ${factor(L.h)}² menggeser parabola ${L.h >= 0 ? 'ke kanan' : 'ke kiri'} sejauh ${fmt(Math.abs(L.h))}.`;
+    if (!close(k, L.k, 0.01)) return `Puncak grafikmu ada di ketinggian y = ${fmt(k)}, seharusnya y = ${fmt(L.k)}. Periksa nilai k.`;
+    const [xp, yp] = L.clues[1];
+    return `Puncaknya sudah tepat di ${pt(L.h, L.k)}. Tapi grafikmu terlalu ${Math.abs(a) > Math.abs(L.A) ? 'sempit' : 'lebar'}: di x = ${fmt(xp)} fungsimu memberi y = ${fmt(f(xp))}, bukan ${fmt(yp)}. Hitung ulang a.`;
+  }
+  if (kind === 'roots') {
+    const D = b*b - 4*a*c;
+    if (D < -1e-9) return `Grafikmu tidak memotong sumbu x sama sekali, padahal kaki rintangan ada di x = ${fmt(L.p)} dan x = ${fmt(L.q)}.`;
+    const sd = Math.sqrt(Math.max(0, D));
+    const r = [(-b - sd)/(2*a), (-b + sd)/(2*a)].sort((u, v) => u - v);
+    if (!close(r[0], L.p, 0.01) || !close(r[1], L.q, 0.01))
+      return `Grafikmu memotong sumbu x di x = ${fmt(r[0])} dan x = ${fmt(r[1])}, sedangkan kaki rintangan di x = ${fmt(L.p)} dan x = ${fmt(L.q)}. Untuk akar x = ${fmt(L.q)}, faktornya ${factor(L.q)}.`;
+    const [xp, yp] = L.clues[2];
+    return `Akar-akarnya sudah tepat. Tapi di x = ${fmt(xp)} fungsimu memberi y = ${fmt(f(xp))}, bukan ${fmt(yp)}. Hitung ulang a.`;
+  }
+  return pointMsg() || 'Grafikmu hampir menempel, tapi belum persis sama. Periksa lagi a, b, dan c.';
+}
+
+/* ---------- Kanvas & aset ---------- */
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const img = new Image(); img.src = SPRITE;
+let Wpx = 800, Hpx = 450, U = 36, groundY = 252, dpr = 1;
+function resize() {
+  const r = cv.getBoundingClientRect();
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  Wpx = Math.max(200, r.width); Hpx = Math.max(150, r.height);
+  cv.width = Math.round(Wpx*dpr); cv.height = Math.round(Hpx*dpr);
+  U = Math.min(Hpx/12.6, Wpx/15);
+  groundY = Hpx - 5.6*U;
+}
+new ResizeObserver(resize).observe(cv);
+resize();
+
+/* ---------- Dunia ---------- */
+let x = 9 - LEVELS[0].p;
+LEVELS.forEach((L, i) => {
+  L.ox = i === 0 ? x : LEVELS[i-1].ox + LEVELS[i-1].q + 11 - L.p;
+  L.stopX = L.ox + L.p - 1.3;
+  L.gx0 = Math.min(L.p, 0) - 2; L.gx1 = Math.max(L.q, 0) + 2;
+});
+const last = LEVELS[LEVELS.length - 1];
+const VILLAGE = last.ox + last.q + 9;
+
+function terrainAt(wx) {
+  for (const L of LEVELS) {
+    const lx = wx - L.ox;
+    if (lx >= L.p && lx <= L.q) return L.f(lx);
+  }
+  return 0;
+}
+function slopeAt(wx) { return (terrainAt(wx + 0.02) - terrainAt(wx - 0.02))/0.04; }
+
+/* ---------- Status permainan ---------- */
+const S = {
+  mode: 'intro', idx: 0,
+  pl: { x: 3, y: 0, ang: 0, frame: 0, ft: 0, anim: 'idle', fy: 0, vy: 0, shake: 0 },
+  cam: 0, axes: 0,
+  guess: null, trav: null, fail: null,
+  floats: [], notesTimer: -1,
+  notes: ['', '', ''].map(() => null),
+  t: 0,
+};
+S.cam = S.pl.x + 6;
+
+const $ = id => document.getElementById(id);
+const ui = {
+  intro: $('introOverlay'), panelIntro: $('panelIntro'), panelWalk: $('panelWalk'), panelPuzzle: $('panelPuzzle'),
+  fx: $('fx'), parse: $('parse'), go: $('goBtn'), hint: $('hintBtn'), fb: $('feedback'),
+  toast: $('toast'), pips: $('pips'), stageLabel: $('stageLabel'),
+};
+
+function renderPips() {
+  ui.pips.innerHTML = '';
+  LEVELS.forEach((L, i) => {
+    if (i && i % 3 === 0) { const g = document.createElement('span'); g.className = 'pip-gap'; ui.pips.appendChild(g); }
+    const d = document.createElement('span');
+    d.className = 'pip' + (L.answer ? ' done' : i === S.idx && S.mode !== 'intro' ? ' now' : '');
+    d.title = `Rintangan ${Math.floor(i/3)+1}·${i%3+1}`;
+    ui.pips.appendChild(d);
+  });
+  const st = Math.min(2, Math.floor(S.idx/3));
+  ui.stageLabel.innerHTML = S.idx >= LEVELS.length ? '<b>Desa Puncak</b>' : `Tahap ${st+1} · <b>${STAGES[st].name}</b>`;
+}
+function showPanel(which) {
+  ui.panelIntro.hidden = which !== 'intro';
+  ui.panelWalk.hidden = which !== 'walk';
+  ui.panelPuzzle.hidden = which !== 'puzzle';
+}
+let toastTimer = 0;
+function toast(msg, ms = 2200) { ui.toast.textContent = msg; ui.toast.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => ui.toast.hidden = true, ms); }
+
+function startWalking() {
+  S.mode = 'walk';
+  showPanel('walk');
+  const L = LEVELS[S.idx];
+  $('walkText').textContent = L ? `Petualang berjalan menuju rintangan ${Math.floor(S.idx/3)+1}·${S.idx%3+1}…` : 'Desa Puncak sudah terlihat!';
+  renderPips();
+}
+
+function enterPuzzle() {
+  const L = LEVELS[S.idx];
+  S.mode = 'puzzle'; S.guess = null;
+  showPanel('puzzle');
+  $('pzEyebrow').textContent = `Rintangan ${L.s+1}·${L.inStage+1} · ${STAGES[L.s].name}`;
+  $('pzTitle').textContent = L.hill ? 'Sebuah bukit menghadang' : 'Sebuah lembah menghadang';
+  $('pzForm').textContent = STAGES[L.s].form;
+  $('pzClues').innerHTML = L.clues.map(([x, y, w]) => `<li><span class="dot"></span><span class="coord">${pt(x, y)}</span><span class="what">${w}</span></li>`).join('');
+  renderHints();
+  ui.fx.value = ''; ui.fb.hidden = true;
+  ui.parse.className = 'parse'; ui.parse.textContent = 'Grafikmu akan tergambar langsung di sumbu saat kamu mengetik.';
+  ui.go.disabled = true;
+  if (matchMedia('(pointer: fine)').matches) setTimeout(() => ui.fx.focus({ preventScroll: true }), 300);
+  toast(`Sumbu muncul! Cocokkan grafikmu dengan ${L.hill ? 'bukit' : 'lembah'} ini.`);
+  renderPips();
+}
+function renderHints() {
+  const L = LEVELS[S.idx];
+  const hs = hintsFor(L).slice(0, L.hintsUsed);
+  $('pzHints').innerHTML = hs.map((h, i) => `<li><b>Petunjuk ${i+1}.</b> ${h}</li>`).join('');
+  const left = 3 - L.hintsUsed;
+  ui.hint.textContent = left ? `Petunjuk (${left})` : 'Petunjuk habis';
+  ui.hint.disabled = !left;
+}
+ui.hint.addEventListener('click', () => { const L = LEVELS[S.idx]; if (L.hintsUsed < 3) { L.hintsUsed++; renderHints(); } });
+
+ui.fx.addEventListener('input', onInput);
+function onInput() {
+  const v = ui.fx.value;
+  if (!v.trim()) { S.guess = null; ui.go.disabled = true; ui.parse.className = 'parse'; ui.parse.textContent = 'Grafikmu akan tergambar langsung di sumbu saat kamu mengetik.'; return; }
+  try {
+    S.guess = analyse(v);
+    ui.parse.className = 'parse ok';
+    ui.parse.textContent = `Terbaca sebagai fungsi kuadrat. Bentuk umumnya: ${poly(S.guess.a, S.guess.b, S.guess.c)}`;
+    ui.go.disabled = S.mode !== 'puzzle';
+  } catch (e) {
+    S.guess = null; ui.go.disabled = true;
+    ui.parse.className = 'parse bad';
+    ui.parse.textContent = e.message === 'empty' ? '' : e.message;
+  }
+}
+ui.fx.addEventListener('keydown', e => { if (e.key === 'Enter' && !ui.go.disabled) { e.preventDefault(); go(); } });
+$('keys').addEventListener('click', e => {
+  const k = e.target.closest('.key'); if (!k) return;
+  const ins = k.dataset.k, el = ui.fx;
+  const s = el.selectionStart ?? el.value.length, en = el.selectionEnd ?? el.value.length;
+  el.value = el.value.slice(0, s) + ins + el.value.slice(en);
+  el.setSelectionRange(s + ins.length, s + ins.length);
+  el.focus({ preventScroll: true });
+  onInput();
+});
+ui.go.addEventListener('click', go);
+
+function go() {
+  if (S.mode !== 'puzzle' || !S.guess) return;
+  const L = LEVELS[S.idx], g = S.guess;
+  L.attempts++;
+  const ok = close(g.a, L.A) && close(g.b, L.B) && close(g.c, L.C);
+  let divX = Infinity;
+  if (!ok) {
+    divX = L.q;
+    for (let lx = L.p; lx <= L.q; lx += 0.01) { if (Math.abs(g.f(lx) - L.f(lx)) > 0.12) { divX = lx; break; } }
+  }
+  S.trav = { ok, divX, f: g.f, g, src: ui.fx.value.trim() };
+  S.mode = 'trav';
+  ui.go.disabled = true;
+  ui.fb.hidden = true;
+  if (ok) {
+    L.answer = S.trav.src;
+    ui.fb.className = 'feedback good'; ui.fb.hidden = false;
+    ui.fb.innerHTML = `<span class="tag">Tepat!</span>Grafikmu sama persis dengan bentuk ${L.hill ? 'bukit' : 'lembah'}. Petualang melintas mengikuti y = ${escapeHtml(S.trav.src)}.`;
+  }
+}
+const escapeHtml = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function failNow(L) {
+  const tr = S.trav, lx = tr.divX;
+  const gy = Math.max(-6, Math.min(8, tr.f(lx))), ty = L.f(lx);
+  S.fail = { t: 0, lx, gy, above: gy > ty && gy - ty < 0.6, ty };
+  S.mode = 'fail';
+  const pl = S.pl;
+  if (gy > ty && gy - ty < 0.6) { pl.x = L.ox + lx; pl.y = gy; pl.vy = 0; S.floats.push({ wx: pl.x, wy: gy + 2.1, text: 'Aduh!', t: 0 }); }
+  else { const bx = L.ox + Math.max(L.p - 0.2, lx - 0.25); pl.x = bx; pl.y = terrainAt(bx); pl.shake = 0.5; S.floats.push({ wx: pl.x, wy: pl.y + 2.1, text: 'Buk!', t: 0 }); }
+  ui.fb.className = 'feedback bad'; ui.fb.hidden = false;
+  ui.fb.innerHTML = `<span class="tag">Belum cocok (percobaan ${L.attempts})</span>${feedbackFor(L, tr.g)}`;
+}
+
+/* ---------- Catatan aljabar ---------- */
+const NOTE_PROMPTS = [
+  ['Koordinat puncak (h, k) yang kamu baca dari grafik, dan bentuk awal fungsinya.',
+   'Substitusi titik lain untuk menghitung a. Tulis hitungannya baris demi baris.',
+   'Fungsi akhir. Periksa: apakah titik tadi benar-benar memenuhi fungsimu?'],
+  ['Akar-akar (titik potong sumbu x) dan bentuk awal y = a(x − x₁)(x − x₂).',
+   'Substitusi titik ketiga untuk menghitung a.',
+   'Fungsi akhir dalam bentuk akar, lalu jabarkan ke bentuk umum ax² + bx + c.'],
+  ['Tiga persamaan yang kamu dapat dari tiga titik yang diketahui.',
+   'Penyelesaian sistemnya (eliminasi atau substitusi) sampai a, b, dan c diketahui.',
+   'Fungsi akhir. Di mana puncaknya, dan apakah sesuai dengan grafik?'],
+];
+let notesStage = 0;
+function openNotes(st) {
+  notesStage = st; S.mode = 'paused';
+  const L = LEVELS[st*3 + 2];
+  $('notesEyebrow').textContent = `Akhir Tahap ${st+1} · ${STAGES[st].name}`;
+  $('notesRef').innerHTML = `Rintangan ${st+1}·3 (${L.hill ? 'bukit' : 'lembah'}). Titik yang diketahui: ${L.clues.map(([x, y]) => `<span class="coord">${pt(x, y)}</span>`).join(', ')}. Jawabanmu: <code>y = ${escapeHtml(L.answer || '')}</code>`;
+  $('notesFields').innerHTML = NOTE_PROMPTS[st].map((q, i) => `<div class="note-field"><label for="note${i}">${i+1}. ${q}</label><textarea id="note${i}"></textarea></div>`).join('');
+  $('notesErr').textContent = '';
+  $('notesModal').hidden = false;
+  setTimeout(() => $('note0').focus(), 50);
+}
+$('notesBtn').addEventListener('click', () => {
+  const vals = [0, 1, 2].map(i => $('note' + i).value.trim());
+  const miss = vals.findIndex(v => v.length < 3);
+  if (miss >= 0) { $('notesErr').textContent = `Langkah ${miss+1} masih kosong. Tuliskan langkahmu dulu, ya.`; $('note' + miss).focus(); return; }
+  S.notes[notesStage] = vals;
+  $('notesModal').hidden = true;
+  startWalking();
+});
+
+/* ---------- Jurnal ---------- */
+const starsFor = L => L.attempts <= 1 && L.hintsUsed === 0 ? 3 : L.attempts <= 2 && L.hintsUsed <= 1 ? 2 : 1;
+function openDone() {
+  S.mode = 'done';
+  const total = LEVELS.reduce((s, L) => s + starsFor(L), 0);
+  $('doneSummary').textContent = `Kamu melintasi 9 rintangan dan mengumpulkan ${total} dari 27 bintang.`;
+  $('doneTable').innerHTML = '<thead><tr><th>Rintangan</th><th>Fungsimu</th><th>Percobaan</th><th>Petunjuk</th><th>Bintang</th></tr></thead><tbody>' +
+    LEVELS.map(L => `<tr><td>${L.s+1}·${L.inStage+1} ${L.hill ? 'bukit' : 'lembah'}</td><td class="fx">y = ${escapeHtml(L.answer || '')}</td><td class="num">${L.attempts}</td><td class="num">${L.hintsUsed}</td><td class="stars">${'★'.repeat(starsFor(L))}${'☆'.repeat(3 - starsFor(L))}</td></tr>`).join('') + '</tbody>';
+  $('doneNotes').innerHTML = S.notes.map((n, st) => n ? `<div><b>Catatan Tahap ${st+1} · ${STAGES[st].name}</b>\n${n.map((v, i) => `${i+1}. ${escapeHtml(v)}`).join('\n')}</div>` : '').join('');
+  $('doneModal').hidden = false;
+}
+function journalText() {
+  let t = 'JURNAL PETUALANG · Jejak Parabola\n\n';
+  LEVELS.forEach(L => { t += `${L.s+1}·${L.inStage+1} ${L.hill ? 'bukit' : 'lembah'}: y = ${L.answer || '-'}  (percobaan ${L.attempts}, petunjuk ${L.hintsUsed})\n`; });
+  S.notes.forEach((n, st) => { if (n) t += `\nCatatan Tahap ${st+1} (${STAGES[st].name})\n` + n.map((v, i) => `${i+1}. ${v}`).join('\n') + '\n'; });
+  return t;
+}
+$('copyBtn').addEventListener('click', () => {
+  const txt = journalText();
+  const fb = () => { const ta = $('copyFallback'); ta.value = txt; ta.hidden = false; ta.select(); $('copyBtn').textContent = 'Pilih teks di bawah lalu salin'; };
+  try { navigator.clipboard.writeText(txt).then(() => { $('copyBtn').textContent = 'Tersalin!'; }, fb); } catch (e) { fb(); }
+});
+$('againBtn').addEventListener('click', () => {
+  LEVELS.forEach(L => { L.attempts = 0; L.hintsUsed = 0; L.answer = null; });
+  S.notes = [null, null, null]; S.idx = 0; S.notesTimer = -1; S.pl.x = 3; S.pl.y = 0; S.cam = S.pl.x + 6;
+  $('doneModal').hidden = true; $('copyBtn').textContent = 'Salin jurnal'; $('copyFallback').hidden = true;
+  startWalking();
+});
+$('startBtn').addEventListener('click', () => { ui.intro.hidden = true; startWalking(); });
+
+/* ---------- Update ---------- */
+const WALK = 3.2;
+function update(dt) {
+  S.t += dt;
+  const pl = S.pl;
+  let anim = 'idle', targetAng = 0;
+  const L = LEVELS[S.idx];
+
+  if (S.mode === 'walk') {
+    const target = L ? L.stopX : VILLAGE;
+    pl.x = Math.min(target, pl.x + WALK*dt); pl.y = terrainAt(pl.x);
+    anim = 'walk';
+    if (pl.x >= target) {
+      if (L) enterPuzzle();
+      else if (S.mode !== 'done') { S.mode = 'arrived'; setTimeout(openDone, 700); }
+    }
+  } else if (S.mode === 'trav') {
+    const tr = S.trav;
+    const startX = L.ox + L.p;
+    if (pl.x < startX - 1e-6) {
+      pl.x = Math.min(startX, pl.x + WALK*dt); pl.y = 0; anim = 'walk';
+      if (!tr.ok && tr.divX <= L.p + 1e-6 && pl.x >= startX - 1e-6) failNow(L);
+    } else {
+      let lx = pl.x - L.ox;
+      const d = (tr.f(lx + 0.01) - tr.f(lx - 0.01))/0.02;
+      const sp = WALK*(d < -0.2 ? 1.5 : 1)/Math.sqrt(1 + d*d);
+      lx += sp*dt;
+      if (!tr.ok && lx >= tr.divX) { failNow(L); }
+      else if (lx >= L.q) {
+        pl.x = L.ox + L.q; pl.y = 0;
+        L.answer = L.answer || tr.src;
+        S.floats.push({ wx: pl.x, wy: 2.2, text: '+' + '★'.repeat(starsFor(L)), t: 0, good: true });
+        S.idx++;
+        startWalking();
+        if (S.idx % 3 === 0) S.notesTimer = 0.9;
+      } else {
+        pl.x = L.ox + lx; pl.y = tr.f(lx);
+        anim = d < -0.2 ? 'slide' : 'walk';
+        targetAng = Math.atan(d);
+      }
+    }
+  } else if (S.mode === 'fail') {
+    const F = S.fail; F.t += dt;
+    if (F.above) {
+      const ground = terrainAt(pl.x);
+      if (pl.y > ground) { pl.vy -= 28*dt; pl.y = Math.max(ground, pl.y + pl.vy*dt); }
+      anim = 'slide';
+    } else { pl.shake = Math.max(0, pl.shake - dt); anim = 'idle'; }
+    if (F.t > 1.8) {
+      pl.x = L.stopX; pl.y = 0; pl.vy = 0; S.fail = null; S.mode = 'puzzle';
+      S.trav = null; ui.go.disabled = !S.guess;
+    }
+  }
+
+  if (S.mode === 'walk' && S.notesTimer >= 0) {
+    S.notesTimer -= dt;
+    if (S.notesTimer < 0) openNotes(S.idx/3 - 1);
+  }
+  if (S.mode === 'walk' || S.mode === 'paused' || S.mode === 'arrived') targetAng = S.mode === 'walk' ? Math.atan(slopeAt(pl.x)) : 0;
+  targetAng = Math.max(-0.6, Math.min(0.6, targetAng));
+  pl.ang += (targetAng - pl.ang)*Math.min(1, dt*12);
+
+  if (anim !== pl.anim) { pl.anim = anim; pl.frame = 0; pl.ft = 0; }
+  pl.ft += dt;
+  const fps = anim === 'walk' ? 9 : anim === 'slide' ? 10 : 2.5;
+  if (pl.ft > 1/fps) { pl.ft = 0; pl.frame++; }
+
+  // kamera
+  const VW = Wpx/U;
+  let camT;
+  if (['puzzle', 'trav', 'fail'].includes(S.mode) && L) camT = L.ox + (L.gx0 + L.gx1)/2;
+  else if (S.mode === 'intro') camT = pl.x + VW*0.3;
+  else camT = Math.min(pl.x + VW*0.22, VILLAGE + 2);
+  S.cam += (camT - S.cam)*Math.min(1, dt*2.6);
+  const axT = ['puzzle', 'trav', 'fail'].includes(S.mode) ? 1 : 0;
+  S.axes += (axT - S.axes)*Math.min(1, dt*4);
+
+  S.floats.forEach(f => f.t += dt);
+  S.floats = S.floats.filter(f => f.t < 1.4);
+}
+
+/* ---------- Gambar ---------- */
+const sx = wx => (wx - S.cam)*U + Wpx/2;
+const sy = wy => groundY - wy*U;
+const hash = (a, b) => { let h = (a*374761393 + b*668265263) | 0; h = (h ^ (h >>> 13))*1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0)/4294967295; };
+
+function drawSky() {
+  const g = ctx.createLinearGradient(0, 0, 0, groundY);
+  g.addColorStop(0, '#6fbce0'); g.addColorStop(1, '#d4efe8');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, Wpx, Hpx);
+  // matahari
+  ctx.fillStyle = '#fff3c4'; const sr = U*0.9;
+  ctx.fillRect(Wpx*0.82 - sr, U*1.2, sr*2, sr*2);
+  ctx.fillStyle = '#ffe48a'; ctx.fillRect(Wpx*0.82 - sr*0.7, U*1.2 + sr*0.3, sr*1.4, sr*1.4);
+  // gunung jauh (parallax)
+  mountains(0.18, '#a6cdd3', 5.2, 0.9, 11);
+  mountains(0.35, '#8bbcb8', 3.4, 0.7, 23);
+  // awan
+  ctx.fillStyle = 'rgba(255,255,255,.85)';
+  const cOff = S.cam*0.45*U + S.t*6;
+  for (let i = -1; i < 7; i++) {
+    const base = Math.floor(cOff/(Wpx*0.4));
+    const k = base + i;
+    const cx = k*Wpx*0.4 - cOff + hash(k, 3)*Wpx*0.2;
+    const cy = U*(1.2 + hash(k, 7)*2.8);
+    const w = U*(1.6 + hash(k, 9)*1.6);
+    ctx.fillRect(cx, cy, w, U*0.45); ctx.fillRect(cx + w*0.2, cy - U*0.3, w*0.5, U*0.35);
+  }
+}
+function mountains(par, color, hMax, wMul, seed) {
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.moveTo(0, groundY + 1);
+  const step = 4;
+  for (let px = 0; px <= Wpx + step; px += step) {
+    const wx = (px - Wpx/2)/U + S.cam*par;
+    const k = Math.floor(wx/(6*wMul));
+    const fr = wx/(6*wMul) - k;
+    const h1 = hash(k, seed)*hMax + 1, h2 = hash(k + 1, seed)*hMax + 1;
+    const s = (1 - Math.cos(fr*Math.PI))/2;
+    let h = h1*(1 - s) + h2*s;
+    h += Math.abs(Math.sin(wx*1.3 + seed))*0.35;
+    ctx.lineTo(px, groundY - Math.round(h*U/3)*3);
+  }
+  ctx.lineTo(Wpx, groundY + 1); ctx.closePath(); ctx.fill();
+}
+function drawTerrain() {
+  const left = S.cam - Wpx/2/U - 1, right = S.cam + Wpx/2/U + 1;
+  // dinding belakang lembah
+  for (const L of LEVELS) {
+    if (L.hill || L.ox + L.q < left || L.ox + L.p > right) continue;
+    ctx.fillStyle = '#7fa9a0';
+    ctx.beginPath(); ctx.moveTo(sx(L.ox + L.p), sy(0));
+    for (let lx = L.p; lx <= L.q + 1e-6; lx += 0.05) ctx.lineTo(sx(L.ox + lx), sy(L.f(lx)));
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(15,29,33,.12)';
+    for (let k = 1; k < 4; k++) { const y = L.k*k/4; ctx.fillRect(sx(L.ox + L.p), sy(y), (L.q - L.p)*U, 2); }
+  }
+  const pts = [];
+  for (let px = -4; px <= Wpx + 4; px += 2) {
+    const wx = S.cam + (px - Wpx/2)/U;
+    pts.push([px, sy(terrainAt(wx))]);
+  }
+  ctx.fillStyle = '#8a5230';
+  ctx.beginPath(); ctx.moveTo(-4, Hpx + 4);
+  pts.forEach(([x, y]) => ctx.lineTo(x, y));
+  ctx.lineTo(Wpx + 4, Hpx + 4); ctx.closePath(); ctx.fill();
+  // bintik tanah
+  const cell = 0.5;
+  for (let gx = Math.floor(left/cell); gx < right/cell; gx++) {
+    for (let gy = -12; gy < 10; gy++) {
+      const r = hash(gx, gy);
+      if (r > 0.18) continue;
+      const wx = gx*cell + hash(gy, gx)*cell, wy = gy*cell;
+      if (wy > terrainAt(wx) - 0.45) continue;
+      ctx.fillStyle = r < 0.07 ? '#a8693d' : '#5a321e';
+      const s = Math.max(2, Math.round(U*0.09));
+      ctx.fillRect(Math.round(sx(wx)), Math.round(sy(wy)), s*2, s);
+    }
+  }
+  // rumput
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#3f7f3a'; ctx.lineWidth = Math.max(5, U*0.32);
+  ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y + U*0.05) : ctx.moveTo(x, y + U*0.05)); ctx.stroke();
+  ctx.strokeStyle = '#6cbf5a'; ctx.lineWidth = Math.max(3, U*0.18);
+  ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y - U*0.02) : ctx.moveTo(x, y - U*0.02)); ctx.stroke();
+  // rambu & desa
+  LEVELS.forEach((L, i) => {
+    const wx = L.ox + L.gx0 - 1.2;
+    if (wx < left - 2 || wx > right + 2) return;
+    sign(wx, `${L.s+1}·${L.inStage+1}`, !!L.answer);
+  });
+  if (VILLAGE + 6 > left) village(VILLAGE);
+}
+function sign(wx, label, done) {
+  const x = sx(wx), y = sy(0);
+  ctx.fillStyle = '#5a321e'; ctx.fillRect(x - U*0.07, y - U*1.3, U*0.14, U*1.3);
+  ctx.fillStyle = done ? '#4fb3a6' : '#c8945a';
+  ctx.fillRect(x - U*0.55, y - U*1.6, U*1.1, U*0.6);
+  ctx.strokeStyle = '#1a1626'; ctx.lineWidth = 2; ctx.strokeRect(x - U*0.55, y - U*1.6, U*1.1, U*0.6);
+  ctx.fillStyle = '#1a1626'; ctx.font = `700 ${Math.round(U*0.36)}px "Pixelify Sans", monospace`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, x, y - U*1.3);
+}
+function village(wx) {
+  const x = sx(wx), y = sy(0);
+  // bendera
+  ctx.fillStyle = '#1a1626'; ctx.fillRect(x, y - U*3, U*0.12, U*3);
+  ctx.fillStyle = '#e0533f'; const wv = Math.sin(S.t*4)*U*0.08;
+  ctx.beginPath(); ctx.moveTo(x + U*0.12, y - U*3); ctx.lineTo(x + U*1.2, y - U*2.7 + wv); ctx.lineTo(x + U*0.12, y - U*2.35); ctx.fill();
+  // rumah
+  const hx = sx(wx + 2.5);
+  ctx.fillStyle = '#e9d3a8'; ctx.fillRect(hx, y - U*2, U*2.6, U*2);
+  ctx.fillStyle = '#b5452f'; ctx.beginPath(); ctx.moveTo(hx - U*0.3, y - U*2); ctx.lineTo(hx + U*1.3, y - U*3.3); ctx.lineTo(hx + U*2.9, y - U*2); ctx.fill();
+  ctx.fillStyle = '#7a4a2a'; ctx.fillRect(hx + U*1, y - U*1.1, U*0.6, U*1.1);
+  ctx.fillStyle = '#6fbce0'; ctx.fillRect(hx + U*0.25, y - U*1.6, U*0.5, U*0.5); ctx.fillRect(hx + U*1.85, y - U*1.6, U*0.5, U*0.5);
+  ctx.strokeStyle = '#1a1626'; ctx.lineWidth = 2; ctx.strokeRect(hx, y - U*2, U*2.6, U*2);
+}
+
+function drawAxes() {
+  const L = LEVELS[S.idx];
+  if (!L || S.axes < 0.02) return;
+  ctx.save(); ctx.globalAlpha = S.axes;
+  const ymin = -5.4, ymax = 6.2;
+  const X = lx => sx(L.ox + lx), Y = ly => sy(ly);
+  // kertas grafik transparan
+  ctx.fillStyle = 'rgba(255,255,255,.22)';
+  ctx.fillRect(X(L.gx0), Y(ymax), (L.gx1 - L.gx0)*U, (ymax - ymin)*U);
+  ctx.strokeStyle = 'rgba(15,29,33,.22)'; ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let gx = Math.ceil(L.gx0); gx <= L.gx1; gx++) { ctx.moveTo(Math.round(X(gx)) + .5, Y(ymax)); ctx.lineTo(Math.round(X(gx)) + .5, Y(ymin)); }
+  for (let gy = Math.ceil(ymin); gy <= ymax; gy++) { ctx.moveTo(X(L.gx0), Math.round(Y(gy)) + .5); ctx.lineTo(X(L.gx1), Math.round(Y(gy)) + .5); }
+  ctx.stroke();
+  // sumbu
+  ctx.strokeStyle = '#0f1d21'; ctx.fillStyle = '#0f1d21'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(X(L.gx0), Y(0)); ctx.lineTo(X(L.gx1 + 0.2), Y(0)); ctx.moveTo(X(0), Y(ymin)); ctx.lineTo(X(0), Y(ymax + 0.2)); ctx.stroke();
+  const ah = U*0.28;
+  ctx.beginPath(); ctx.moveTo(X(L.gx1 + 0.45), Y(0)); ctx.lineTo(X(L.gx1 + 0.45) - ah, Y(0) - ah*0.6); ctx.lineTo(X(L.gx1 + 0.45) - ah, Y(0) + ah*0.6); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(X(0), Y(ymax + 0.45)); ctx.lineTo(X(0) - ah*0.6, Y(ymax + 0.45) + ah); ctx.lineTo(X(0) + ah*0.6, Y(ymax + 0.45) + ah); ctx.fill();
+  const fs = Math.max(10, Math.round(U*0.34));
+  ctx.font = `700 ${fs}px "JetBrains Mono", monospace`;
+  ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.85)';
+  const lab = (t, x, y, al = 'center', bl = 'top') => { ctx.textAlign = al; ctx.textBaseline = bl; ctx.strokeText(t, x, y); ctx.fillText(t, x, y); };
+  lab('x', X(L.gx1 + 0.45), Y(0) + 4, 'center', 'top');
+  lab('y', X(0) + 8, Y(ymax + 0.45), 'left', 'middle');
+  const step = U < 26 ? 2 : 1;
+  for (let gx = Math.ceil(L.gx0); gx <= L.gx1; gx++) { if (gx === 0 || gx % step) continue; lab(fmt(gx), X(gx), Y(0) + 4); }
+  for (let gy = Math.ceil(ymin); gy <= ymax; gy++) { if (gy === 0 || gy % step) continue; lab(fmt(gy), X(0) - 5, Y(gy), 'right', 'middle'); }
+  lab('0', X(0) - 5, Y(0) + 4, 'right', 'top');
+
+  // garis bentuk rintangan (sorot)
+  ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2; ctx.setLineDash([2, 4]);
+  ctx.beginPath(); for (let lx = L.p; lx <= L.q + 1e-6; lx += 0.05) { const px = X(lx), py = Y(L.f(lx)); lx === L.p ? ctx.moveTo(px, py) : ctx.lineTo(px, py); } ctx.stroke();
+  ctx.setLineDash([]);
+
+  // grafik siswa
+  const g = S.mode === 'trav' || S.mode === 'fail' ? S.trav && S.trav.f : S.guess && S.guess.f;
+  if (g) {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(X(L.gx0), Y(ymax + 0.6), (L.gx1 - L.gx0)*U, (ymax - ymin + 0.6)*U); ctx.clip();
+    const path = () => { ctx.beginPath(); let first = true; for (let lx = L.gx0; lx <= L.gx1 + 1e-6; lx += 0.04) { const v = g(lx); if (!Number.isFinite(v)) { first = true; continue; } const py = Y(Math.max(-40, Math.min(40, v))); first ? ctx.moveTo(X(lx), py) : ctx.lineTo(X(lx), py); first = false; } };
+    path(); ctx.strokeStyle = '#0f1d21'; ctx.lineWidth = 6; ctx.stroke();
+    path(); ctx.strokeStyle = S.mode === 'fail' ? '#ff8f7c' : '#e8c040'; ctx.lineWidth = 3.5; ctx.setLineDash([9, 6]); ctx.lineDashOffset = -S.t*20; ctx.stroke();
+    ctx.restore();
+  }
+  // titik petunjuk
+  for (const [x, y] of L.clues) {
+    const px = X(x), py = Y(y);
+    ctx.fillStyle = '#e8c040'; ctx.strokeStyle = '#0f1d21'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(px, py, Math.max(4, U*0.16), 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    const t = pt(x, y);
+    ctx.font = `700 ${fs}px "JetBrains Mono", monospace`;
+    const tw = ctx.measureText(t).width + 10;
+    let bx = px + 8, by = py - fs - 12;
+    if (by < 4) by = py + 10;
+    if (bx + tw > Wpx - 4) bx = px - tw - 8;
+    ctx.fillStyle = '#0f1d21'; ctx.fillRect(bx, by, tw, fs + 8);
+    ctx.fillStyle = '#f1e3c6'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, bx + 5, by + (fs + 8)/2 + 1);
+  }
+  // penanda gagal
+  if (S.mode === 'fail' && S.fail) {
+    const px = X(S.fail.lx), py = Y(S.fail.gy);
+    const r = U*0.35 + Math.sin(S.t*10)*2;
+    ctx.strokeStyle = '#e0533f'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(px - r, py - r); ctx.lineTo(px + r, py + r); ctx.moveTo(px + r, py - r); ctx.lineTo(px - r, py + r); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawPlayer() {
+  if (!img.complete || !img.naturalWidth) return;
+  const pl = S.pl;
+  let row = 0, col = 0;
+  if (pl.anim === 'walk') { row = 1; col = pl.frame % 4; }
+  else if (pl.anim === 'slide') { row = 2; col = 1 + pl.frame % 3; }
+  else { row = 0; col = pl.frame % 2; }
+  const scale = (U*1.85)/32;
+  let x = sx(pl.x), y = sy(pl.y);
+  if (pl.shake > 0) x += Math.sin(S.t*60)*3;
+  ctx.save();
+  ctx.translate(x, y); ctx.rotate(-pl.ang);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(img, col*32, row*32, 32, 32, -14*scale, -32*scale + U*0.04, 32*scale, 32*scale);
+  ctx.restore();
+}
+function drawFloats() {
+  for (const f of S.floats) {
+    const a = 1 - f.t/1.4;
+    ctx.globalAlpha = Math.max(0, a);
+    ctx.font = `700 ${Math.round(U*0.5)}px "Pixelify Sans", monospace`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 4; ctx.strokeStyle = '#0f1d21';
+    const x = sx(f.wx), y = sy(f.wy) - f.t*U*0.8;
+    ctx.strokeText(f.text, x, y);
+    ctx.fillStyle = f.good ? '#e8c040' : '#ffffff'; ctx.fillText(f.text, x, y);
+    ctx.globalAlpha = 1;
+  }
+}
+
+function frame() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawSky();
+  drawTerrain();
+  drawAxes();
+  drawPlayer();
+  drawFloats();
+}
+
+let lastT = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastT)/1000); lastT = now;
+  if (S.mode !== 'paused' && S.mode !== 'done') update(dt); else S.t += dt;
+  frame();
+  requestAnimationFrame(loop);
+}
+renderPips();
+img.onload = frame;
+requestAnimationFrame(loop);
+})();
+</script>
+
+</body>
+</html>
