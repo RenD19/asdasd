@@ -1,9 +1,15 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jejak Parabola</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&family=Pixelify+Sans:wght@500;700&display=swap">
 <style>
+body { margin: 0; }
 /* Layout: one game screen (canvas world) on top, a field-notebook panel below that changes with the game state. Single dark-teal look taken from the adventurer's tunic and scarf. */
 :root {
   --ink: #0f1d21;
@@ -120,6 +126,8 @@ table.jt { border-collapse: collapse; width: 100%; font-size: 14px; }
 footer { color: var(--muted); font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
 </style>
+</head>
+<body>
 
 <div class="app">
   <header>
@@ -967,3 +975,6 @@ img.onload = frame;
 requestAnimationFrame(loop);
 })();
 </script>
+
+</body>
+</html>
