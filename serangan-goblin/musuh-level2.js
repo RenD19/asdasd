@@ -99,8 +99,10 @@ MUSUH.push({
       titik: [[1, 0, 'lubang masuk'], [3.5, -2.5, 'titik terdalam'], [6, 0, 'lubang keluar dekat Raja']] }, // y = 0,4(x-3,5)^2 - 2,5
   ],
 
-  // Fase amukan (nyawa <= 50%): busur silang dibuang, tiap serangan diawali terjangan.
-  // Petualang menghindar dengan QTE lalu mendarat di titik tolak baru (titik pertama tiap serangan).
+  // Fase amukan (nyawa <= 50%): busur silang dibuang dan Raja HANYA menerjang.
+  // Petualang menghindar dengan QTE, mendarat di titik tolak baru (titik pertama tiap serangan),
+  // lalu melompat balik menyerang. Tidak ada gelombang cakar (proyektil: []); lintasan yang salah
+  // ditangkis cakar Raja.
   amukan: {
     nama: 'Amukan',
     ambangNyawa: 0.5,
@@ -112,12 +114,22 @@ MUSUH.push({
     sprite: { diam: [5, 2], serang: [6, 4], kena: [7, 1], terjang: [8, 2], buang: [9, 3] },
     serangan: [
       { judul: 'Terjangan pertama', bentuk: 'akar',
-        titik: [[2, 0, 'titik tolak baru'], [6, 0, 'titik mendarat'], [3, 3, 'celah di atas cakar']],      // y = -(x-2)(x-6)
-        proyektil: [['cakar-raja', 3, 'bawah'], ['cakar-raja', 4, 'bawah'], ['cakar-raja', 5, 'bawah']] },
+        titik: [[2, 0, 'titik tolak baru'], [6, 0, 'titik mendarat di depan Raja'], [3, 3, 'titik di atas cakar']], proyektil: [] },   // y = -(x-2)(x-6)
       { judul: 'Terlempar ke belakang', bentuk: 'puncak',
-        titik: [[-1, 0, 'titik tolak baru'], [2, 4.5, 'puncak lompatan'], [5, 0, 'titik mendarat']] },      // y = -0,5(x-2)^2 + 4,5
+        titik: [[-1, 0, 'titik tolak baru'], [2, 4.5, 'puncak lompatan'], [5, 0, 'titik mendarat']], proyektil: [] },      // y = -0,5(x-2)^2 + 4,5
       { judul: 'Cakar membabi buta', bentuk: 'umum',
-        titik: [[1, 0, 'titik tolak baru'], [2, 3, 'celah aman'], [4, 3, 'batu pendaratan']] },              // y = -x^2 + 6x - 5
+        titik: [[1, 0, 'titik tolak baru'], [2, 3, 'titik di atas cakar'], [4, 3, 'batu di depan Raja']], proyektil: [] },   // y = -x^2 + 6x - 5
     ],
+  },
+
+  // Amukan Terakhir: saat nyawa habis, Raja menerjang beruntun sambil meluncurkan cakaran raksasa.
+  // Hindari dengan QTE; setelah terjangan terakhir ia roboh. Tumbang di fase ini = hanya fase ini yang diulang.
+  sekarat: {
+    nama: 'Amukan Terakhir',
+    terjangan: 5,
+    waktuHindar: 1.0,           // terjangan pertama; tiap terjangan berikutnya lebih cepat
+    percepat: 0.07,             // 1,0 → 0,72 detik (mode santai x1,5)
+    kerusakan: 12,
+    pesan: 'Raja Kobold sekarat, tapi ia mengamuk untuk terakhir kalinya!',
   },
 });
