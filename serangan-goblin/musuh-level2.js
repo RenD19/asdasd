@@ -100,6 +100,7 @@ MUSUH.push({
   ],
 
   // Fase amukan (nyawa <= 50%): busur silang dibuang dan Raja HANYA menerjang.
+  // Terjangan bergantian sisi: kiri, kanan, kiri (arah: 'kiri' pada serangan).
   // Petualang menghindar dengan QTE, mendarat di titik pijak baru (titik pertama tiap serangan),
   // lalu melompat balik menyerang. Tidak ada gelombang cakar (proyektil: []); lintasan yang salah
   // ditangkis cakar Raja.
@@ -113,12 +114,14 @@ MUSUH.push({
     pesan: 'Raja Kobold membuang busur silangnya dan mengamuk!',
     sprite: { diam: [5, 2], serang: [6, 4], kena: [7, 1], terjang: [8, 2], buang: [9, 3] },
     serangan: [
-      { judul: 'Terjangan pertama', bentuk: 'akar',
-        titik: [[2, 0, 'titik pijak baru'], [6, 0, 'titik mendarat di depan Raja'], [3, 3, 'titik di atas cakar']], proyektil: [] },   // y = -(x-2)(x-6)
+      // arah: 'kiri' = Raja melompati petualang dan mendarat di belakangnya (kiri layar).
+      // Lompatan balik menuju x negatif, jadi siswa menggambar grafik di kuadran II.
+      { judul: 'Raja di belakangmu!', bentuk: 'akar', arah: 'kiri',
+        titik: [[1, 0, 'titik pijak baru'], [-4, 0, 'titik mendarat di depan Raja'], [0, 2, 'titik di atas cakar']], proyektil: [] },   // y = -0,5(x-1)(x+4)
       { judul: 'Terlempar ke belakang', bentuk: 'puncak',
         titik: [[-1, 0, 'titik pijak baru'], [2, 4.5, 'puncak lompatan'], [5, 0, 'titik mendarat']], proyektil: [] },      // y = -0,5(x-2)^2 + 4,5
-      { judul: 'Cakar membabi buta', bentuk: 'umum',
-        titik: [[1, 0, 'titik pijak baru'], [2, 3, 'titik di atas cakar'], [4, 3, 'batu di depan Raja']], proyektil: [] },   // y = -x^2 + 6x - 5
+      { judul: 'Cakar membabi buta', bentuk: 'umum', arah: 'kiri',
+        titik: [[1, 0, 'titik pijak baru'], [0, 2.5, 'titik di sumbu y'], [-5, 0, 'titik mendarat di depan Raja']], proyektil: [] },   // y = -0,5x^2 - 2x + 2,5
     ],
   },
 
