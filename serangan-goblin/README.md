@@ -37,8 +37,10 @@ Di layar pembuka pemain memilih karakter (pilihan tersimpan di perangkat, `local
 | Karakter | Senjata | Serangan balik saat QTE |
 | --- | --- | --- |
 | Petualang | Pedang (dekat) | menerjang lalu menebas: 6 per jawaban benar, kombo 4/4 +4 |
-| Pemanah Rimba | Busur (jauh) | menembak dari tempat, panah terbang di lintasan parabola: 5 per jawaban benar, +1 detik per soal, kombo +4 |
-| Penyihir Muda | Tongkat sihir (jauh) | bola sihir melengkung tinggi: 4 per jawaban benar, kombo 4/4 +10 |
+| Pemanah Rimba | Busur (jauh) | menembak dari tempat, panah terbang di lintasan parabola: 6 per jawaban benar, +1 detik per soal, kombo +4; lalu menghindari serangan balik (2 soal) |
+| Penyihir Muda | Tongkat sihir (jauh) | bola sihir melengkung tinggi: 5 per jawaban benar, kombo 4/4 +10; lalu menghindari serangan balik (2 soal) |
+
+**Menghindari serangan balik (busur & tongkat).** Senjata jauh tidak perlu menerjang, jadi setelah tiap giliran menyerang musuh membalas. Musuh membidik dan menembakkan proyektilnya sendiri satu per soal; pemain menjawab soal hitung cepat yang sama (bilangan bulat negatif, + − × :, batas angka per level dari `SOAL_QTE`). Benar = petualang melompat dan proyektil lewat di bawah kakinya. Salah atau waktu habis = terkena −25% kerusakan musuh (musuh 28 → −7). Semua soal hindar benar = +3 kerusakan di serangan balik berikutnya. Waktu per soal sama dengan QTE serang (termasuk `tambahanWaktu` dan mode santai). Fase ini dilewati saat musuh pusing (lempar batu berhasil), saat ia mengamuk (terjangan amukan sudah menjadi serangan baliknya), saat pemain memaksa menyerang (Inferno menyusul), dan saat musuh kalah. Diatur lewat `hindar: { soal, kerusakan, bonus }` di `karakter.js`. Kerusakan busur dan tongkat dinaikkan 1 untuk mengimbangi risiko ini. Catatan akhir menampilkan jumlah serangan balik yang terhindar.
 
 **Serangan meleset.** Jika soal QTE salah atau waktunya habis, petualang tetap menebas (atau panah/bola sihir tetap terbang), tetapi musuh menghindar: sprite-nya bergeser sedikit menjauh lalu kembali, dan muncul tulisan "Meleset"/"Waktu habis".
 

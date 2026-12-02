@@ -15,6 +15,11 @@
                     (localStorage 'permainan.selesai.level2'). Kartu karakternya tampil abu-abu dengan gembok.
      proyektil      (senjata jauh) { tinggi: puncak lengkung parabola di atas garis lurus (satuan grafik),
                      lama: detik terbang, jeda: detik sebelum lepas, putar: ikut arah lintasan, jejak: warna jejak }
+     hindar         (senjata jauh) serangan balik musuh setelah tiap giliran menyerang. Musuh menembakkan
+                    proyektilnya satu per soal; jawab soal hitung cepat (jenis yang sama dengan QTE serang)
+                    untuk menghindar. { soal: jumlah soal, kerusakan: bagian dari kerusakan musuh tiap soal
+                    salah/telat (0,25 → musuh 28 memberi −7), bonus: kerusakan tambahan di serangan balik
+                    berikutnya bila semua soal hindar benar }. Tidak berlaku saat musuh pusing atau mengamuk.
 
    KARAKTER: { id, nama, senjata, sprite?, deskripsi? }
      Gambar karakter dirakit di folder proyek karakter-petualang/ (karakter_data.py: gaya rambut,
@@ -27,16 +32,18 @@ window.SENJATA = {
     kataSerang: 'Tebas', kataKena: 'Tebasan masuk',
   },
   busur: {
-    nama: 'Busur', jarak: 'jauh', kerusakan: 5, kombo: 4, tambahanWaktu: 1,
+    nama: 'Busur', jarak: 'jauh', kerusakan: 6, kombo: 4, tambahanWaktu: 1,
     kunci: { level: 'level2', label: 'Kalahkan Raja Kobold', pesan: 'Kalahkan Raja Kobold di Level 2 untuk membuka busur dan tongkat sihir.' },
     kataSerang: 'Panah', kataKena: 'Panah tepat sasaran', warnaPercikan: '#e8d8a8',
     proyektil: { tinggi: 1.1, lama: 0.45, jeda: 0.1, putar: true, jejak: 'rgba(255,240,200,.5)' },
+    hindar: { soal: 2, kerusakan: 0.25, bonus: 3 },
   },
   tongkat: {
-    nama: 'Tongkat sihir', jarak: 'jauh', kerusakan: 4, kombo: 10, tambahanWaktu: 0,
+    nama: 'Tongkat sihir', jarak: 'jauh', kerusakan: 5, kombo: 10, tambahanWaktu: 0,
     kunci: { level: 'level2', label: 'Kalahkan Raja Kobold', pesan: 'Kalahkan Raja Kobold di Level 2 untuk membuka busur dan tongkat sihir.' },
     kataSerang: 'Sihir', kataKena: 'Bola sihir meledak', warnaPercikan: '#a8e8ff',
     proyektil: { tinggi: 2.4, lama: 0.6, jeda: 0.12, putar: false, jejak: 'rgba(120,210,255,.55)' },
+    hindar: { soal: 2, kerusakan: 0.25, bonus: 3 },
   },
 };
 
