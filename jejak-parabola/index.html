@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../bersama/papan-pintar.js"></script>
 <title>Jejak Parabola</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,7 +44,7 @@ header .status { margin-left: auto; }
 .pips { display: flex; gap: 4px; align-items: center; }
 .pip { width: 12px; height: 12px; border: 2px solid var(--line); background: transparent; }
 .pip.done { background: var(--teal); border-color: var(--teal); }
-.pip.now { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 30%, transparent); }
+.pip.now { border-color: var(--gold); background: rgba(232,192,64,.3); background: color-mix(in srgb, var(--gold) 30%, transparent); }
 .pip-gap { width: 6px; }
 
 .stage-wrap { grid-area: stage; position: relative; min-width: 0; min-height: 0; border: 3px solid #000; outline: 3px solid var(--line); background: #8ccbe2; overflow: hidden; }
