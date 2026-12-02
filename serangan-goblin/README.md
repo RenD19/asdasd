@@ -33,7 +33,7 @@ MUSUH.push({
   nyawa: 100,                     // nyawa musuh (bawaan 90)
   kerusakan: 30,                  // nyawa petualang yang hilang saat terkena (bawaan 25)
   waktuSoal: 6.5,                 // detik per soal QTE bilangan negatif (bawaan 8)
-  proyektil: 'panah',             // 'panah' | 'bola' | 'gelombang' | 'api'
+  proyektil: 'panah',             // 'panah' | 'bola' | 'gelombang' | 'api' | 'baut' | 'baut-raja' | 'cakar' | 'cakar-raja'
   titikTembak: [-0.7, 1.05],      // asal proyektil relatif ke kaki musuh
   warnaPercikan: '#ffd0c0',
   sprite: 'pemanah',              // sprite bawaan 'pemanah' / 'dukun' / 'kepala', atau gambar sendiri:
@@ -58,5 +58,14 @@ MUSUH.push({
 - `regenerasi: { jumlah: 12, batasBenar: 3 }`: ritual pemulihan saat petualang menyerang.
 - `ultimate: { nama, ambangNyawa, kerusakan, waktuMemilih, soalBatu, batasBatu, waktuBatu, kaliSerang }`: rapalan besar saat nyawa turun ke ambang.
 - `skala: 1.3`: sprite musuh digambar lebih besar.
+- `gali: { nama, area, garis, gaya }`: teks dan efek serangan gali. Bawaannya badai api (`gaya: 'api'`); pilihan lain `'baut'` (hujan baut) dan `'cakar'` (gelombang cakar). Boleh ditulis per musuh atau per serangan.
+
+**Dua senjata dalam satu musuh.** Tiap serangan boleh menulis `senjata: 'baut'` (proyektil khusus serangan itu) dan `animasi: 'serang2'` (baris animasi kedua, ditulis di `sprite: { ..., serang2: [4, 4] }`). Contohnya Raja Kobold di `musuh-level2.js`: sabetan cakar memakai animasi `serang`, tembakan busur silang memakai `serang2`.
+
+## Level 2: Sarang Kobold
+
+`musuh-level2.js` berisi Prajurit Kobold (cakar), Pemanah Kobold (busur silang), dan bos Raja Kobold (keduanya, hujan baut, Lolongan Kawanan). Sprite: `sprite/kobold-*.png`, dibuat dari skrip di folder proyek `musuh-kobold/`.
+
+**Teks per level.** Berkas `musuh-levelN.js` boleh mengisi `window.TEKS_LEVEL = { judul: ['Sarang', 'Kobold'], warnaJudul, lokasi, selesai, caraBertarung: ['...', null, null] }`. Yang tidak diisi (atau `null`) memakai teks Level 1.
 
 **Sprite sendiri.** Gambar PNG, satu baris per animasi (diam, serang, kena, dan opsional `merapal`), kotak 32×32, menghadap **kiri**. Contohnya `sprite/goblin-pemburu.png`. Musuh contoh "Goblin Pemburu" sudah ada di akhir `musuh.js` dengan `aktif: false`; ganti menjadi `true` untuk mencobanya. Catatan: kalau `index.html` dibuka langsung dari berkas lokal, sebagian browser menolak gambar potret di kartu pengenalan, tetapi sprite di arena tetap tampil.

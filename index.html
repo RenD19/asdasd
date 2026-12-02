@@ -127,7 +127,7 @@ a.lvl.sel .cursor, a.lvl:focus-visible .cursor { visibility: visible; animation:
    id       : kunci kemajuan. Game menandai selesai dengan localStorage 'permainan.selesai.<id>'.
    label    : teks pita, misalnya "Tutorial" atau "Level 2".
    tautan   : alamat game. Kosongkan (null) bila level belum tersedia, kartu tampil "Segera".
-   ikon     : "parabola" | "goblin" | "bintang" (gambar ikon piksel di bawah).
+   ikon     : "parabola" | "goblin" | "kobold" | "bintang" (gambar ikon piksel di bawah).
    bintang  : (opsional) nilai maksimum untuk ditampilkan, misalnya 27 untuk Jejak Parabola. */
 const LEVELS = [
   {
@@ -146,10 +146,10 @@ const LEVELS = [
   },
   {
     id: "level2", label: "Level 2",
-    judul: "Musuh baru",
-    tautan: null,   // nanti: "serangan-goblin/index.html?level=2"
-    deskripsi: "Petualangan berikutnya sedang disiapkan.",
-    ikon: "bintang"
+    judul: "Sarang Kobold",
+    tautan: "serangan-goblin/index.html?level=2",
+    deskripsi: "Kobold bercakar dan berbusur silang menghadang. Atur tinggi lompatan, lalu kalahkan Raja Kobold.",
+    topik: "Fungsi kuadrat", info: ["Bos", "QTE"], ikon: "kobold"
   },
   {
     id: "level3", label: "Level 3",
@@ -189,6 +189,11 @@ function drawIcon(kind) {
     const rows = ["................","................",".K............K.",".KnK...KK...KnK.","..KnKKKLLKKKnK..","..KLLLLLLLLLLK..","...KLyKLLKyKLK..","...KLEKLLKEKLK..","...KLLLLLLLLLK..","...KLLKWKKWKLK..","....KLLKKKKLK...",".....KKKKKKK....","................"];
     const col = { K: "#1a1626", L: "#6ca848", n: "#a0ce68", y: "#ffe45c", E: "#1a1626", W: "#ffffff" };
     rows.forEach((r, y) => [...r].forEach((ch, x) => { if (col[ch]) px(x, y + 2, col[ch]); }));
+  } else if (kind === "kobold") {
+    g.fillStyle = "#1e1a2c"; g.fillRect(0, 0, 16, 16);
+    const rows = ["...KK.....KK....","..KcK....KCQK...","..KcCK..KCCQK...","..KcCCKKKCCCK...",".KcCCCCCCCCCCK..",".KcCCCCCCKyKCKKK",".KcCCCCCCKKKCQQK",".KccCCCCCCCQQQKK","..KccCCCCCQQKKK.","...KKccCCQQWK...",".....KKKKKKK...."];
+    const col = { K: "#1a1626", C: "#c67a42", c: "#8e522e", Q: "#eec48c", y: "#ffc83c", W: "#ffffff" };
+    rows.forEach((r, y) => [...r].forEach((ch, x) => { if (col[ch]) px(x, y + 3, col[ch]); }));
   } else {
     g.fillStyle = "#17292e"; g.fillRect(0, 0, 16, 16);
     [[7,3],[8,3],[7,4],[8,4],[3,7],[4,7],[5,7],[6,7],[7,7],[8,7],[9,7],[10,7],[11,7],[12,7],[5,8],[6,8],[7,8],[8,8],[9,8],[10,8],[6,9],[7,9],[8,9],[9,9],[5,10],[6,10],[9,10],[10,10],[4,11],[5,11],[10,11],[11,11],[6,5],[7,5],[8,5],[9,5],[6,6],[7,6],[8,6],[9,6]]
