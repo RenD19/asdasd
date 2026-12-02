@@ -9,3 +9,37 @@ Pertarungan melawan **Goblin Pemanah** dan **Goblin Dukun**. Setiap serangan mus
 Ada 3 petunjuk bertingkat per serangan, mode santai (waktu QTE lebih panjang), dan catatan pertarungan yang bisa disalin di akhir.
 
 Sprite (goblin, proyektil, aksi lompat/tebas petualang) dibuat dari skrip Python di folder proyek `musuh-goblin/` dan disematkan sebagai atlas base64 di `index.html`.
+
+## Menambah musuh baru
+
+Semua musuh ada di **`musuh.js`**. Untuk menambah musuh, salin satu blok `MUSUH.push({...})`, ubah isinya, lalu buka `index.html`. Berkas lain tidak perlu disentuh.
+
+```js
+MUSUH.push({
+  id: 'pemburu',                  // wajib, unik
+  nama: 'Goblin Pemburu',         // wajib
+  deskripsi: 'Kalimat pengenalan musuh.',
+  nyawa: 100,                     // nyawa musuh (bawaan 90)
+  kerusakan: 30,                  // nyawa petualang yang hilang saat terkena (bawaan 25)
+  waktuSoal: 6.5,                 // detik per soal QTE bilangan negatif (bawaan 8)
+  proyektil: 'panah',             // 'panah' | 'bola' | 'gelombang'
+  titikTembak: [-0.7, 1.05],      // asal proyektil relatif ke kaki musuh
+  warnaPercikan: '#ffd0c0',
+  sprite: 'pemanah',              // sprite bawaan 'pemanah' / 'dukun', atau gambar sendiri:
+  // sprite: { gambar: 'sprite/goblin-pemburu.png', ukuran: 32, diam: [0, 2], serang: [1, 4], kena: [2, 1] },
+  latar: { langit: ['#5a3b3b', '#d6a77a'], pohon: '#5b3a2a', tanah: '#5e5434', bulan: false, bintang: false },
+  serangan: [                     // wajib, minimal satu
+    { judul: 'Panah fajar', bentuk: 'akar',          // 'puncak' | 'akar' | 'umum'
+      titik: [[0, 0, 'titik tolak'], [4, 0, 'titik mendarat'], [1, 3, 'celah aman']] },
+  ],
+});
+```
+
+**Cukup tulis titiknya.** Game menghitung sendiri:
+- koefisien parabola dari tiga titik pertama (titik dengan x terkecil = titik tolak, x terbesar = titik mendarat);
+- tiga petunjuk bertingkat sesuai bentuknya (boleh ditimpa dengan `petunjuk: ['...', '...', '...']`);
+- proyektil yang lewat di atas kepala dan di bawah kaki lintasan benar (boleh ditulis sendiri: `proyektil: [['panah', 1.5, 'bawah'], ['bola', 3, 'atas'], ['gelombang', 3]]`).
+
+**Pemeriksa otomatis.** Kalau datanya bermasalah, kotak merah "Periksa musuh.js" muncul di bawah arena dan serangan itu dilewati. Yang diperiksa: bentuk dikenal, minimal 3 titik dengan x berbeda, semua titik pada satu parabola, parabola terbuka ke bawah, lintasan muat di arena (x dari −1 sampai 7, puncak ≤ 6,5, titik tolak/mendarat tidak di bawah tanah), dan setiap proyektil disimulasikan agar tidak mungkin mengenai petualang yang lintasannya benar.
+
+**Sprite sendiri.** Gambar PNG, satu baris per animasi (diam, serang, kena), kotak 32×32, menghadap **kiri**. Contohnya `sprite/goblin-pemburu.png`. Musuh contoh "Goblin Pemburu" sudah ada di akhir `musuh.js` dengan `aktif: false`; ganti menjadi `true` untuk mencobanya. Catatan: kalau `index.html` dibuka langsung dari berkas lokal, sebagian browser menolak gambar potret di kartu pengenalan, tetapi sprite di arena tetap tampil.

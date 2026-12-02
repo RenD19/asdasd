@@ -138,6 +138,9 @@ table.jt { border-collapse: collapse; width: 100%; font-size: 14px; }
 .jt th { font-family: var(--f-display); font-weight: 500; color: var(--muted); }
 .jt td.fx { font-family: var(--f-math); font-weight: 700; white-space: nowrap; }
 footer { color: var(--muted); font-size: 13px; }
+.data-warn { background: #3a2220; border: 3px solid #000; outline: 3px solid var(--scarf); padding: 10px 14px; font-size: 14px; }
+.data-warn b { font-family: var(--f-display); color: #ffb09f; }
+.data-warn ul { margin: 4px 0 0; padding-left: 20px; }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } .bar i { transition: none; } }
 </style>
 </head>
@@ -164,6 +167,7 @@ footer { color: var(--muted); font-size: 13px; }
     <div class="toast" id="toast" hidden></div>
   </div>
 
+  <div class="data-warn" id="dataWarn" hidden></div>
   <section class="panel" id="panelIntro">
     <p class="eyebrow">Cara bertarung</p>
     <div class="intro-grid">
@@ -237,6 +241,7 @@ footer { color: var(--muted); font-size: 13px; }
   </div>
 </div>
 
+<script src="musuh.js"></script>
 <script>
 (() => {
 'use strict';
@@ -272,60 +277,150 @@ const FORMS = {
   roots: { name: 'Bentuk akar', form: 'y = a(x − x₁)(x − x₂)' },
   general: { name: 'Bentuk umum', form: 'y = ax² + bx + c' },
 };
-const ENEMIES = [
-  { key: 'pemanah', name: 'Goblin Pemanah', hp: 90, dmg: 25, proj: 'panah', atkTime: 1.1,
-    blurb: 'Bersembunyi di balik semak dan menembakkan hujan panah. Panahnya lurus dan cepat.',
-    sky: ['#3b5f6b', '#9cc7b8'], hill: '#2f5547', ground: '#4b6b3a',
-    attacks: [
-      { kind: 'vertex', A: -1, B: 4, C: 0, p: 0, q: 4, title: 'Tiga panah sekaligus!',
-        clues: [[0, 0, 'titik tolak (kaki petualang)'], [2, 4, 'puncak lompatan'], [4, 0, 'titik mendarat']],
-        hz: [['arrow', 1, 'bawah'], ['arrow', 2, 'atas'], ['arrow', 3, 'bawah']],
-        hints: ['Puncak lompatan ada di (2, 4). Jadi h = 2 dan k = 4: y = a(x − 2)² + 4.',
-                'Substitusi titik tolak (0, 0): 0 = a(0 − 2)² + 4, sehingga 0 = 4a + 4.',
-                'Selesaikan: a = −1. Tulis fungsi lengkapnya dengan h, k, dan a tadi.'] },
-      { kind: 'roots', A: -0.5, B: 3, C: 0, p: 0, q: 6, title: 'Panah menyapu rendah dan tinggi',
-        clues: [[0, 0, 'titik tolak'], [6, 0, 'titik mendarat'], [2, 4, 'celah aman di antara panah']],
-        hz: [['arrow', 1.5, 'bawah'], ['arrow', 3, 'atas'], ['arrow', 4.5, 'bawah']],
-        hints: ['Titik tolak dan titik mendarat ada di sumbu x, yaitu x = 0 dan x = 6. Jadi y = a·x(x − 6).',
-                'Substitusi celah aman (2, 4): 4 = a·2·(2 − 6), sehingga 4 = −8a.',
-                'Selesaikan: a = −0,5. Tulis fungsi lengkapnya dalam bentuk akar.'] },
-      { kind: 'vertex', A: -0.25, B: 2, C: 0, p: 0, q: 6, title: 'Lompat ke batu tinggi!',
-        clues: [[0, 0, 'titik tolak'], [4, 4, 'puncak lompatan'], [6, 3, 'batu pendaratan']],
-        hz: [['arrow', 2, 'bawah'], ['arrow', 4, 'atas'], ['arrow', 5, 'bawah']],
-        hints: ['Puncak lompatan ada di (4, 4): y = a(x − 4)² + 4.',
-                'Substitusi titik tolak (0, 0): 0 = a(0 − 4)² + 4, sehingga 0 = 16a + 4.',
-                'Selesaikan: a = −0,25 (boleh ditulis −1/4). Cek: di x = 6 hasilnya harus y = 3, tepat di batu pendaratan.'] },
-    ] },
-  { key: 'dukun', name: 'Goblin Dukun', hp: 90, dmg: 30, proj: 'sihir', atkTime: 0.9,
-    blurb: 'Merapal bola arwah yang melayang dan gelombang rune yang merayap di tanah.',
-    sky: ['#2a2342', '#6a5a8c'], hill: '#3a2f58', ground: '#3f4a3a',
-    attacks: [
-      { kind: 'roots', A: -1, B: 6, C: -5, p: 1, q: 5, title: 'Gelombang rune merayap!',
-        clues: [[1, 0, 'titik tolak'], [5, 0, 'titik mendarat'], [2, 3, 'celah aman']],
-        hz: [['wave', 3], ['orb', 3, 'atas'], ['orb', 4, 'bawah']],
-        hints: ['Titik tolak dan titik mendarat ada di sumbu x: x = 1 dan x = 5. Jadi y = a(x − 1)(x − 5).',
-                'Substitusi celah aman (2, 3): 3 = a(2 − 1)(2 − 5), sehingga 3 = −3a.',
-                'Selesaikan: a = −1. Tulis fungsi lengkapnya dalam bentuk akar.'] },
-      { kind: 'general', A: -0.5, B: 3, C: 1, p: 0, q: 6, title: 'Dari batu ke batu',
-        clues: [[0, 1, 'titik tolak di atas batu'], [2, 5, 'celah aman'], [6, 1, 'batu pendaratan']],
-        hz: [['orb', 1.5, 'bawah'], ['wave', 3], ['orb', 5, 'bawah']],
-        hints: ['Titik (0, 1) ada di sumbu y. Saat x = 0 hanya c yang tersisa, jadi c = 1.',
-                'Dari (2, 5): 4a + 2b + 1 = 5, jadi 4a + 2b = 4. Dari (6, 1): 36a + 6b + 1 = 1, jadi 36a + 6b = 0.',
-                'Persamaan kedua memberi b = −6a. Substitusi: 4a − 12a = 4, jadi a = −0,5. Hitung b sendiri.'] },
-      { kind: 'general', A: -0.5, B: 2, C: 2.5, p: 0, q: 5, title: 'Badai arwah terakhir',
-        clues: [[0, 2.5, 'titik tolak di atas batu'], [1, 4, 'celah aman'], [5, 0, 'titik mendarat']],
-        hz: [['orb', 1, 'atas'], ['orb', 2.5, 'bawah'], ['wave', 3], ['orb', 4, 'bawah']],
-        hints: ['Titik (0; 2,5) ada di sumbu y, jadi c = 2,5.',
-                'Dari (1, 4): a + b + 2,5 = 4, jadi a + b = 1,5. Dari (5, 0): 25a + 5b + 2,5 = 0, jadi 25a + 5b = −2,5.',
-                'Kalikan persamaan pertama dengan 5 lalu kurangkan: 20a = −10, jadi a = −0,5. Hitung b sendiri.'] },
-    ] },
-];
-ENEMIES.forEach(E => E.attacks.forEach((K, i) => {
-  K.f = x => K.A*x*x + K.B*x + K.C;
-  K.yp = K.f(K.p); K.yq = K.f(K.q);
-  K.h = -K.B/(2*K.A); K.k = K.f(K.h);
-  K.idx = i; K.attempts = 0; K.hintsUsed = 0; K.answer = null; K.jumpGrade = null; K.slashHits = null;
-}));
+/* Konstanta fisika (dipakai juga oleh pemeriksa data musuh) */
+const GX = 8.7;                       // posisi musuh
+const BODY_H = 1.8, BODY_W = 0.32;    // kotak tubuh petualang (dari kaki sampai ujung rambut)
+const JUMP_T = 1.35;                  // lama lompatan (detik)
+const PROJ_SPEED = 10, WAVE_SPEED = 6.5;
+const PTYPE = { panah: 'arrow', bola: 'orb', gelombang: 'wave', arrow: 'arrow', orb: 'orb', wave: 'wave' };
+const PRAD = { arrow: 0.12, orb: 0.28, wave: 0.35 };
+const KIND = { puncak: 'vertex', akar: 'roots', umum: 'general', vertex: 'vertex', roots: 'roots', general: 'general' };
+const WARN = [];
+
+/* Waktu tiba petualang (lompatan tepat) di kolom x, dan proyektil yang dibidik ke sana. */
+const tAtX = (Kc, x) => JUMP_T*(x - Kc.p)/(Kc.q - Kc.p);
+function aimSpec(type, from, tx, ty, ti, aimed = false) {
+  const dx = tx - from[0], dy = ty - from[1];
+  let flight = Math.hypot(dx, dy)/PROJ_SPEED, delay = ti - flight;
+  if (delay < 0) { delay = 0; flight = ti; }
+  return { type, x: from[0], y: from[1], vx: dx/flight, vy: dy/flight, r: PRAD[type], t: 0, delay, aimed };
+}
+function hazardSpec(Kc, En, [type, xi, side]) {
+  const ti = tAtX(Kc, xi);
+  if (type === 'wave') return { type: 'wave', x: xi + WAVE_SPEED*ti, y: 0, vx: -WAVE_SPEED, vy: 0, r: PRAD.wave, h: 0.85, t: 0, delay: 0 };
+  const gap = 0.6 + PRAD[type];
+  const ty = side === 'atas' ? Kc.f(xi) + BODY_H + gap : Kc.f(xi) - gap;
+  return aimSpec(type, En.muzzle, xi, ty, ti);
+}
+/* Simulasi: jarak terdekat proyektil ke kotak tubuh petualang yang melompat tepat. */
+function clearance(Kc, spec) {
+  let worst = Infinity;
+  for (let t = 0; t <= JUMP_T; t += 0.004) {
+    const x = Kc.p + (Kc.q - Kc.p)*t/JUMP_T, y = Kc.f(x);
+    if (t < spec.delay) continue;
+    const tt = t - spec.delay, px = spec.x + spec.vx*tt, py = spec.y + spec.vy*tt;
+    if (Math.abs(px - x) >= BODY_W + spec.r) continue;
+    const gap = spec.type === 'wave' ? y - spec.h : Math.max((py - spec.r) - (y + BODY_H), y - (py + spec.r));
+    worst = Math.min(worst, gap);
+  }
+  return worst;
+}
+function solve3(P) {   // parabola melalui tiga titik
+  const [[x1, y1], [x2, y2], [x3, y3]] = P;
+  const d = (x1 - x2)*(x1 - x3)*(x2 - x3);
+  const A = (x3*(y2 - y1) + x2*(y1 - y3) + x1*(y3 - y2))/d;
+  const B = (x3*x3*(y1 - y2) + x2*x2*(y3 - y1) + x1*x1*(y2 - y3))/d;
+  const C = (x2*x3*(x2 - x3)*y1 + x3*x1*(x3 - x1)*y2 + x1*x2*(x1 - x2)*y3)/d;
+  const r = v => Math.round(v*1e6)/1e6;
+  return [r(A), r(B), r(C)];
+}
+function autoHints(K) {
+  const other = (cond) => K.clues.find(c => cond(c)) || K.clues[0];
+  if (K.kind === 'vertex') {
+    const [xo, yo] = other(c => Math.abs(c[0] - K.h) > 1e-6);
+    const sq = (xo - K.h)**2;
+    return [`Puncak lompatan ada di ${pt(K.h, K.k)}. Jadi h = ${fmt(K.h)} dan k = ${fmt(K.k)}: y = a${factor(K.h)}² ${term(K.k)}.`,
+            `Substitusi titik ${pt(xo, yo)}: ${fmt(yo)} = a(${fmt(xo)} ${term(-K.h)})² ${term(K.k)}, sehingga ${fmt(yo)} = ${fmt(sq)}a ${term(K.k)}.`,
+            `Selesaikan: a = ${fmt(K.A)}. Tulis fungsi lengkapnya dengan h, k, dan a tadi.`];
+  }
+  const sub = (x, r) => Math.abs(r) < 1e-9 ? `(${fmt(x)})` : `(${fmt(x)} ${term(-r)})`;
+  if (K.kind === 'roots') {
+    const D = Math.sqrt(Math.max(0, K.B*K.B - 4*K.A*K.C));
+    const [r1, r2] = [(-K.B + D)/(2*K.A), (-K.B - D)/(2*K.A)].sort((u, v) => u - v);
+    const [xo, yo] = other(c => Math.abs(c[1]) > 1e-6);
+    return [`Lintasan memotong sumbu x di x = ${fmt(r1)} dan x = ${fmt(r2)}. Jadi y = a·${factor(r1)}${factor(r2)}.`,
+            `Substitusi titik ${pt(xo, yo)}: ${fmt(yo)} = a·${sub(xo, r1)}${sub(xo, r2)} = ${fmt((xo - r1)*(xo - r2))}a.`,
+            `Selesaikan: a = ${fmt(K.A)}. Tulis fungsi lengkapnya dalam bentuk akar.`];
+  }
+  const zero = K.clues.find(c => Math.abs(c[0]) < 1e-9);
+  const rest = K.clues.filter(c => c !== zero).slice(0, 2);
+  const cf = (v, n, lead) => Math.abs(v) === 1 ? (lead ? (v < 0 ? '−' : '') : (v < 0 ? '− ' : '+ ')) + n : (lead ? fmt(v) : term(v)) + n;
+  const eq = ([x, y]) => `${fmt(y)} = ${cf(x*x, 'a', true)} ${cf(x, 'b')}${zero ? (Math.abs(K.C) > 1e-9 ? ' ' + term(K.C) : '') : ' + c'}`;
+  return [zero ? `Titik ${pt(zero[0], zero[1])} ada di sumbu y. Saat x = 0 hanya c yang tersisa, jadi c = ${fmt(K.C)}.`
+               : 'Substitusi setiap titik ke y = ax² + bx + c. Kamu akan mendapat tiga persamaan dengan a, b, dan c.',
+          `Dari titik ${rest.map(c => pt(c[0], c[1])).join(' dan ')}: ${rest.map(eq).join(' dan ')}. Eliminasi salah satu variabel.`,
+          `Hasil eliminasi: a = ${fmt(K.A)}. Substitusi kembali untuk mendapat b${zero ? '' : ' dan c'}.`];
+}
+function autoHazards(K, En) {
+  const out = [], sides = ['bawah', 'atas', 'bawah'];
+  const t0 = En.projType === 'wave' ? 'orb' : En.projType, r = PRAD[t0], gap = 0.6 + r;
+  [0.3, 0.55, 0.8].forEach((fr, i) => {
+    const x = Math.round((K.p + (K.q - K.p)*fr)*4)/4, F = K.f(x);
+    const okB = F - gap - r > 0.1, okA = F + BODY_H + gap + r < 7.6;
+    let side = sides[i];
+    if (side === 'bawah' && !okB) side = okA ? 'atas' : null;
+    else if (side === 'atas' && !okA) side = okB ? 'bawah' : null;
+    if (side) out.push([t0, x, side]);
+  });
+  if (En.projType === 'wave') { const x = (K.p + K.q)/2; if (K.f(x) > 1.2) out.push(['wave', x]); }
+  return out;
+}
+
+/* Ubah data dari musuh.js ke bentuk yang dipakai game, sambil memeriksa kesalahannya. */
+function normalizeEnemy(m, n) {
+  const tag = `Musuh "${m.nama || m.id || '#' + (n + 1)}"`;
+  const projType = PTYPE[m.proyektil || 'panah'];
+  if (!projType) WARN.push(`${tag}: proyektil "${m.proyektil}" tidak dikenal. Pilih panah, bola, atau gelombang.`);
+  const tt = m.titikTembak || [-0.7, 1.05];
+  const lat = m.latar || {};
+  const En = {
+    key: m.id || 'musuh' + n, name: m.nama || 'Musuh', blurb: m.deskripsi || '',
+    hp: m.nyawa || 90, dmg: m.kerusakan || 25, qTime: m.waktuSoal || 8,
+    projType: projType || 'arrow', aimType: (projType === 'wave' ? 'orb' : projType) || 'arrow',
+    muzzle: [GX + tt[0], tt[1]], spark: m.warnaPercikan || '#ffffff',
+    sky: lat.langit || ['#3b5f6b', '#9cc7b8'], hill: lat.pohon || '#2f5547', ground: lat.tanah || '#4b6b3a',
+    moon: !!lat.bulan, stars: !!lat.bintang,
+    spriteDef: m.sprite || 'pemanah', attacks: [],
+  };
+  (m.serangan || []).forEach((a, i) => {
+    const at = `${tag}, serangan ${i + 1}${a.judul ? ` ("${a.judul}")` : ''}`;
+    const kind = KIND[a.bentuk];
+    if (!kind) return WARN.push(`${at}: bentuk "${a.bentuk}" tidak dikenal. Pilih puncak, akar, atau umum. Serangan dilewati.`);
+    const clues = (a.titik || []).map(c => [Number(c[0]), Number(c[1]), c[2] || 'titik aman']);
+    if (clues.length < 3 || clues.some(c => !Number.isFinite(c[0]) || !Number.isFinite(c[1])))
+      return WARN.push(`${at}: butuh minimal 3 titik berupa angka [x, y, 'keterangan']. Serangan dilewati.`);
+    const xs = clues.map(c => c[0]);
+    if (new Set(xs).size !== xs.length) return WARN.push(`${at}: dua titik punya x yang sama, jadi tidak mungkin berada pada satu parabola. Serangan dilewati.`);
+    const [A, B, C] = solve3(clues.slice(0, 3));
+    const f = x => A*x*x + B*x + C;
+    const off = clues.find(c => Math.abs(f(c[0]) - c[1]) > 1e-6);
+    if (off) return WARN.push(`${at}: titik ${pt(off[0], off[1])} tidak berada pada parabola yang melewati tiga titik pertama. Serangan dilewati.`);
+    if (!(A < 0)) return WARN.push(`${at}: parabolanya terbuka ke atas atau berupa garis lurus (a = ${fmt(A)}). Lompatan harus terbuka ke bawah. Serangan dilewati.`);
+    const p = Math.min(...xs), q = Math.max(...xs);
+    const K = { kind, A, B, C, p, q, f, title: a.judul || 'Serangan!', clues };
+    K.yp = f(p); K.yq = f(q); K.h = -B/(2*A); K.k = f(K.h);
+    if (p < -1 || q > 7 || K.yp < 0 || K.yq < 0 || K.k > 6.5)
+      return WARN.push(`${at}: lintasan harus muat di arena (x dari −1 sampai 7, titik tolak dan mendarat tidak di bawah tanah, puncak paling tinggi 6,5). Serangan dilewati.`);
+    if (kind === 'vertex' && !clues.some(c => Math.abs(c[0] - K.h) < 1e-6)) WARN.push(`${at}: bentuk puncak sebaiknya memuat titik puncak ${pt(K.h, K.k)} di daftar titik.`);
+    if (kind === 'roots' && clues.filter(c => Math.abs(c[1]) < 1e-9).length < 2) WARN.push(`${at}: bentuk akar sebaiknya memuat dua titik di sumbu x (y = 0).`);
+    K.hints = Array.isArray(a.petunjuk) && a.petunjuk.length >= 3 ? a.petunjuk.slice(0, 3) : autoHints(K);
+    const hz = Array.isArray(a.proyektil) ? a.proyektil.map(h => [PTYPE[h[0]], Number(h[1]), h[2]]) : autoHazards(K, En);
+    K.hz = hz.filter(h => {
+      if (!h[0] || !Number.isFinite(h[1]) || h[1] <= p || h[1] >= q || (h[0] !== 'wave' && !['atas', 'bawah'].includes(h[2]))) {
+        WARN.push(`${at}: proyektil ${JSON.stringify(h)} tidak valid (x harus di antara titik tolak dan titik mendarat, sisi 'atas' atau 'bawah'). Dilewati.`); return false;
+      }
+      const c = clearance(K, hazardSpec(K, En, h));
+      if (c < 0.05) { WARN.push(`${at}: proyektil ${h[0]} di x = ${fmt(h[1])} bisa mengenai petualang walau lintasannya benar. Dilewati.`); return false; }
+      return true;
+    });
+    K.idx = En.attacks.length; K.attempts = 0; K.hintsUsed = 0; K.answer = null; K.jumpGrade = null; K.slashHits = null;
+    En.attacks.push(K);
+  });
+  if (!En.attacks.length) { WARN.push(`${tag}: tidak punya serangan yang valid, jadi tidak dimunculkan.`); return null; }
+  return En;
+}
+const ENEMIES = (window.MUSUH || []).filter(m => m && m.aktif !== false).map(normalizeEnemy).filter(Boolean);
+if (!ENEMIES.length) WARN.push('Tidak ada musuh aktif di musuh.js.');
 
 /* ---------- Parser fungsi (sama dengan Jejak Parabola) ---------- */
 function parseFx(src) {
@@ -422,10 +517,8 @@ function resize() {
 }
 new ResizeObserver(resize).observe(cv);
 resize();
-const sx = wx => originX + wx*U;
+const sx = wx => originX + (wx + S.scrollX)*U;   // scrollX: geseran kamera saat pindah arena
 const sy = wy => groundY - wy*U;
-const GX = 8.7;                       // posisi goblin
-const BODY_H = 1.8, BODY_W = 0.32;    // kotak tubuh petualang (dari kaki sampai ujung rambut)
 
 /* ---------- Status ---------- */
 const $ = id => document.getElementById(id);
@@ -436,6 +529,7 @@ const S = {
   gb: { anim: 'idle', frame: 0, ft: 0, flash: 0, dead: 0, shake: 0, off: 0, offT: 0, ease: 10, hop: 0 },
   guess: null, jump: null, projs: [], floats: [], sparks: [], qte: null, atk: null, mv: null,
   bonus: 0, relaxed: false,
+  scrollX: 0, camW: 0, pan: null, axA: 1, oldRocks: [],
 };
 const ui = {
   overlay: $('overlay'), ovCard: $('ovCard'), toast: $('toast'), qteSeq: $('qteSeq'),
@@ -457,21 +551,46 @@ function renderHud() {
   $('hpE').style.width = Math.max(0, S.ehp/E().hp*100) + '%';
   $('hpEn').textContent = `${Math.max(0, S.ehp)} / ${E().hp}`;
 }
-function spriteURL(anim, frame = 0, scale = 3) {
-  const c = document.createElement('canvas'); c.width = c.height = 32*scale;
-  const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
-  g.drawImage(img, frame*32, IDX[anim][0]*32, 32, 32, 0, 0, 32*scale, 32*scale);
-  return c.toDataURL();
+/* Sprite musuh: bawaan (baris di atlas) atau gambar sendiri dari musuh.js */
+const ANIM_KEY = { idle: 'diam', serang: 'serang', kena: 'kena' };
+function enemySprite(En) {
+  if (En.spr) return En.spr;
+  const d = En.spriteDef;
+  if (typeof d === 'string') {
+    const rows = {}; for (const a of Object.keys(ANIM_KEY)) rows[a] = IDX[`${d}_${a}`];
+    if (!rows.idle) WARN.push(`Musuh "${En.name}": sprite bawaan "${d}" tidak ada. Pilih pemanah atau dukun.`);
+    En.spr = { img, size: 32, rows: rows.idle ? rows : { idle: IDX.pemanah_idle, serang: IDX.pemanah_serang, kena: IDX.pemanah_kena } };
+  } else {
+    const im = new Image(); im.src = d.gambar;
+    im.onerror = () => { WARN.push(`Musuh "${En.name}": gambar sprite "${d.gambar}" tidak bisa dibuka.`); renderWarn(); };
+    const rows = {}; for (const [a, k] of Object.entries(ANIM_KEY)) rows[a] = d[k] || d.diam || [0, 1];
+    En.spr = { img: im, size: d.ukuran || 32, rows };
+  }
+  return En.spr;
+}
+function spriteURL(anim, frame = 0, scale = 3, sp = null) {
+  try {
+    const src = sp ? sp.img : img, size = sp ? sp.size : 32, row = sp ? sp.rows[anim] : IDX[anim];
+    const c = document.createElement('canvas'); c.width = c.height = 32*scale;
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    g.drawImage(src, frame*size, row[0]*size, size, size, 0, 0, 32*scale, 32*scale);
+    return c.toDataURL();
+  } catch (e) { return ''; }   // gambar dari berkas lokal bisa ditolak browser untuk potret; game tetap jalan
+}
+function renderWarn() {
+  const el = $('dataWarn');
+  el.hidden = !WARN.length;
+  el.innerHTML = `<b>Periksa musuh.js</b><ul>${[...new Set(WARN)].map(w => `<li>${escapeHtml(w)}</li>`).join('')}</ul>`;
 }
 function overlay(html) { ui.ovCard.innerHTML = html; ui.overlay.hidden = false; }
 
 /* ---------- Alur ---------- */
 function introEnemy() {
-  S.mode = 'introEnemy'; S.ehp = E().hp; S.a = 0; S.gb.dead = 0; S.gb.anim = 'idle'; S.gb.off = S.gb.offT = 0;
+  S.mode = 'introEnemy'; S.ehp = E().hp; S.a = 0; S.gb.dead = 0; S.gb.anim = 'idle'; S.gb.off = S.gb.offT = 0; S.oldRocks = []; S.scrollX = 0;
   S.pl.x = K().p; S.pl.y = K().yp; S.projs = [];
   renderHud();
   overlay(`<p class="eyebrow">Musuh ${S.e + 1} dari ${ENEMIES.length}</p>
-    <div class="portrait"><img alt="" src="${spriteURL(E().key + '_idle')}"><div><h2>${E().name}</h2><p>${E().blurb}</p></div></div>
+    <div class="portrait"><img alt="" src="${spriteURL('idle', 0, 3, enemySprite(E()))}"><div><h2>${E().name}</h2><p>${E().blurb}</p></div></div>
     <p>Setiap serangannya hanya punya satu lintasan aman. Hitung parabolanya, lompat tepat waktu, lalu balas dengan tebasan.</p>
     <div><button class="btn" id="fightBtn">Bertarung!</button></div>`);
   showPanel('intro');
@@ -563,7 +682,6 @@ $('jumpBtn').addEventListener('click', pressJump);
 cv.addEventListener('pointerdown', () => { if (S.mode === 'qteJump') pressJump(); });
 
 /* Lompatan: petualang mengikuti fungsi siswa; proyektil diluncurkan bersamaan. */
-const JUMP_T = 1.35;
 function launch(grade) {
   const Kc = K(), g = S.guess;
   S.qte.done = true;
@@ -588,45 +706,23 @@ function launch(grade) {
   S.pl.anim = 'petualang_lompat'; S.pl.frame = 0;
   const label = { sempurna: 'SEMPURNA!', bagus: 'Bagus!', 'terlalu cepat': 'Terlalu cepat…', telat: 'Telat…' }[grade];
   S.floats.push({ wx: Kc.p, wy: Kc.yp + 2.3, text: label, t: 0, good: grade === 'sempurna' || grade === 'bagus' });
-  // proyektil bahaya yang lewat dekat lintasan aman
-  const muzzle = E().key === 'pemanah' ? [GX - 0.7, 1.05] : [GX - 0.5, 2.0];
-  const speedFor = 10;
-  const tAt = x => JUMP_T*(x - Kc.p)/(Kc.q - Kc.p);
-  for (const h of Kc.hz) {
-    const [type, xi, side] = h;
-    const ti = tAt(xi);
-    if (type === 'wave') {
-      const v = 6.5; // merayap di tanah ke kiri
-      S.projs.push({ type: 'wave', x: xi + v*ti, y: 0, vx: -v, vy: 0, r: 0.35, h: 0.85, t: 0, delay: 0 });
-      continue;
-    }
-    const r = type === 'orb' ? 0.28 : 0.12, gap = 0.6 + r;   // jarak aman ke kotak tubuh (sudah diuji untuk tiap serangan)
-    const ty = side === 'atas' ? Kc.f(xi) + BODY_H + gap : Kc.f(xi) - gap;
-    addAimed(type, muzzle, xi, ty, ti, speedFor);
-  }
+  // proyektil bahaya yang lewat dekat lintasan aman (sudah diperiksa saat data musuh dimuat)
+  const En = E();
+  for (const h of Kc.hz) S.projs.push(hazardSpec(Kc, En, h));
   // proyektil susulan yang mengincar titik menyimpang
   if (!ok) {
     const x = divX, y = S.jump.stay ? Kc.yp : g.f(x);
-    const ti = S.jump.stay ? 0.55 : tAt(x);
-    addAimed(E().key === 'pemanah' ? 'arrow' : 'orb', muzzle, x, Math.max(0.2, Math.min(7, y)) + 0.75, Math.max(0.35, ti), speedFor, true);
+    const ti = S.jump.stay ? 0.55 : tAtX(Kc, x);
+    S.projs.push(aimSpec(En.aimType, En.muzzle, x, Math.max(0.2, Math.min(7, y)) + 0.75, Math.max(0.35, ti), true));
   }
   if (!ok || grade === 'telat' || grade === 'terlalu cepat') { /* hasil diumumkan saat mendarat/kena */ }
   showPanel('wait'); $('waitText').textContent = 'Lompat!';
 }
-function addAimed(type, from, tx, ty, ti, speed, aimed = false) {
-  const dx = tx - from[0], dy = ty - from[1];
-  const dist = Math.hypot(dx, dy);
-  let flight = dist/speed, delay = ti - flight;
-  if (delay < 0) { delay = 0; flight = ti; }
-  const vx = dx/flight, vy = dy/flight;
-  S.projs.push({ type, x: from[0], y: from[1], vx, vy, r: type === 'orb' ? 0.28 : 0.12, t: 0, delay, aimed });
-}
-
 function hitPlayer(dmg, msg) {
   S.hp = Math.max(0, S.hp - dmg);
   S.pl.flash = 0.6; S.pl.anim = 'petualang_kena'; S.pl.frame = 0;
   S.floats.push({ wx: S.pl.x, wy: S.pl.y + 2.2, text: `−${dmg}`, t: 0 });
-  for (let i = 0; i < 10; i++) S.sparks.push({ x: S.pl.x, y: S.pl.y + 0.8, vx: (Math.random() - 0.5)*6, vy: Math.random()*5, t: 0, c: E().key === 'pemanah' ? '#f1e3c6' : '#ecaaff' });
+  for (let i = 0; i < 10; i++) S.sparks.push({ x: S.pl.x, y: S.pl.y + 0.8, vx: (Math.random() - 0.5)*6, vy: Math.random()*5, t: 0, c: E().spark });
   renderHud();
   if (msg) toast(msg);
 }
@@ -699,7 +795,7 @@ function startAttack() {
 function beginSeq() {
   S.mode = 'qteAtk';
   const types = [0, 1, 2, 3, 4, 5, 6].sort(() => Math.random() - 0.5).slice(0, 4);
-  S.atk = { qs: types.map(makeQuestion), i: 0, res: [], t: 0, lim: (S.relaxed ? 14 : 8)*E().atkTime/1.0, pause: 0, picked: null };
+  S.atk = { qs: types.map(makeQuestion), i: 0, res: [], t: 0, lim: E().qTime*(S.relaxed ? 1.75 : 1), pause: 0, picked: null };
   ui.qteSeq.hidden = false;
   showPanel('atk');
   renderQ();
@@ -765,9 +861,8 @@ function finishAttack() {
   setTimeout(() => {
     ui.qteSeq.hidden = true;
     if (S.ehp <= 0) return enemyDown();
-    S.gb.offT = 0; S.gb.ease = 2.2;    // goblin berjalan kembali ke posisinya
     S.a++;
-    moveTo(K(), enterPlan);
+    panTo(K(), enterPlan);
   }, 900);
 }
 document.addEventListener('keydown', e => {
@@ -776,13 +871,28 @@ document.addEventListener('keydown', e => {
 });
 $('optGrid').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) pickOpt(+b.dataset.k); });
 
+/* Setelah giliran menyerang: goblin mundur, kamera bergeser ke kanan, dan petualang terus
+   melangkah maju sampai tiba di titik tolak serangan berikutnya (tanpa berjalan balik). */
+function panTo(Kn, then) {
+  const pl = S.pl, gb = S.gb, walk = 1.2;
+  const prev = E().attacks[(S.a - 1) % E().attacks.length];
+  const shift = pl.x + walk - Kn.p;              // titik tolak baru ada sejauh ini di depan kamera lama
+  S.oldRocks = S.oldRocks.map(([x, y]) => [x - shift, y]).concat([[prev.p - shift, prev.yp], [prev.q - shift, prev.yq]]).filter(([x, y]) => y > 0.05 && x > XMIN - 3);
+  pl.x -= shift; S.scrollX = shift; S.camW += shift;
+  gb.off -= shift; gb.offT = 0; gb.ease = 2.6;   // goblin berjalan mundur ke posisi barunya
+  S.floats.forEach(f => f.wx -= shift); S.sparks.forEach(sp => sp.x -= shift);
+  S.pan = { t: 0, dur: 1.8, shift, x0: pl.x, walk, yp: Kn.yp, then };
+  S.mode = 'pan'; pl.face = 1;
+  wait('Goblin mundur, petualang terus maju…');
+}
+
 function enemyDown() {
   S.mode = 'enemyDown'; S.gb.dead = 0.001;
   toast(`${E().name} kalah!`);
   setTimeout(() => {
     const last = S.e === ENEMIES.length - 1;
     overlay(`<p class="eyebrow">Menang!</p><h2>${E().name} kabur ke hutan</h2>
-      <p>${last ? 'Kedua goblin sudah dikalahkan. Lihat catatan pertarunganmu.' : 'Tapi ada musuh lain yang menunggu di balik pepohonan…'}</p>
+      <p>${last ? 'Semua musuh sudah dikalahkan. Lihat catatan pertarunganmu.' : 'Tapi ada musuh lain yang menunggu di balik pepohonan…'}</p>
       <div><button class="btn" id="nextBtn">${last ? 'Lihat catatan' : 'Lanjut'}</button></div>`);
     $('nextBtn').addEventListener('click', () => {
       ui.overlay.hidden = true;
@@ -850,6 +960,19 @@ function update(dt) {
     pl.anim = Math.abs(M.y1 - M.y0) > 0.05 ? 'petualang_lompat' : 'petualang_jalan';
     pl.face = M.x1 >= M.x0 ? 1 : -1;
     if (u >= 1) { pl.anim = 'petualang_idle'; pl.face = 1; const f = M.then; S.mv = null; S.mode = 'idle'; f(); }
+  }
+  S.axA = 1;
+  if (S.mode === 'pan') {
+    const P = S.pan; P.t += dt;
+    const u = Math.min(1, P.t/P.dur), e = u*u*(3 - 2*u);
+    S.scrollX = P.shift*(1 - e); S.axA = Math.max(0, (u - 0.5)*2);
+    pl.x = P.x0 + P.walk*e;
+    if (P.yp > 0.05 && u > 0.6) { const v = (u - 0.6)/0.4; pl.y = P.yp*v + Math.sin(v*Math.PI)*0.9; pl.anim = 'petualang_lompat'; pl.frame = v < 0.5 ? 1 : 2; }
+    else { pl.y = 0; pl.anim = 'petualang_jalan'; }
+    if (u >= 1) {
+      S.scrollX = 0; pl.x = P.x0 + P.walk; pl.y = P.yp; pl.anim = 'petualang_idle'; pl.frame = 0;
+      const f = P.then; S.pan = null; S.mode = 'idle'; f();
+    }
   }
   if (S.mode === 'qteJump') {
     S.qte.t += dt;
@@ -924,7 +1047,7 @@ function update(dt) {
     gb.ft = 0; gb.frame++;
     if (gb.anim === 'serang') {
       if (gb.hold && gb.frame >= 1) gb.frame = 1;        // tahan busur/sihir selama QTE
-      if (gb.frame >= 4) { gb.anim = 'idle'; gb.frame = 0; }
+      if (gb.frame >= (enemySprite(E()).rows.serang || [0, 4])[1]) { gb.anim = 'idle'; gb.frame = 0; }
     }
     if (gb.anim === 'kena' && gb.frame >= 1 && !gb.dead) { gb.anim = 'idle'; gb.frame = 0; }
   }
@@ -945,19 +1068,23 @@ function drawBg() {
   const g = ctx.createLinearGradient(0, 0, 0, groundY);
   g.addColorStop(0, En.sky[0]); g.addColorStop(1, En.sky[1]);
   ctx.fillStyle = g; ctx.fillRect(0, 0, Wpx, Hpx);
-  if (En.key === 'dukun') { // bintang & bulan
+  if (En.stars || En.moon) { // bintang & bulan
     ctx.fillStyle = 'rgba(255,255,255,.7)';
-    for (let i = 0; i < 40; i++) { const x = hash(i, 1)*Wpx, y = hash(i, 2)*groundY*0.6; const s = hash(i, 3) < 0.2 ? 3 : 2; if ((S.t*2 + i) % 7 > 0.4) ctx.fillRect(x, y, s, s); }
+    if (En.stars) for (let i = 0; i < 40; i++) { const x = hash(i, 1)*Wpx, y = hash(i, 2)*groundY*0.6; const s = hash(i, 3) < 0.2 ? 3 : 2; if ((S.t*2 + i) % 7 > 0.4) ctx.fillRect(x, y, s, s); }
     const mx = Wpx*0.86, my = U*1.6, mr = U*0.6;
+    if (En.moon) {
     ctx.fillStyle = '#efe6c8'; ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI*2); ctx.fill();
     ctx.fillStyle = En.sky[0]; ctx.beginPath(); ctx.arc(mx + mr*0.45, my - mr*0.25, mr*0.85, 0, Math.PI*2); ctx.fill();
+    }
   }
   // pepohonan berlapis
+  const cam = S.camW - S.scrollX;   // posisi kamera di dunia (bertambah tiap pindah arena)
   for (let layer = 0; layer < 2; layer++) {
     ctx.fillStyle = layer ? En.hill : shade(En.hill, 0.25);
     const base = groundY - (layer ? U*0.2 : U*1.2);
-    for (let i = -1; i < 30; i++) {
-      const w = U*(0.9 + hash(i, layer + 5)*0.8), x = i*U*0.85 + hash(i, layer)*U*0.4 - U;
+    const step = U*0.85, off = cam*U*(layer ? 0.6 : 0.3), i0 = Math.floor(off/step) - 2;
+    for (let i = i0; i < i0 + Math.ceil(Wpx/step) + 4; i++) {
+      const w = U*(0.9 + hash(i, layer + 5)*0.8), x = i*step + hash(i, layer)*U*0.4 - U - off;
       const h = U*(1.6 + hash(i, layer + 9)*(layer ? 1.6 : 2.4));
       for (let k = 0; k < 4; k++) { const ww = w*(1 - k*0.22); ctx.fillRect(x + (w - ww)/2, base - h + k*h*0.24, ww, h*0.3); }
       ctx.fillRect(x + w*0.42, base - h*0.1, w*0.16, h*0.1 + U*1.4);
@@ -966,7 +1093,12 @@ function drawBg() {
   ctx.fillStyle = En.ground; ctx.fillRect(0, groundY, Wpx, Hpx - groundY);
   ctx.fillStyle = shade(En.ground, -0.15); ctx.fillRect(0, groundY, Wpx, Math.max(3, U*0.12));
   ctx.fillStyle = shade(En.ground, 0.3);
-  for (let i = 0; i < 60; i++) { const x = hash(i, 11)*Wpx, y = groundY + U*0.3 + hash(i, 12)*(Hpx - groundY); ctx.fillRect(x, y, U*0.16, U*0.08); }
+  const cell = U*0.9, goff = cam*U, c0 = Math.floor(goff/cell) - 1;
+  for (let i = c0; i < c0 + Math.ceil(Wpx/cell) + 2; i++) for (let r = 0; r < 3; r++) {
+    if (hash(i, r + 20) > 0.55) continue;
+    const x = i*cell + hash(i, r + 11)*cell - goff, y = groundY + U*0.3 + hash(i, r + 12)*(Hpx - groundY - U*0.4);
+    ctx.fillRect(x, y, U*0.16, U*0.08);
+  }
 }
 function shade(hex, k) {
   const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
@@ -975,8 +1107,8 @@ function shade(hex, k) {
 }
 function drawRocks() {
   const Kc = K();
-  for (const [x, y] of [[Kc.p, Kc.yp], [Kc.q, Kc.yq]]) {
-    if (y < 0.05) continue;
+  for (const [x, y] of [[Kc.p, Kc.yp], [Kc.q, Kc.yq], ...S.oldRocks]) {
+    if (y < 0.05 || sx(x + 0.6) < 0) continue;
     const x0 = sx(x - 0.6), w = 1.2*U, top = sy(y), h = groundY - top;
     ctx.fillStyle = '#6d6a7c'; ctx.fillRect(x0, top, w, h);
     ctx.fillStyle = '#8f8ca0'; ctx.fillRect(x0, top, w, Math.max(3, U*0.16));
@@ -1018,7 +1150,7 @@ function drawAxes() {
 }
 function drawClues() {
   const Kc = K(), fs = Math.max(10, Math.round(U*0.3));
-  if (['plan', 'qteJump', 'jump', 'move'].includes(S.mode)) {
+  if (['plan', 'qteJump', 'jump', 'move', 'pan'].includes(S.mode)) {
     for (const [x, y] of Kc.clues) {
       const px = sx(x), py = sy(y);
       const pulse = 1 + Math.sin(S.t*4)*0.12;
@@ -1035,12 +1167,14 @@ function drawClues() {
     }
   }
 }
-function sprite(anim, frame, x, y, scale, flip = false, alpha = 1) {
-  const row = IDX[anim]; if (!row) return;
+function sprite(anim, frame, x, y, scale, flip = false, alpha = 1, sp = null) {
+  const row = sp ? sp.rows[anim] : IDX[anim]; if (!row) return;
+  const src = sp ? sp.img : img, size = sp ? sp.size : 32;
+  if (!src.complete || !src.naturalWidth) return;
   const f = frame % row[1];
   ctx.save(); ctx.globalAlpha = alpha; ctx.imageSmoothingEnabled = false;
   ctx.translate(x, y); if (flip) ctx.scale(-1, 1);
-  ctx.drawImage(img, f*32, row[0]*32, 32, 32, -16*scale, -32*scale, 32*scale, 32*scale);
+  ctx.drawImage(src, f*size, row[0]*size, size, size, -16*scale, -32*scale, 32*scale, 32*scale);
   ctx.restore();
 }
 function drawPlayer() {
@@ -1057,11 +1191,11 @@ function drawGoblin() {
   if (gb.shake > 0) x += Math.sin(S.t*80)*3;
   if (gb.hop > 0) y -= Math.sin(gb.hop/0.3*Math.PI)*U*0.25;              // lompatan kecil saat terdorong
   if (gb.walking) y -= Math.abs(Math.sin(S.t*14))*U*0.08;               // langkah kembali
-  const anim = E().key + '_' + (gb.dead ? 'kena' : gb.anim);
+  const anim = gb.dead ? 'kena' : gb.anim, sp = enemySprite(E());
   const alpha = gb.dead ? Math.max(0, 1 - gb.dead/1.4) : 1;
   if (gb.dead) x += gb.dead*U*1.5;
-  sprite(anim, gb.frame, x, y, scale, false, alpha);
-  if (gb.flash > 0) { ctx.save(); ctx.globalAlpha = gb.flash; ctx.globalCompositeOperation = 'lighter'; sprite(anim, gb.frame, x, y, scale, false, 0.6); ctx.restore(); }
+  sprite(anim, gb.frame, x, y, scale, false, alpha, sp);
+  if (gb.flash > 0) { ctx.save(); ctx.globalAlpha = gb.flash; ctx.globalCompositeOperation = 'lighter'; sprite(anim, gb.frame, x, y, scale, false, 0.6, sp); ctx.restore(); }
 }
 function drawProjs() {
   for (const p of S.projs) {
@@ -1118,7 +1252,11 @@ function drawFx() {
 }
 function frame() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawBg(); drawRocks(); drawAxes(); drawGoblin(); drawPlayer(); drawClues(); drawProjs(); drawQte(); drawFx();
+  drawBg(); drawRocks();
+  ctx.globalAlpha = S.axA; drawAxes(); ctx.globalAlpha = 1;
+  drawGoblin(); drawPlayer();
+  ctx.globalAlpha = S.axA; drawClues(); ctx.globalAlpha = 1;
+  drawProjs(); drawQte(); drawFx();
 }
 let lastT = performance.now();
 function loop(now) {
@@ -1127,13 +1265,16 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 img.onload = () => {
+  ENEMIES.forEach(enemySprite);
+  renderWarn();
+  if (!ENEMIES.length) { overlay('<h2>Belum ada musuh</h2><p>Tambahkan musuh di musuh.js. Lihat kotak peringatan di bawah arena.</p>'); return; }
   S.pl.x = K().p; S.pl.y = K().yp; renderHud();
   overlay(`<p class="eyebrow">Hutan Perbatasan</p>
-    <div class="portrait"><img alt="" src="${spriteURL('petualang_tebas', 1)}"><div><h2>Dua goblin menghadang!</h2><p>Goblin Pemanah dan Goblin Dukun menembakkan proyektil. Satu-satunya cara menghindar adalah melompat mengikuti parabola yang tepat.</p></div></div>
+    <div class="portrait"><img alt="" src="${spriteURL('petualang_tebas', 1)}"><div><h2>${ENEMIES.length} musuh menghadang!</h2><p>${ENEMIES.map(e => e.name).join(', ').replace(/, ([^,]*)$/, ' dan $1')} menembakkan proyektil. Satu-satunya cara menghindar adalah melompat mengikuti parabola yang tepat.</p></div></div>
     <div><button class="btn" id="startBtn">Mulai</button></div>`);
   $('startBtn').addEventListener('click', () => { ui.overlay.hidden = true; introEnemy(); });
 };
-window.__game = { S, ENEMIES, K };
+window.__game = { S, ENEMIES, K, WARN };
 requestAnimationFrame(loop);
 })();
 </script>
