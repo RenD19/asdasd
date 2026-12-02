@@ -79,6 +79,7 @@ a.lvl.sel .cursor, a.lvl:focus-visible .cursor { visibility: visible; animation:
 .bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
 .linkbtn { font: inherit; color: var(--muted); background: none; border: 0; padding: 8px 0; text-decoration: underline; cursor: pointer; min-height: 36px; }
 .linkbtn.warn { color: #ffb09f; }
+@media (pointer: coarse) and (max-width: 640px) { .linkbtn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; } }   /* ponsel: tautan bawah mudah diketuk */
 
 @keyframes blink { to { visibility: hidden; } }
 /* Potret (iPad tegak) dan layar sempit: kartu 2 x 2. */

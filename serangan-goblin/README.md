@@ -69,6 +69,8 @@ Buka `index.html?pratinjau=1` (atau tautan kecil **Pratinjau musuh** di bawah la
 - **Tab Protagonis**: pilih salah satu dari 6 karakter (semua terbuka di pratinjau; label menandai yang masih terkunci di game), putar tiap animasinya berulang (diam, jalan, lompat, serang, kena, gali, masuk/keluar tanah, terowongan), centang **Cermin (hadap kiri)** untuk melihat versi menghadap kiri, dan picu serangan balik QTE: **Semua benar** (serangan mengenai musuh) atau **Semua salah** (serangan tetap dilancarkan, musuh menghindar).
 - **Pilihan**: *QTE otomatis* (tekan tepat waktu; matikan untuk mencoba telat/terlalu cepat sendiri), *Lanjut tebas* (setelah lompatan benar lanjut ke QTE tebas), *Kebal* (nyawa petualang tidak habis), dan *Soal* (soal tebas/lempar batu dijawab benar, salah, atau manual).
 
+**Di ponsel** (lebar ≤640 px, atau lanskap dengan tinggi ≤500 px, misalnya vivo Y21 di Chrome Android) pratinjau memakai tata letak satu layar tanpa gulir halaman: potret = arena 4:3 di atas, panel game, lalu panel pratinjau yang menggulir sendiri; lanskap = arena setinggi layar di kiri, kepala ringkas + panel game + panel pratinjau di kanan. Tombol pratinjau setinggi ≥40 px. Aturan ini tidak berlaku di iPad, Mac, atau mode papan pintar.
+
 Mode pratinjau tidak menyimpan kemajuan level. Daftar level yang bisa dipilih ada di `PV_LEVELS` dalam `index.html` (sumber: template di folder proyek).
 
 ## Level lain dengan mesin yang sama
