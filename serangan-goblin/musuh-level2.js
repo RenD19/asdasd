@@ -38,11 +38,11 @@ MUSUH.push({
   latar: { langit: ['#4a3a2c', '#c99a62'], pohon: '#5a3d26', tanah: '#6b4a2e' },
   serangan: [
     { judul: 'Sabetan menyapu tanah', bentuk: 'puncak',
-      titik: [[0, 0, 'titik tolak'], [2, 3, 'puncak lompatan'], [4, 0, 'titik mendarat']] },        // y = -0,75(x-2)^2 + 3
+      titik: [[0, 0, 'titik pijak'], [2, 3, 'puncak lompatan'], [4, 0, 'titik mendarat']] },        // y = -0,75(x-2)^2 + 3
     { judul: 'Terkaman cakar', bentuk: 'akar',
-      titik: [[0, 0, 'titik tolak'], [5, 0, 'titik mendarat'], [1, 2, 'celah di atas cakar']] },     // y = -0,5x(x-5)
+      titik: [[0, 0, 'titik pijak'], [5, 0, 'titik mendarat'], [1, 2, 'celah di atas cakar']] },     // y = -0,5x(x-5)
     { judul: 'Cakar ganda', bentuk: 'umum',
-      titik: [[0, 1, 'titik tolak di atas batu'], [1, 4, 'celah aman'], [4, 1, 'batu pendaratan']] }, // y = -x^2 + 4x + 1
+      titik: [[0, 1, 'titik pijak di atas batu'], [1, 4, 'celah aman'], [4, 1, 'batu pendaratan']] }, // y = -x^2 + 4x + 1
   ],
 });
 
@@ -60,12 +60,12 @@ MUSUH.push({
   latar: { langit: ['#2c3a4a', '#8fa6b8'], pohon: '#344656', tanah: '#4e5a4a' },
   serangan: [
     { judul: 'Baut setinggi kepala', bentuk: 'puncak',
-      titik: [[0, 0, 'titik tolak'], [3, 2.25, 'puncak di bawah baut'], [6, 0, 'titik mendarat']],  // y = -0,25(x-3)^2 + 2,25
+      titik: [[0, 0, 'titik pijak'], [3, 2.25, 'puncak di bawah baut'], [6, 0, 'titik mendarat']],  // y = -0,25(x-3)^2 + 2,25
       proyektil: [['baut', 1.5, 'atas'], ['baut', 3, 'atas'], ['baut', 4.5, 'atas']] },
     { judul: 'Baut beruntun', bentuk: 'akar',
-      titik: [[1, 0, 'titik tolak'], [5, 0, 'titik mendarat'], [2, 1.5, 'celah di bawah baut']] },   // y = -0,5(x-1)(x-5)
+      titik: [[1, 0, 'titik pijak'], [5, 0, 'titik mendarat'], [2, 1.5, 'celah di bawah baut']] },   // y = -0,5(x-1)(x-5)
     { judul: 'Tembakan dari menara', bentuk: 'umum',
-      titik: [[0, 2, 'titik tolak di atas batu'], [2, 3, 'celah aman'], [5, 0.75, 'batu pendaratan']] }, // y = -0,25x^2 + x + 2
+      titik: [[0, 2, 'titik pijak di atas batu'], [2, 3, 'celah aman'], [5, 0.75, 'batu pendaratan']] }, // y = -0,25x^2 + x + 2
   ],
 });
 
@@ -90,17 +90,17 @@ MUSUH.push({
   // galiMenyerang: terowongan yang tepat membuat petualang muncul dari tanah dan langsung menyerang.
   serangan: [
     { judul: 'Baut raja', bentuk: 'puncak', animasi: 'serang2',
-      titik: [[0, 0, 'titik tolak'], [3, 4.5, 'puncak lompatan'], [6, 0, 'titik mendarat']] },          // y = -0,5(x-3)^2 + 4,5
+      titik: [[0, 0, 'titik pijak'], [3, 4.5, 'puncak lompatan'], [6, 0, 'titik mendarat']] },          // y = -0,5(x-3)^2 + 4,5
     { judul: 'Hentakan cakar bumi', jenis: 'gali', kerusakan: 30, bentuk: 'akar', animasi: 'serang', galiMenyerang: 10,
       titik: [[1, 0, 'lubang masuk'], [6, 0, 'lubang keluar dekat Raja'], [2, -2, 'celah di antara batu']] }, // y = 0,5(x-1)(x-6)
     { judul: 'Baut dari singgasana', bentuk: 'umum', animasi: 'serang2',
-      titik: [[0, 2, 'titik tolak di atas batu'], [1, 3.5, 'celah aman'], [4, 2, 'batu pendaratan']] },   // y = -0,5x^2 + 2x + 2
+      titik: [[0, 2, 'titik pijak di atas batu'], [1, 3.5, 'celah aman'], [4, 2, 'batu pendaratan']] },   // y = -0,5x^2 + 2x + 2
     { judul: 'Cengkeraman bumi', jenis: 'gali', kerusakan: 30, bentuk: 'puncak', animasi: 'serang', galiMenyerang: 10,
       titik: [[1, 0, 'lubang masuk'], [3.5, -2.5, 'titik terdalam'], [6, 0, 'lubang keluar dekat Raja']] }, // y = 0,4(x-3,5)^2 - 2,5
   ],
 
   // Fase amukan (nyawa <= 50%): busur silang dibuang dan Raja HANYA menerjang.
-  // Petualang menghindar dengan QTE, mendarat di titik tolak baru (titik pertama tiap serangan),
+  // Petualang menghindar dengan QTE, mendarat di titik pijak baru (titik pertama tiap serangan),
   // lalu melompat balik menyerang. Tidak ada gelombang cakar (proyektil: []); lintasan yang salah
   // ditangkis cakar Raja.
   amukan: {
@@ -114,11 +114,11 @@ MUSUH.push({
     sprite: { diam: [5, 2], serang: [6, 4], kena: [7, 1], terjang: [8, 2], buang: [9, 3] },
     serangan: [
       { judul: 'Terjangan pertama', bentuk: 'akar',
-        titik: [[2, 0, 'titik tolak baru'], [6, 0, 'titik mendarat di depan Raja'], [3, 3, 'titik di atas cakar']], proyektil: [] },   // y = -(x-2)(x-6)
+        titik: [[2, 0, 'titik pijak baru'], [6, 0, 'titik mendarat di depan Raja'], [3, 3, 'titik di atas cakar']], proyektil: [] },   // y = -(x-2)(x-6)
       { judul: 'Terlempar ke belakang', bentuk: 'puncak',
-        titik: [[-1, 0, 'titik tolak baru'], [2, 4.5, 'puncak lompatan'], [5, 0, 'titik mendarat']], proyektil: [] },      // y = -0,5(x-2)^2 + 4,5
+        titik: [[-1, 0, 'titik pijak baru'], [2, 4.5, 'puncak lompatan'], [5, 0, 'titik mendarat']], proyektil: [] },      // y = -0,5(x-2)^2 + 4,5
       { judul: 'Cakar membabi buta', bentuk: 'umum',
-        titik: [[1, 0, 'titik tolak baru'], [2, 3, 'titik di atas cakar'], [4, 3, 'batu di depan Raja']], proyektil: [] },   // y = -x^2 + 6x - 5
+        titik: [[1, 0, 'titik pijak baru'], [2, 3, 'titik di atas cakar'], [4, 3, 'batu di depan Raja']], proyektil: [] },   // y = -x^2 + 6x - 5
     ],
   },
 

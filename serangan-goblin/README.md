@@ -2,7 +2,7 @@
 
 Pertarungan melawan **Goblin Pemanah**, **Goblin Dukun**, dan bos **Kepala Goblin**. Setiap serangan musuh hanya punya satu lintasan aman.
 
-1. **Hitung lompatan.** Titik tolak, titik mendarat, dan titik aman ditandai di sumbu. Siswa menulis fungsi kuadrat yang melewati semua titik itu (bentuk puncak, bentuk akar, lalu bentuk umum).
+1. **Hitung lompatan.** Titik pijak, titik mendarat, dan titik aman ditandai di sumbu. Siswa menulis fungsi kuadrat yang melewati semua titik itu (bentuk puncak, bentuk akar, lalu bentuk umum).
 2. **QTE lompat.** Tekan Spasi/Enter/tombol LOMPAT saat lingkaran emas menyentuh lingkaran putih. Lintasan salah = terkena proyektil di titik pertama lintasan menyimpang, disertai umpan balik spesifik. Lintasan benar tapi waktu meleset = terserempet (−10).
 3. **QTE tebas.** Jawab 4 soal pilihan ganda penjumlahan/pengurangan bilangan negatif (tombol 1–4 atau klik) sebelum waktu habis. Pengecoh berasal dari kesalahan tanda yang umum (hasil bertanda terbalik, salah mengubah operasi, menjumlah nilai mutlak). Jawaban salah menampilkan pembahasan singkat. Tiap jawaban benar = satu tebasan, dan goblin terdorong mundur lalu berjalan kembali ke posisinya.
 
@@ -45,7 +45,7 @@ Tiap karakter menjadi baris atlas `<id>_<animasi>` (idle, jalan, lompat, serang,
 Buka `index.html?pratinjau=1` (atau tautan kecil **Pratinjau musuh** di bawah layar pilihan level) untuk memeriksa aksi tiap musuh tanpa bermain dari awal. Gabungkan dengan level: `?level=2&pratinjau=1`, dan pilih musuh langsung dengan `&musuh=<id>` (misalnya `&musuh=kobold-raja`).
 
 - **Pilih musuh** di daftar atas; pilihan "Level N ›" memuat level lain.
-- **Tab Serangan**: tiap serangan (termasuk serangan amukan) punya tombol **Benar** (jawaban diisi otomatis, petualang melompat/menggali tepat) dan dua lintasan salah: **Tinggi/Rendah** untuk lompatan, **Dangkal/Dalam** untuk terowongan. Lintasan salah memakai titik tolak dan mendarat yang sama, jadi umpan balik yang tampil sama dengan yang dilihat siswa.
+- **Tab Serangan**: tiap serangan (termasuk serangan amukan) punya tombol **Benar** (jawaban diisi otomatis, petualang melompat/menggali tepat) dan dua lintasan salah: **Tinggi/Rendah** untuk lompatan, **Dangkal/Dalam** untuk terowongan. Lintasan salah memakai titik pijak dan mendarat yang sama, jadi umpan balik yang tampil sama dengan yang dilihat siswa.
 - **Tab Fase & animasi**: kartu pengenalan, ritual pemulihan (dipatahkan atau musuh pulih), ultimate, amukan (buang senjata + terjangan), Amukan Terakhir, terjangan saja, serta setiap baris animasi sprite (diulang terus).
 - **Pilihan**: *QTE otomatis* (tekan tepat waktu; matikan untuk mencoba telat/terlalu cepat sendiri), *Lanjut tebas* (setelah lompatan benar lanjut ke QTE tebas), *Kebal* (nyawa petualang tidak habis), dan *Soal* (soal tebas/lempar batu dijawab benar, salah, atau manual).
 
@@ -75,17 +75,18 @@ MUSUH.push({
   latar: { langit: ['#5a3b3b', '#d6a77a'], pohon: '#5b3a2a', tanah: '#5e5434', bulan: false, bintang: false },
   serangan: [                     // wajib, minimal satu
     { judul: 'Panah fajar', bentuk: 'akar',          // 'puncak' | 'akar' | 'umum'
-      titik: [[0, 0, 'titik tolak'], [4, 0, 'titik mendarat'], [1, 3, 'celah aman']] },
+      titik: [[0, 0, 'titik pijak'], [4, 0, 'titik mendarat'], [1, 3, 'celah aman']] },
   ],
 });
 ```
 
 **Cukup tulis titiknya.** Game menghitung sendiri:
-- koefisien parabola dari tiga titik pertama (titik dengan x terkecil = titik tolak, x terbesar = titik mendarat);
+- koefisien parabola dari tiga titik pertama (titik dengan x terkecil = titik pijak, x terbesar = titik mendarat);
 - tiga petunjuk bertingkat sesuai bentuknya (boleh ditimpa dengan `petunjuk: ['...', '...', '...']`);
+- label chip di kotak info serangan: label titik tampil ringkas, `'titik pijak …'` menjadi **pijakan …** dan awalan `'titik '` lainnya dibuang (label lengkap muncul saat kursor diarahkan). Tulis label pendek, misalnya `'celah aman'`, agar ketiga chip muat dalam satu baris;
 - proyektil yang lewat di atas kepala dan di bawah kaki lintasan benar (boleh ditulis sendiri: `proyektil: [['panah', 1.5, 'bawah'], ['bola', 3, 'atas'], ['gelombang', 3]]`).
 
-**Pemeriksa otomatis.** Kalau datanya bermasalah, kotak merah "Periksa musuh.js" muncul di bawah arena dan serangan itu dilewati. Yang diperiksa: bentuk dikenal, minimal 3 titik dengan x berbeda, semua titik pada satu parabola, parabola terbuka ke bawah, lintasan muat di arena (x dari −1 sampai 7, puncak ≤ 6,5, titik tolak/mendarat tidak di bawah tanah), dan setiap proyektil disimulasikan agar tidak mungkin mengenai petualang yang lintasannya benar.
+**Pemeriksa otomatis.** Kalau datanya bermasalah, kotak merah "Periksa musuh.js" muncul di bawah arena dan serangan itu dilewati. Yang diperiksa: bentuk dikenal, minimal 3 titik dengan x berbeda, semua titik pada satu parabola, parabola terbuka ke bawah, lintasan muat di arena (x dari −1 sampai 7, puncak ≤ 6,5, titik pijak/mendarat tidak di bawah tanah), dan setiap proyektil disimulasikan agar tidak mungkin mengenai petualang yang lintasannya benar.
 
 **Fitur bos (opsional).** Lihat blok Kepala Goblin di `musuh.js`.
 - `jenis: 'gali'` pada serangan: dihindari dengan menggali. Parabola harus terbuka ke atas, lubang masuk dan keluar di y = 0, titik terdalam antara −1,4 dan −4,2, dan cukup lama berada di bawah garis panas. Batu keras di bawah lintasan dibuat otomatis. `kerusakan` per serangan boleh ditulis.
@@ -95,7 +96,7 @@ MUSUH.push({
 - `gali: { nama, area, garis, gaya }`: teks dan efek serangan gali. Bawaannya badai api (`gaya: 'api'`); pilihan lain `'baut'` (hujan baut) dan `'cakar'` (gelombang cakar). Boleh ditulis per musuh atau per serangan.
 
 - `galiMenyerang: 10` pada serangan gali: terowongan yang tepat membuat petualang muncul dari tanah dan langsung memberi kerusakan sebesar itu.
-- `amukan: { nama, ambangNyawa, kerusakan, waktuHindar, kurangiWaktuSoal, proyektil, pesan, sprite, serangan }`: fase kedua bos. Saat nyawa turun ke `ambangNyawa`, musuh membuang senjata jarak jauhnya, ritual pemulihan mati, dan setiap serangan diawali **terjangan** yang dihindari dengan QTE. Petualang lalu mendarat di titik tolak baru, yaitu titik pertama (x terkecil) serangan amukan itu. `sprite` berisi baris `diam`, `serang`, `kena`, `terjang`, `buang` pada gambar sprite yang sama. Contohnya Raja Kobold di `musuh-level2.js`. Serangan amukan boleh ditulis dengan `proyektil: []` supaya musuh hanya menerjang; lompatan petualang menjadi lompatan balasan, dan lintasan yang salah tetap terkena tangkisan.
+- `amukan: { nama, ambangNyawa, kerusakan, waktuHindar, kurangiWaktuSoal, proyektil, pesan, sprite, serangan }`: fase kedua bos. Saat nyawa turun ke `ambangNyawa`, musuh membuang senjata jarak jauhnya, ritual pemulihan mati, dan setiap serangan diawali **terjangan** yang dihindari dengan QTE. Petualang lalu mendarat di titik pijak baru, yaitu titik pertama (x terkecil) serangan amukan itu. `sprite` berisi baris `diam`, `serang`, `kena`, `terjang`, `buang` pada gambar sprite yang sama. Contohnya Raja Kobold di `musuh-level2.js`. Serangan amukan boleh ditulis dengan `proyektil: []` supaya musuh hanya menerjang; lompatan petualang menjadi lompatan balasan, dan lintasan yang salah tetap terkena tangkisan.
 - `sekarat: { nama, terjangan, waktuHindar, percepat, kerusakan, pesan }`: saat nyawa musuh habis, ia melancarkan rangkaian terjangan terakhir dengan cakaran raksasa (QTE hindar, makin cepat). Musuh kalah setelah terjangan terakhir. Kalau petualang tumbang di fase ini, Coba lagi hanya mengulang fase ini.
 
 **Dua senjata dalam satu musuh.** Tiap serangan boleh menulis `senjata: 'baut'` (proyektil khusus serangan itu) dan `animasi: 'serang2'` (baris animasi kedua, ditulis di `sprite: { ..., serang2: [4, 4] }`). Contohnya Raja Kobold di `musuh-level2.js`: sabetan cakar memakai animasi `serang`, tembakan busur silang memakai `serang2`.
@@ -112,7 +113,7 @@ Ide utamanya: musuh berada **di atas**, jadi proyektilnya datang miring dari ata
 
 - **Kelelawar Gua** (`terbang: { tinggi: 2.6, ayun: 0.25 }`): sonar dari atas memaksa lompatan rendah; satu serangan mendarat di pijakan lereng (5, 2). Nyawa ≤ 40%: **Tukikan** (QTE hindar sebelum tiap serangan).
 - **Gargoyle Penjaga Tebing** (`terbang: { tinggi: 2.5, tebing: true }`): berjaga di tugu batu, melempar bongkah batu. **Longsoran tebing** (`gali.gaya: 'longsor'`) dihindari dengan menggali. Saat diserang ia **membatu** (ritual pemulihan +10).
-- **Griffin Raja Langit** (bos): fase 1 bertengger di batu puncak (hujan bulu, hembusan sayap = angin rendah di tanah + bulu tinggi, topan puncak = gali, merapikan bulu = pemulihan). Nyawa ≤ 50%: **Mengudara** (`amukan.terbang: { tinggi: 3.4 }`), menukik sebelum tiap serangan dan petualang mendarat di titik tolak baru, kadang di lereng (1, 1) atau tebing (0, 2). Nyawa habis: **Tukikan Terakhir** (5 tukikan beruntun + bulu emas raksasa).
+- **Griffin Raja Langit** (bos): fase 1 bertengger di batu puncak (hujan bulu, hembusan sayap = angin rendah di tanah + bulu tinggi, topan puncak = gali, merapikan bulu = pemulihan). Nyawa ≤ 50%: **Mengudara** (`amukan.terbang: { tinggi: 3.4 }`), menukik sebelum tiap serangan dan petualang mendarat di titik pijak baru, kadang di lereng (1, 1) atau tebing (0, 2). Nyawa habis: **Tukikan Terakhir** (5 tukikan beruntun + bulu emas raksasa).
 
 **Kolom baru (bisa dipakai di level mana pun):**
 - `terbang: { tinggi, ayun, tebing }`: musuh melayang setinggi `tinggi` (titik tembaknya ikut naik) dengan bayangan di tanah, atau berdiri di tugu batu bila `tebing: true`. Saat ditebas senjata jarak dekat, musuh turun ke tanah lalu naik lagi; panah dan sihir melengkung ke ketinggiannya.
