@@ -15,7 +15,26 @@ Pertarungan melawan **Goblin Pemanah**, **Goblin Dukun**, dan bos **Kepala Gobli
 
 Ada 3 petunjuk bertingkat per serangan, mode santai (waktu QTE lebih panjang), dan catatan pertarungan yang bisa disalin di akhir.
 
-Sprite (goblin, proyektil, aksi lompat/tebas petualang) dibuat dari skrip Python di folder proyek `musuh-goblin/` dan disematkan sebagai atlas base64 di `index.html`.
+Sprite (goblin, proyektil, aksi lompat/tebas petualang, karakter pemain) dibuat dari skrip Python di folder proyek `musuh-goblin/` dan disematkan sebagai atlas base64 di `index.html`.
+
+## Karakter pemain & senjata
+
+Di layar pembuka pemain memilih karakter (pilihan tersimpan di perangkat, `localStorage['permainan.karakter']`). Bisa juga lewat `?karakter=<id>`, misalnya `index.html?karakter=rimba`.
+
+| Karakter | Senjata | Serangan balik saat QTE |
+| --- | --- | --- |
+| Petualang | Pedang (dekat) | menerjang lalu menebas: 6 per jawaban benar, kombo 4/4 +4 |
+| Pemanah Rimba | Busur (jauh) | menembak dari tempat, panah terbang di lintasan parabola: 5 per jawaban benar, +1 detik per soal, kombo +4 |
+| Penyihir Muda | Tongkat sihir (jauh) | bola sihir melengkung tinggi: 4 per jawaban benar, kombo 4/4 +10 |
+
+Aturan senjata dan daftar karakter ada di `karakter.js` (seperti `musuh.js`): `kerusakan`, `kombo`, `tambahanWaktu`, `jarak` (`dekat`/`jauh`), dan untuk senjata jauh `proyektil: { tinggi, lama, jeda, putar, jejak }`. Lintasan proyektil: x bergerak rata, y = y₀ + (y₁ − y₀)u + 4h·u(1 − u), jadi y adalah fungsi kuadrat dari x dengan lengkung setinggi `tinggi`.
+
+**Gambar karakter** dirakit dari bagian-bagian di folder proyek `karakter-petualang/`:
+- `karakter_data.py`: satu blok per karakter: `rambut` (jambul, rapi, kuncir, topi_penyihir, tudung), `ransel` (kulit, tanpa), `senjata` (pedang, busur, tongkat), dan `warna` per kelompok (rambut, kulit, mata, syal, baju, celana, sepatu, sabuk, topi, sihir, logam).
+- `karakter.py`: pustaka bagian (gaya rambut, palet warna, animasi serang tiap senjata, proyektil). Gaya rambut atau senjata baru ditambahkan di sini.
+- `export_karakter.py`: frame dan GIF pratinjau tiap karakter + `karakter/lembar_karakter.png`.
+
+Tiap karakter menjadi baris atlas `<id>_<animasi>` (idle, jalan, lompat, serang, kena, gali, masuk, keluar, terowongan, proyektil). Langkah menambah karakter: isi blok di `karakter_data.py`, jalankan `musuh-goblin/export.py` lalu `musuh-goblin/game/build.py`, lalu tambahkan `{ id, nama, senjata }` di `karakter.js`. Id tidak boleh sama dengan nama sprite musuh (ekspor menolak jika bentrok).
 
 ## Mode pratinjau (untuk guru)
 
