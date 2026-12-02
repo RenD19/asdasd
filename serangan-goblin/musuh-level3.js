@@ -12,7 +12,7 @@
    - proyektil 'sonar' | 'batu' | 'bulu' | 'bulu-emas' | 'angin' (angin merayap di tanah seperti gelombang)
    - gali.gaya 'longsor' (longsoran batu) | 'angin' (topan menyapu permukaan)
    - latar.gunung: true             → latar pegunungan bersalju
-   - titik tolak / mendarat di atas lereng (y > 0) → medan miring saat mendaki
+   - titik pijak / mendarat di atas lereng (y > 0) → medan miring saat mendaki
    ===================================================================== */
 window.MUSUH = [];
 
@@ -44,11 +44,11 @@ MUSUH.push({
   latar: { langit: ['#2a3550', '#8fa8c8'], pohon: '#3c4a64', tanah: '#5a5048', gunung: true },
   serangan: [
     { judul: 'Sonar menyapu', bentuk: 'puncak',
-      titik: [[0, 0, 'titik tolak'], [2, 2, 'puncak di bawah sonar'], [4, 0, 'titik mendarat']] },          // y = -0,5(x-2)^2 + 2
+      titik: [[0, 0, 'titik pijak'], [2, 2, 'puncak di bawah sonar'], [4, 0, 'titik mendarat']] },          // y = -0,5(x-2)^2 + 2
     { judul: 'Kepakan di atas kepala', bentuk: 'akar',
-      titik: [[0, 0, 'titik tolak'], [6, 0, 'titik mendarat'], [2, 2, 'celah di bawah sonar']] },           // y = -0,25x(x-6)
+      titik: [[0, 0, 'titik pijak'], [6, 0, 'titik mendarat'], [2, 2, 'celah di bawah sonar']] },           // y = -0,25x(x-6)
     { judul: 'Lereng berbatu', bentuk: 'umum',
-      titik: [[0, 0, 'titik tolak'], [1, 2, 'celah di bawah sonar'], [5, 2, 'pijakan di lereng']] },        // y = -0,4x^2 + 2,4x
+      titik: [[0, 0, 'titik pijak'], [1, 2, 'celah di bawah sonar'], [5, 2, 'pijakan di lereng']] },        // y = -0,4x^2 + 2,4x
   ],
   // Saat nyawa <= 40%: kelelawar menukik ke arah petualang sebelum tiap serangan.
   amukan: {
@@ -64,9 +64,9 @@ MUSUH.push({
     sprite: { diam: [0, 4], serang: [1, 4], kena: [2, 1], terjang: [3, 2], buang: [1, 4] },
     serangan: [
       { judul: 'Tukikan kembali', bentuk: 'puncak',
-        titik: [[1, 0, 'titik tolak baru'], [3, 2, 'puncak di bawah sonar'], [5, 0, 'titik mendarat']] },   // y = -0,5(x-3)^2 + 2
+        titik: [[1, 0, 'titik pijak baru'], [3, 2, 'puncak di bawah sonar'], [5, 0, 'titik mendarat']] },   // y = -0,5(x-3)^2 + 2
       { judul: 'Pekikan rendah', bentuk: 'akar',
-        titik: [[0, 0, 'titik tolak baru'], [4, 0, 'titik mendarat'], [1, 1.8, 'celah di bawah sonar']] }, // y = -0,6x(x-4)
+        titik: [[0, 0, 'titik pijak baru'], [4, 0, 'titik mendarat'], [1, 1.8, 'celah di bawah sonar']] }, // y = -0,6x(x-4)
     ],
   },
 });
@@ -91,11 +91,11 @@ MUSUH.push({
   regenerasi: { jumlah: 10, batasBenar: 3 },     // membatu: kulit batunya menutup retakan
   serangan: [
     { judul: 'Lemparan bongkah', bentuk: 'puncak',
-      titik: [[0, 0, 'titik tolak'], [2.5, 2.5, 'puncak lompatan'], [5, 0, 'titik mendarat']] },               // y = -0,4(x-2,5)^2 + 2,5
+      titik: [[0, 0, 'titik pijak'], [2.5, 2.5, 'puncak lompatan'], [5, 0, 'titik mendarat']] },               // y = -0,4(x-2,5)^2 + 2,5
     { judul: 'Longsoran tebing', jenis: 'gali', kerusakan: 30, bentuk: 'akar', galiMenyerang: 8,
       titik: [[0, 0, 'lubang masuk'], [5, 0, 'lubang keluar di kaki tugu'], [1, -2, 'celah di antara batu']] },   // y = 0,5x(x-5)
     { judul: 'Pijakan di lereng', bentuk: 'umum',
-      titik: [[0, 1, 'titik tolak di atas batu'], [1, 2.5, 'celah aman'], [4, 1, 'batu pendaratan']] },        // y = -0,5x^2 + 2x + 1
+      titik: [[0, 1, 'titik pijak di atas batu'], [1, 2.5, 'celah aman'], [4, 1, 'batu pendaratan']] },        // y = -0,5x^2 + 2x + 1
     { judul: 'Runtuhan beruntun', jenis: 'gali', kerusakan: 30, bentuk: 'puncak', galiMenyerang: 8,
       titik: [[1, 0, 'lubang masuk'], [3.5, -2.5, 'titik terdalam'], [6, 0, 'lubang keluar']] },               // y = 0,4(x-3,5)^2 - 2,5
   ],
@@ -123,18 +123,18 @@ MUSUH.push({
   // Fase bertengger: bulu = proyektil (lompat), hembusan sayap = angin rendah + bulu tinggi, topan = gali.
   serangan: [
     { judul: 'Hujan bulu', bentuk: 'puncak',
-      titik: [[0, 0, 'titik tolak'], [3, 4.5, 'puncak lompatan'], [6, 0, 'titik mendarat']] },                  // y = -0,5(x-3)^2 + 4,5
+      titik: [[0, 0, 'titik pijak'], [3, 4.5, 'puncak lompatan'], [6, 0, 'titik mendarat']] },                  // y = -0,5(x-3)^2 + 4,5
     { judul: 'Hembusan sayap', bentuk: 'akar', animasi: 'serang2',
-      titik: [[0, 0, 'titik tolak'], [5, 0, 'titik mendarat'], [1, 2, 'di atas pusaran angin']],
+      titik: [[0, 0, 'titik pijak'], [5, 0, 'titik mendarat'], [1, 2, 'di atas pusaran angin']],
       proyektil: [['angin', 2.5], ['bulu', 4, 'atas']] },                                                     // y = -0,5x(x-5)
     { judul: 'Topan puncak', jenis: 'gali', kerusakan: 30, bentuk: 'akar', animasi: 'serang2', galiMenyerang: 10,
       titik: [[1, 0, 'lubang masuk'], [6, 0, 'lubang keluar di kaki puncak'], [2, -2, 'celah di antara batu']] }, // y = 0,5(x-1)(x-6)
     { judul: 'Bulu dari batu puncak', bentuk: 'umum',
-      titik: [[0, 1, 'titik tolak di atas batu'], [1, 3.25, 'celah aman'], [4, 1, 'batu pendaratan']] },        // y = -0,75x^2 + 3x + 1
+      titik: [[0, 1, 'titik pijak di atas batu'], [1, 3.25, 'celah aman'], [4, 1, 'batu pendaratan']] },        // y = -0,75x^2 + 3x + 1
   ],
 
   // Fase Mengudara (nyawa <= 50%): Griffin lepas landas, terbang tinggi, dan menukik sebelum tiap serangan.
-  // Petualang menghindar dengan QTE lalu mendarat di titik tolak baru, kadang di lereng (y > 0).
+  // Petualang menghindar dengan QTE lalu mendarat di titik pijak baru, kadang di lereng (y > 0).
   amukan: {
     nama: 'Mengudara',
     ambangNyawa: 0.5,
@@ -149,11 +149,11 @@ MUSUH.push({
     sprite: { diam: [5, 2], serang: [6, 4], kena: [7, 1], terjang: [8, 2], buang: [9, 3] },
     serangan: [
       { judul: 'Tukikan pertama', bentuk: 'puncak',
-        titik: [[1, 1, 'titik tolak baru di lereng'], [3, 3, 'puncak di bawah bulu emas'], [5, 1, 'pijakan di lereng']] }, // y = -0,5(x-3)^2 + 3
+        titik: [[1, 1, 'titik pijak baru di lereng'], [3, 3, 'puncak di bawah bulu emas'], [5, 1, 'pijakan di lereng']] }, // y = -0,5(x-3)^2 + 3
       { judul: 'Sayap membelah angin', bentuk: 'akar',
-        titik: [[-1, 0, 'titik tolak baru'], [5, 0, 'titik mendarat'], [2, 4.5, 'puncak lompatan']] },         // y = -0,5(x+1)(x-5)
+        titik: [[-1, 0, 'titik pijak baru'], [5, 0, 'titik mendarat'], [2, 4.5, 'puncak lompatan']] },         // y = -0,5(x+1)(x-5)
       { judul: 'Lereng terjal', bentuk: 'umum',
-        titik: [[0, 2, 'titik tolak baru di tebing'], [1, 3, 'celah aman'], [4, 0, 'titik mendarat']] },        // y = -0,5x^2 + 1,5x + 2
+        titik: [[0, 2, 'titik pijak baru di tebing'], [1, 3, 'celah aman'], [4, 0, 'titik mendarat']] },        // y = -0,5x^2 + 1,5x + 2
     ],
   },
 
