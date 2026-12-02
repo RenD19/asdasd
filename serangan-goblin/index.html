@@ -183,6 +183,7 @@ header .opts { margin-left: auto; }
 .panel { padding: 12px 14px; min-height: 0; overflow: auto; }
 .card { box-sizing: border-box; }
 .stage-wrap .card { max-height: 100%; overflow: auto; }
+.intro-grid .ide-kunci { grid-column: 1 / -1; background: rgba(242, 199, 92, .1); border-color: rgba(242, 199, 92, .45); }
 #pzHints:empty::before { content: "Butuh bantuan? Tekan Petunjuk. Ada 3 petunjuk bertingkat untuk setiap serangan."; color: var(--muted); font-size: 14px; }
 .keys { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; }
 .field-sub { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
@@ -334,7 +335,8 @@ body.pratinjau .pz-b .feedback { flex: 1 1 100%; margin-top: 0; }
     <div class="intro-grid">
       <div><h4>1 · Hitung lompatan</h4><p id="cara1">Goblin bersiap menembak. Titik-titik aman sudah ditandai. Tulis fungsi kuadrat yang melewati semua titik itu.</p></div>
       <div><h4>2 · QTE lompat</h4><p id="cara2">Ketuk tombol <b>LOMPAT</b> (atau arena) tepat saat lingkaran emas menyentuh lingkaran putih.</p></div>
-      <div><h4>3 · QTE tebas</h4><p id="cara3">Lolos dari serangan? Balas! Jawab 4 soal bilangan negatif secepatnya. Tiap jawaban benar adalah satu tebasan.</p></div>
+      <div><h4>3 · QTE tebas</h4><p id="cara3">Lolos dari serangan? Balas! Jawab 4 soal hitung cepat bilangan bulat (tambah, kurang, kali, bagi) secepatnya. Tiap jawaban benar adalah satu tebasan.</p></div>
+      <div class="ide-kunci" id="caraIde" hidden><h4>Ide kunci level ini</h4><p id="ideTxt"></p></div>
     </div>
   </section>
 
@@ -583,6 +585,21 @@ function solve3(P) {   // parabola melalui tiga titik
   const r = v => Math.round(v*1e6)/1e6;
   return [r(A), r(B), r(C)];
 }
+/* Ide kunci tiap level (window.LEVEL): satu kalimat yang ditempel ke petunjuk pertama.
+   Level 1 koefisien a, Level 2 akar dan sumbu simetri, Level 3 puncak dan nilai maksimum. */
+function catatanIde(K) {
+  const lv = window.LEVEL || 1;
+  if (lv === 1) return K.dig ? 'Ingat: terowongan berbentuk lembah, jadi a positif.' : 'Ingat: lompatan berbentuk bukit, jadi a negatif. Makin besar nilai mutlak a, makin sempit lengkungnya.';
+  if (lv === 2) {
+    const z = K.clues.filter(c => Math.abs(c[1]) < 1e-9);
+    if (z.length < 2) return '';
+    const [r1, r2] = [z[0][0], z[1][0]];
+    return `Sumbu simetri ada di tengah dua akar: x = (${fmt(r1)} + ${r2 < 0 ? '(' + fmt(r2) + ')' : fmt(r2)}) : 2 = ${fmt((r1 + r2)/2)}.`;
+  }
+  if (lv === 3) return K.dig ? `Nilai minimumnya k = ${fmt(K.k)}: terowonganmu tidak pernah lebih dalam dari y = ${fmt(K.k)}.`
+                             : `Nilai maksimumnya k = ${fmt(K.k)}: lompatanmu tidak pernah lebih tinggi dari y = ${fmt(K.k)}.`;
+  return '';
+}
 function autoHints(K) {
   const other = (cond) => K.clues.find(c => cond(c)) || K.clues[0];
   if (K.kind === 'vertex') {
@@ -723,6 +740,7 @@ function normalizeEnemy(m, n) {
       K.w = { kind, dig: false, A, B: -B, C, f: x => f(-x), p: -q, q: -p, h: -K.h, k: K.k, yp: K.yq, yq: K.yp, clues: cluesW, sx: -p, sy: K.yp };
     }
     K.hints = Array.isArray(a.petunjuk) && a.petunjuk.length >= 3 ? a.petunjuk.slice(0, 3) : autoHints(K.w || K);
+    const ide = catatanIde(K.w || K); if (ide) K.hints = [K.hints[0] + ' ' + ide, ...K.hints.slice(1)];
     const hz = Array.isArray(a.proyektil) ? a.proyektil.map(h => [PTYPE[h[0]], Number(h[1]), h[2]]) : autoHazards(K, En);
     K.hz = hz.filter(h => {
       if (!h[0] || !Number.isFinite(h[1]) || h[1] <= p || h[1] >= q || (!isWave(h[0]) && !['atas', 'bawah'].includes(h[2]))) {
@@ -1173,45 +1191,70 @@ function afterJump() {
   }
 }
 
-/* QTE tebas: soal pilihan ganda penjumlahan/pengurangan bilangan negatif.
+/* QTE tebas: soal hitung cepat pilihan ganda dengan bilangan bulat negatif, empat operasi
+   dasar (tambah, kurang, kali, bagi). Tiap rangkaian 4 soal memuat keempat operasi; besar
+   angkanya naik per level (SOAL_QTE). musuh-levelN.js boleh mengganti batasnya lewat
+   TEKS_LEVEL.soalQte = { tambah: [min, maks], kali: [min, maks] }.
    Pengecoh dibuat dari kesalahan tanda yang umum. */
 const neg = v => v < 0 ? '−' + Math.abs(v) : String(v);
 const par = v => v < 0 ? `(−${Math.abs(v)})` : String(v);
 const rnd = (a, b) => a + Math.floor(Math.random()*(b - a + 1));
-const RTYPES = [                                 // soal kilat untuk lempar batu: angka kecil
-  () => [-rnd(1, 6), '+', rnd(1, 6)],
-  () => [-rnd(1, 5), '+', -rnd(1, 5)],
-  () => [rnd(1, 4), '−', rnd(5, 9)],
-  () => [rnd(1, 6), '−', -rnd(1, 5)],
-  () => [-rnd(1, 5), '−', rnd(1, 5)],
-];
-const QTYPES = [
-  () => [-rnd(3, 12), '+', rnd(2, 11)],        // −7 + 3
-  () => [-rnd(2, 9), '+', -rnd(2, 9)],         // −5 + (−4)
-  () => [rnd(2, 8), '−', rnd(9, 15)],          // 3 − 8 (hasil negatif)
-  () => [rnd(2, 12), '−', -rnd(2, 12)],        // 5 − (−8)
-  () => [-rnd(2, 10), '−', rnd(2, 10)],        // −6 − 4
-  () => [-rnd(2, 12), '−', -rnd(2, 12)],       // −6 − (−9)
-  () => [rnd(2, 9), '+', -rnd(3, 14)],         // 4 + (−9)
-];
-function makeQuestion(type, set = QTYPES) {
-  let x, op, y, ans;
-  do { [x, op, y] = set[type](); ans = op === '+' ? x + y : x - y; } while (ans === 0 || Math.abs(x) === Math.abs(y));
-  const ax = Math.abs(x), ay = Math.abs(y);
-  // urutan pengecoh: hasil dengan tanda terbalik, salah mengubah tanda operasi, menjumlah/mengurang nilai mutlak
-  const wrongOp = op === '+' ? x - y : x + y;
-  const cand = [-ans, wrongOp, -wrongOp, ax + ay, -(ax + ay), ax - ay, ay - ax, ans + 2, ans - 2];
+const SOAL_QTE = {
+  1: { tambah: [2, 12], kali: [2, 5] },     // Level 1: angka kecil, tabel perkalian sampai 5
+  2: { tambah: [3, 15], kali: [2, 9] },     // Level 2: tabel perkalian sampai 9
+  3: { tambah: [5, 25], kali: [3, 12] },    // Level 3: dua angka puluhan, perkalian sampai 12
+  4: { tambah: [8, 40], kali: [4, 15] },    // Final
+};
+const SOAL_BATU = { tambah: [1, 6], kali: [2, 4] };   // soal kilat lempar batu: angka kecil
+function soalQte() {
+  const lv = Math.max(1, Math.min(4, window.LEVEL || 1));
+  return { ...SOAL_QTE[lv], ...((window.TEKS_LEVEL || {}).soalQte || {}) };
+}
+const OPS = ['+', '−', '×', ':'];
+const sgn = () => Math.random() < 0.5 ? -1 : 1;
+/* Dua bilangan bertanda dengan minimal satu negatif. */
+function pairNeg(lo, hi) {
+  let x, y;
+  do { x = sgn()*rnd(lo, hi); y = sgn()*rnd(lo, hi); } while (x > 0 && y > 0);
+  return [x, y];
+}
+function makeQuestion(op, R = soalQte()) {
+  let x, y, ans;
+  if (op === '+' || op === '−') {
+    do { [x, y] = pairNeg(R.tambah[0], R.tambah[1]); ans = op === '+' ? x + y : x - y; } while (ans === 0 || Math.abs(x) === Math.abs(y));
+  } else if (op === '×') {
+    [x, y] = pairNeg(R.kali[0], R.kali[1]); ans = x*y;
+  } else {   // bagi: x : y = ans, selalu habis dibagi
+    let q; [q, y] = pairNeg(R.kali[0], R.kali[1]); x = q*y; ans = q;
+  }
+  const ax = Math.abs(x), ay = Math.abs(y), aa = Math.abs(ans);
+  let cand;
+  if (op === '+' || op === '−') {
+    // hasil dengan tanda terbalik, salah mengubah tanda operasi, menjumlah/mengurang nilai mutlak
+    const wrongOp = op === '+' ? x - y : x + y;
+    cand = [-ans, wrongOp, -wrongOp, ax + ay, -(ax + ay), ax - ay, ay - ax, ans + 2, ans - 2];
+  } else if (op === '×') cand = [-ans, ans + (ans < 0 ? -ay : ay), -(ans + (ans < 0 ? -ay : ay)), ans + (ans < 0 ? ax : -ax), x + y, ans + 1];
+  else cand = [-ans, ans + 1, ans - 1, -(ans + 1), -(ans - 1), y];
   const opts = [ans];
-  for (const c of cand) if (!opts.includes(c) && opts.length < 4) opts.push(c);
+  for (const c of cand) if (c !== 0 && !opts.includes(c) && opts.length < 4) opts.push(c);
+  for (let d = 2; opts.length < 4; d++) if (!opts.includes(ans + d)) opts.push(ans + d);
   for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
-  const text = `${neg(x)} ${op} ${op === '−' || y < 0 ? par(y) : y} = ?`;
+  const text = `${neg(x)} ${op} ${op === '+' && y > 0 ? y : par(y)} = ?`;
   let why;
-  if (op === '+' && y < 0) why = `Menambah bilangan negatif sama dengan mengurangi: ${neg(x)} + ${par(y)} = ${neg(x)} − ${ay} = ${neg(ans)}.`;
+  if (op === '×' || op === ':') {
+    const same = (x < 0) === (y < 0), kata = op === '×' ? 'Perkalian' : 'Pembagian';
+    why = `${kata} dua bilangan bertanda ${same ? 'sama hasilnya positif' : 'berbeda hasilnya negatif'}. ${ax} ${op} ${ay} = ${aa}, jadi ${neg(x)} ${op} ${par(y)} = ${neg(ans)}.`;
+  } else if (op === '+' && y < 0) why = `Menambah bilangan negatif sama dengan mengurangi: ${neg(x)} + ${par(y)} = ${neg(x)} − ${ay} = ${neg(ans)}.`;
   else if (op === '−' && y < 0) why = `Mengurangi bilangan negatif sama dengan menambah: ${neg(x)} − ${par(y)} = ${neg(x)} + ${ay} = ${neg(ans)}.`;
-  else if (op === '+') why = `Tanda berbeda: kurangkan nilai mutlaknya (${Math.max(ax, ay)} − ${Math.min(ax, ay)} = ${Math.abs(ans)}), lalu pakai tanda bilangan yang nilai mutlaknya lebih besar: ${neg(ans)}.`;
-  else if (x < 0) why = `${neg(x)} − ${ay} berarti mundur ${ay} langkah lagi dari ${neg(x)} di garis bilangan: ${neg(ans)}.`;
-  else why = `${x} − ${ay}: mundur ${ay} langkah dari ${x} melewati nol, sampai di ${neg(ans)}.`;
-  return { text, ans, opts, why };
+  else if (op === '+') why = `Tanda berbeda: kurangkan nilai mutlaknya (${Math.max(ax, ay)} − ${Math.min(ax, ay)} = ${aa}), lalu pakai tanda bilangan yang nilai mutlaknya lebih besar: ${neg(ans)}.`;
+  else why = `${neg(x)} − ${ay} berarti mundur ${ay} langkah lagi dari ${neg(x)} di garis bilangan: ${neg(ans)}.`;
+  return { text, ans, opts, why, op };
+}
+/* n soal acak; tiap empat soal berturut-turut memuat keempat operasi. */
+function makeQuestions(n, R) {
+  const out = [];
+  while (out.length < n) out.push(...OPS.slice().sort(() => Math.random() - 0.5));
+  return out.slice(0, n).map(op => makeQuestion(op, R));
 }
 function startAttack() {
   S.mode = 'dash';
@@ -1227,10 +1270,10 @@ function beginSeq(kind = 'slash') {
   const En = E();
   let qs, lim;
   if (kind === 'rock') {
-    qs = [0, 1, 2, 3, 4].sort(() => Math.random() - 0.5).slice(0, En.ult.n).map(t => makeQuestion(t, RTYPES));
+    qs = makeQuestions(En.ult.n, SOAL_BATU);
     lim = En.ult.t*(S.relaxed ? 1.8 : 1);
   } else {
-    qs = [0, 1, 2, 3, 4, 5, 6].sort(() => Math.random() - 0.5).slice(0, 4).map(t => makeQuestion(t));
+    qs = makeQuestions(4, soalQte());
     lim = (Math.max(3, En.qTime - (S.frenzy ? En.frenzy.qCut : 0)) + (SENJ.tambahanWaktu || 0))*(S.relaxed ? 1.75 : 1);
   }
   S.atk = { kind, qs, i: 0, res: [], t: 0, lim, pause: 0, picked: null,
@@ -1581,14 +1624,14 @@ function openDone() {
   S.mode = 'done';
   const R = rows();
   const first = R.filter(({ Kc }) => Kc.attempts === 1).length;
-  $('doneSummary').textContent = `Kamu menemukan ${R.length} lintasan aman. ${first} di antaranya tepat pada percobaan pertama. Soal bilangan negatif: ${S.qRight || 0} dari ${S.qTotal || 0} benar.` + (S.throesLog ? ` ${S.throesLog.name}: ${S.throesLog.dodged} dari ${S.throesLog.n} terjangan terhindar.` : '');
+  $('doneSummary').textContent = `Kamu menemukan ${R.length} lintasan aman. ${first} di antaranya tepat pada percobaan pertama. Soal hitung cepat: ${S.qRight || 0} dari ${S.qTotal || 0} benar.` + (S.throesLog ? ` ${S.throesLog.name}: ${S.throesLog.dodged} dari ${S.throesLog.n} terjangan terhindar.` : '');
   $('doneTable').innerHTML = '<thead><tr><th>Serangan</th><th>Bentuk</th><th>Lintasanmu</th><th>Percobaan</th><th>Petunjuk</th><th>Lompat</th><th>Soal benar</th></tr></thead><tbody>' +
     R.map(({ En, Kc, i }) => `<tr><td>${En.name} ${Kc.label}</td><td>${FORMS[Kc.kind].name}</td><td class="fx">y = ${escapeHtml(Kc.answer)}</td><td>${Kc.attempts}</td><td>${Kc.hintsUsed}</td><td>${GRADE_TXT[Kc.jumpGrade] || '-'}</td><td>${Kc.slashHits ?? '-'}/4</td></tr>`).join('') + '</tbody>';
   $('doneModal').hidden = false;
 }
 function journalText() {
   let t = 'CATATAN PERTARUNGAN · Serangan Goblin\n\n';
-  rows().forEach(({ En, Kc, i }) => { t += `${En.name} ${Kc.label} (${FORMS[Kc.kind].name}): y = ${Kc.answer}  · titik: ${(Kc.w || Kc).clues.map(c => pt(c[0], c[1])).join(', ')} · percobaan ${Kc.attempts}, petunjuk ${Kc.hintsUsed}, lompat ${GRADE_TXT[Kc.jumpGrade] || '-'}, soal bilangan benar ${Kc.slashHits ?? '-'}/4\n`; });
+  rows().forEach(({ En, Kc, i }) => { t += `${En.name} ${Kc.label} (${FORMS[Kc.kind].name}): y = ${Kc.answer}  · titik: ${(Kc.w || Kc).clues.map(c => pt(c[0], c[1])).join(', ')} · percobaan ${Kc.attempts}, petunjuk ${Kc.hintsUsed}, lompat ${GRADE_TXT[Kc.jumpGrade] || '-'}, soal hitung benar ${Kc.slashHits ?? '-'}/4\n`; });
   return t;
 }
 $('copyBtn').addEventListener('click', () => {
@@ -2318,6 +2361,7 @@ const TEKS = { judul: ['Serangan', 'Goblin'], lokasi: 'Hutan Perbatasan', selesa
   document.title = TEKS.judul.join(' ') + (window.LEVEL > 1 ? ' · Level ' + window.LEVEL : '');
   $('doneEyebrow').textContent = TEKS.selesai;
   (TEKS.caraBertarung || []).forEach((t, i) => { const el = $('cara' + (i + 1)); if (el && t) el.innerHTML = t; });
+  if (TEKS.ideKunci) { $('ideTxt').innerHTML = TEKS.ideKunci.charAt(0).toUpperCase() + TEKS.ideKunci.slice(1); $('caraIde').hidden = false; }
 })();
 img.onload = () => {
   ENEMIES.forEach(enemySprite);

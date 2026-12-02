@@ -1,10 +1,10 @@
 # Serangan Goblin
 
-Pertarungan melawan **Goblin Pemanah**, **Goblin Dukun**, dan bos **Kepala Goblin**. Setiap serangan musuh hanya punya satu lintasan aman.
+Pertarungan melawan **Goblin Pemanah**, **Goblin Dukun**, **Goblin Pemburu**, dan bos **Kepala Goblin**. Setiap serangan musuh hanya punya satu lintasan aman.
 
 1. **Hitung lompatan.** Titik pijak, titik mendarat, dan titik aman ditandai di sumbu. Siswa menulis fungsi kuadrat yang melewati semua titik itu (bentuk puncak, bentuk akar, lalu bentuk umum).
 2. **QTE lompat.** Tekan Spasi/Enter/tombol LOMPAT saat lingkaran emas menyentuh lingkaran putih. Lintasan salah = terkena proyektil di titik pertama lintasan menyimpang, disertai umpan balik spesifik. Lintasan benar tapi waktu meleset = terserempet (−10).
-3. **QTE tebas.** Jawab 4 soal pilihan ganda penjumlahan/pengurangan bilangan negatif (tombol 1–4 atau klik) sebelum waktu habis. Pengecoh berasal dari kesalahan tanda yang umum (hasil bertanda terbalik, salah mengubah operasi, menjumlah nilai mutlak). Jawaban salah menampilkan pembahasan singkat. Tiap jawaban benar = satu tebasan, dan goblin terdorong mundur lalu berjalan kembali ke posisinya.
+3. **QTE tebas.** Jawab 4 soal hitung cepat pilihan ganda (tombol 1–4 atau klik) sebelum waktu habis: bilangan bulat negatif dengan empat operasi dasar, yaitu tambah, kurang, kali, dan bagi (satu soal tiap operasi, urutannya acak). Besar angkanya naik per level (`SOAL_QTE` di mesin; Level 1 perkalian sampai 5, Level 2 sampai 9, Level 3 sampai 12). Pengecoh berasal dari kesalahan tanda yang umum. Jawaban salah menampilkan pembahasan singkat. Tiap jawaban benar = satu tebasan.
 
 ### Bos: Kepala Goblin
 
@@ -12,6 +12,19 @@ Pertarungan melawan **Goblin Pemanah**, **Goblin Dukun**, dan bos **Kepala Gobli
 - **Badai Api** (serangan area): membakar seluruh permukaan sampai garis panas y = −1, jadi petualang harus **menggali terowongan** mengikuti parabola terbuka ke atas dari lubang masuk ke lubang keluar. Terowongan terlalu dangkal terbakar, terlalu dalam menabrak batu keras. Animasinya memakai aset gali petualang (masuk, merayap, keluar).
 - **Ritual pemulihan**: saat petualang menyerang, bos memulihkan 12 nyawa kecuali minimal 3 dari 4 soal dijawab benar (tiap jawaban benar mematahkan satu segel).
 - **Inferno** (ultimate, sekali saat nyawa ≤ 30%): bos merapal selama 15 detik. Pemain memilih **lempar batu** (3 soal kilat, angka kecil, 2,5 detik per soal; benar 2 membatalkan Inferno dan memberi serangan bonus) atau **paksa menyerang** (tebasan ×2, lalu tetap terkena Inferno −45 kecuali bos sudah kalah). Kartu pilihan menampilkan sisa nyawa dan peringatan bila Inferno akan menumbangkan.
+
+### Satu ide kunci per level
+
+Tiap level melatih satu ide kunci fungsi kuadrat, sesuai Path Stone di lore:
+
+| Level | Ide kunci | Bentuk soal |
+|---|---|---|
+| 1 Hutan Perbatasan | koefisien a: tanda = arah buka (bukit lompat, lembah gali), besar = lebar | bentuk puncak; Dukun membalik tanda (lompat ↔ gali dengan titik yang sama) |
+| 2 Sarang Kobold | akar dan sumbu simetri x = (p + q) : 2, termasuk akar negatif | bentuk akar |
+| 3 Puncak Griffin | puncak (h, k) dan nilai maksimum; pijakan di lereng | bentuk puncak |
+| Final (belum dibuat) | bentuk umum | bentuk umum |
+
+Kalimat ide kunci ditulis di `TEKS_LEVEL.ideKunci` (tampil sebagai kartu "Ide kunci level ini" di panel Cara bertarung). Game juga menempelkan satu kalimat pengingat ide kunci ke petunjuk pertama tiap serangan (`catatanIde()` di mesin, memakai `window.LEVEL`). Tidak ada fungsi lintasan yang sama di dua serangan mana pun.
 
 Ada 3 petunjuk bertingkat per serangan, mode santai (waktu QTE lebih panjang), dan catatan pertarungan yang bisa disalin di akhir.
 
@@ -71,7 +84,7 @@ MUSUH.push({
   deskripsi: 'Kalimat pengenalan musuh.',
   nyawa: 100,                     // nyawa musuh (bawaan 90)
   kerusakan: 30,                  // nyawa petualang yang hilang saat terkena (bawaan 25)
-  waktuSoal: 6.5,                 // detik per soal QTE bilangan negatif (bawaan 8)
+  waktuSoal: 6.5,                 // detik per soal QTE hitung cepat (bawaan 8)
   proyektil: 'panah',             // 'panah' | 'bola' | 'gelombang' | 'api' | 'baut' | 'baut-raja' | 'cakar' | 'cakar-raja' | 'sonar' | 'batu' | 'bulu' | 'bulu-emas' | 'angin'
   titikTembak: [-0.7, 1.05],      // asal proyektil relatif ke kaki musuh
   warnaPercikan: '#ffd0c0',
@@ -109,15 +122,15 @@ MUSUH.push({
 
 ## Level 2: Sarang Kobold
 
-`musuh-level2.js` berisi Prajurit Kobold (cakar), Pemanah Kobold (busur silang), dan bos Raja Kobold (keduanya, hujan baut, Lolongan Kawanan). Sprite: `sprite/kobold-*.png`, dibuat dari skrip di folder proyek `musuh-kobold/`.
+`musuh-level2.js` berisi Prajurit Kobold (cakar), Pemanah Kobold (busur silang), dan bos Raja Kobold (baut, hentakan cakar bumi, Amukan ke kuadran II, Amukan Terakhir). Semua lompatan ditulis dalam bentuk akar. Sprite: `sprite/kobold-*.png`, dibuat dari skrip di folder proyek `musuh-kobold/`.
 
 ## Level 3: Puncak Griffin (musuh terbang)
 
 `musuh-level3.js` berisi **Kelelawar Gua**, **Gargoyle Penjaga Tebing**, dan bos **Griffin Raja Langit** dengan latar pendakian gunung. Sprite: `sprite/kelelawar.png`, `sprite/gargoyle.png`, `sprite/griffin.png`, dibuat dari skrip di folder proyek `musuh-terbang/` (`terbang.py` + `export.py`).
 
-Ide utamanya: musuh berada **di atas**, jadi proyektilnya datang miring dari atas. Lompatan yang terlalu tinggi tersambar, sehingga siswa harus mencari parabola yang puncaknya pas.
+Ide utamanya: musuh berada **di atas**, jadi proyektilnya datang miring dari atas. Lompatan yang terlalu tinggi tersambar, sehingga siswa harus memperhatikan puncak (h, k) sebagai nilai maksimum lompatan. Semua serangan Level 3 ditulis dalam bentuk puncak.
 
-- **Kelelawar Gua** (`terbang: { tinggi: 2.6, ayun: 0.25 }`): sonar dari atas memaksa lompatan rendah; satu serangan mendarat di pijakan lereng (5, 2). Nyawa ≤ 40%: **Tukikan** (QTE hindar sebelum tiap serangan).
+- **Kelelawar Gua** (`terbang: { tinggi: 2.6, ayun: 0.25 }`): sonar dari atas memaksa lompatan rendah; serangannya adalah satu lintasan yang digeser naik dan ke kanan (pergeseran puncak). Nyawa ≤ 40%: **Tukikan** (QTE hindar sebelum tiap serangan).
 - **Gargoyle Penjaga Tebing** (`terbang: { tinggi: 2.5, tebing: true }`): berjaga di tugu batu, melempar bongkah batu. **Longsoran tebing** (`gali.gaya: 'longsor'`) dihindari dengan menggali. Saat diserang ia **membatu** (ritual pemulihan +10).
 - **Griffin Raja Langit** (bos): fase 1 bertengger di batu puncak (hujan bulu, hembusan sayap = angin rendah di tanah + bulu tinggi, topan puncak = gali, merapikan bulu = pemulihan). Nyawa ≤ 50%: **Mengudara** (`amukan.terbang: { tinggi: 3.4 }`), menukik sebelum tiap serangan dan petualang mendarat di titik pijak baru, kadang di lereng (1, 1) atau tebing (0, 2). Nyawa habis: **Tukikan Terakhir** (5 tukikan beruntun + bulu emas raksasa).
 
@@ -127,6 +140,6 @@ Ide utamanya: musuh berada **di atas**, jadi proyektilnya datang miring dari ata
 - Proyektil `'sonar'`, `'batu'`, `'bulu'`, `'bulu-emas'`, dan `'angin'` (merayap di tanah seperti `'gelombang'`, dilompati).
 - `gali.gaya: 'longsor'` (longsoran batu) dan `'angin'` (topan), `latar.gunung: true` dan `latar.salju` (warna salju puncak).
 
-**Teks per level.** Berkas `musuh-levelN.js` boleh mengisi `window.TEKS_LEVEL = { judul: ['Sarang', 'Kobold'], warnaJudul, lokasi, selesai, caraBertarung: ['...', null, null] }`. Yang tidak diisi (atau `null`) memakai teks Level 1.
+**Teks per level.** Berkas `musuh-levelN.js` boleh mengisi `window.TEKS_LEVEL = { judul: ['Sarang', 'Kobold'], warnaJudul, lokasi, selesai, ideKunci, caraBertarung: ['...', null, null], soalQte: { tambah: [min, maks], kali: [min, maks] } }`. Yang tidak diisi (atau `null`) memakai teks Level 1.
 
 **Sprite sendiri.** Gambar PNG, satu baris per animasi (diam, serang, kena, dan opsional `merapal`), kotak 32×32, menghadap **kiri**. Contohnya `sprite/goblin-pemburu.png`. Musuh contoh "Goblin Pemburu" sudah ada di akhir `musuh.js` dengan `aktif: false`; ganti menjadi `true` untuk mencobanya. Catatan: kalau `index.html` dibuka langsung dari berkas lokal, sebagian browser menolak gambar potret di kartu pengenalan, tetapi sprite di arena tetap tampil.
