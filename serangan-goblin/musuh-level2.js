@@ -72,36 +72,52 @@ MUSUH.push({
 MUSUH.push({
   id: 'kobold-raja',
   nama: 'Raja Kobold',
-  deskripsi: 'Penguasa sarang kobold. Bergantian menyabet dengan cakar besi dan menembakkan busur silang, memanggil hujan baut, dan melolong memanggil kawanan.',
+  deskripsi: 'Penguasa sarang kobold. Menembakkan baut dari busur silangnya dan menghantam tanah dengan cakar besi. Saat terdesak, ia membuang busur silangnya dan mengamuk.',
   nyawa: 160,
   kerusakan: 28,
   waktuSoal: 7,
-  proyektil: 'cakar-raja',
+  proyektil: 'baut-raja',
   titikTembak: [-0.9, 1.2],
   warnaPercikan: '#ffc070',
-  sprite: { gambar: 'sprite/kobold-raja.png', ukuran: 32, diam: [0, 2], serang: [1, 4], kena: [2, 1], merapal: [3, 2],
-            serang2: [4, 4] },     // baris 4: tembakan busur silang
+  // baris: 0 diam, 1 cakar, 2 kena, 3 melolong (ritual), 4 busur silang, 5-9 mode amukan
+  sprite: { gambar: 'sprite/kobold-raja.png', ukuran: 32, diam: [0, 2], serang: [1, 4], kena: [2, 1], merapal: [3, 2], serang2: [4, 4] },
   skala: 1.3,
   latar: { langit: ['#1e1a2c', '#5a4a7a'], pohon: '#2e2640', tanah: '#3e3448', bulan: true, bintang: true },
-  gali: { nama: 'hujan baut', area: 'menghujani seluruh permukaan dengan baut atau gelombang cakar', garis: 'batas tembus', gaya: 'baut' },
-  regenerasi: { jumlah: 10, batasBenar: 3 },    // "kawanan menjilat luka raja"
-  ultimate: {
-    nama: 'Lolongan Kawanan',
-    ambangNyawa: 0.3, kerusakan: 45, waktuMemilih: 15,
-    soalBatu: 3, batasBatu: 2, waktuBatu: 2.5, kaliSerang: 2,
-  },
+  gali: { nama: 'hentakan cakar bumi', area: 'menyapu seluruh permukaan dengan gelombang cakar', garis: 'batas tembus cakar', gaya: 'cakar' },
+  regenerasi: { jumlah: 10, batasBenar: 3 },    // "kawanan menjilat luka raja" (mati saat amukan)
+
+  // Fase normal: baut = proyektil (lompat), cakar = serangan area (gali).
+  // galiMenyerang: terowongan yang tepat membuat petualang muncul dari tanah dan langsung menyerang.
   serangan: [
-    { judul: 'Sabetan raja', bentuk: 'puncak', animasi: 'serang', senjata: 'cakar-raja',
-      titik: [[0, 0, 'titik tolak'], [3, 4.5, 'puncak lompatan'], [6, 0, 'titik mendarat']] },        // y = -0,5(x-3)^2 + 4,5
-    { judul: 'Hujan baut!', jenis: 'gali', kerusakan: 30, bentuk: 'akar', animasi: 'serang2', senjata: 'baut-raja',
-      gali: { nama: 'hujan baut', area: 'menghujani seluruh permukaan dengan baut', garis: 'batas tembus baut', gaya: 'baut' },
-      titik: [[1, 0, 'lubang masuk'], [6, 0, 'lubang keluar'], [2, -2, 'celah di antara batu']] },   // y = 0,5(x-1)(x-6)
-    { judul: 'Baut dari singgasana', bentuk: 'umum', animasi: 'serang2', senjata: 'baut-raja',
-      titik: [[0, 2, 'titik tolak di atas batu'], [1, 3.5, 'celah aman'], [4, 2, 'batu pendaratan']] }, // y = -0,5x^2 + 2x + 2
-    { judul: 'Terkaman bulan purnama', bentuk: 'puncak', animasi: 'serang', senjata: 'cakar-raja',
-      titik: [[1, 3, 'titik tolak di atas batu'], [3, 5, 'puncak lompatan'], [6, 0.5, 'batu pendaratan']] }, // y = -0,5(x-3)^2 + 5
-    { judul: 'Hentakan cakar bumi', jenis: 'gali', kerusakan: 30, bentuk: 'puncak', animasi: 'serang', senjata: 'cakar-raja',
-      gali: { nama: 'hentakan cakar bumi', area: 'menyapu seluruh permukaan dengan gelombang cakar', garis: 'batas tembus cakar', gaya: 'cakar' },
-      titik: [[1, 0, 'lubang masuk'], [3.5, -2.5, 'titik terdalam'], [6, 0, 'lubang keluar']] },     // y = 0,4(x-3,5)^2 - 2,5
+    { judul: 'Baut raja', bentuk: 'puncak', animasi: 'serang2',
+      titik: [[0, 0, 'titik tolak'], [3, 4.5, 'puncak lompatan'], [6, 0, 'titik mendarat']] },          // y = -0,5(x-3)^2 + 4,5
+    { judul: 'Hentakan cakar bumi', jenis: 'gali', kerusakan: 30, bentuk: 'akar', animasi: 'serang', galiMenyerang: 10,
+      titik: [[1, 0, 'lubang masuk'], [6, 0, 'lubang keluar dekat Raja'], [2, -2, 'celah di antara batu']] }, // y = 0,5(x-1)(x-6)
+    { judul: 'Baut dari singgasana', bentuk: 'umum', animasi: 'serang2',
+      titik: [[0, 2, 'titik tolak di atas batu'], [1, 3.5, 'celah aman'], [4, 2, 'batu pendaratan']] },   // y = -0,5x^2 + 2x + 2
+    { judul: 'Cengkeraman bumi', jenis: 'gali', kerusakan: 30, bentuk: 'puncak', animasi: 'serang', galiMenyerang: 10,
+      titik: [[1, 0, 'lubang masuk'], [3.5, -2.5, 'titik terdalam'], [6, 0, 'lubang keluar dekat Raja']] }, // y = 0,4(x-3,5)^2 - 2,5
   ],
+
+  // Fase amukan (nyawa <= 50%): busur silang dibuang, tiap serangan diawali terjangan.
+  // Petualang menghindar dengan QTE lalu mendarat di titik tolak baru (titik pertama tiap serangan).
+  amukan: {
+    nama: 'Amukan',
+    ambangNyawa: 0.5,
+    kerusakan: 15,              // terjangan yang tidak terhindar
+    waktuHindar: 1.0,           // detik sampai cakar tiba (mode santai x1,5)
+    kurangiWaktuSoal: 1,        // QTE tebas 1 detik lebih singkat; ritual pemulihan mati
+    proyektil: 'cakar-raja',
+    pesan: 'Raja Kobold membuang busur silangnya dan mengamuk!',
+    sprite: { diam: [5, 2], serang: [6, 4], kena: [7, 1], terjang: [8, 2], buang: [9, 3] },
+    serangan: [
+      { judul: 'Terjangan pertama', bentuk: 'akar',
+        titik: [[2, 0, 'titik tolak baru'], [6, 0, 'titik mendarat'], [3, 3, 'celah di atas cakar']],      // y = -(x-2)(x-6)
+        proyektil: [['cakar-raja', 3, 'bawah'], ['cakar-raja', 4, 'bawah'], ['cakar-raja', 5, 'bawah']] },
+      { judul: 'Terlempar ke belakang', bentuk: 'puncak',
+        titik: [[-1, 0, 'titik tolak baru'], [2, 4.5, 'puncak lompatan'], [5, 0, 'titik mendarat']] },      // y = -0,5(x-2)^2 + 4,5
+      { judul: 'Cakar membabi buta', bentuk: 'umum',
+        titik: [[1, 0, 'titik tolak baru'], [2, 3, 'celah aman'], [4, 3, 'batu pendaratan']] },              // y = -x^2 + 6x - 5
+    ],
+  },
 });
