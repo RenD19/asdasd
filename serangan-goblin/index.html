@@ -668,7 +668,14 @@ function normalizeEnemy(m, n) {
     const at = `${tag}, ${label}${i + 1}${a.judul ? ` ("${a.judul}")` : ''}`;
     const kind = KIND[a.bentuk];
     if (!kind) return WARN.push(`${at}: bentuk "${a.bentuk}" tidak dikenal. Pilih puncak, akar, atau umum. Serangan dilewati.`);
-    const clues = (a.titik || []).map(c => [Number(c[0]), Number(c[1]), c[2] || 'titik aman']);
+    const cluesW = (a.titik || []).map(c => [Number(c[0]), Number(c[1]), c[2] || 'titik aman']);
+    // arah: 'kiri' = musuh berada di kiri petualang (kuadran II). Di dalam mesin dunia dicerminkan
+    // (x → −x) sehingga fisika tetap "musuh di kanan"; layar dan semua teks memakai x asli.
+    if (a.arah && !['kiri', 'kanan'].includes(a.arah)) WARN.push(`${at}: arah "${a.arah}" tidak dikenal. Pilih kiri atau kanan. Memakai kanan.`);
+    const left = a.arah === 'kiri' && a.jenis !== 'gali';
+    if (a.arah === 'kiri' && a.jenis === 'gali') WARN.push(`${at}: serangan gali belum bisa memakai arah kiri. Memakai kanan.`);
+    const wx = x => left ? -x : x;
+    const clues = left ? cluesW.map(c => [-c[0], c[1], c[2]]) : cluesW;
     if (clues.length < 3 || clues.some(c => !Number.isFinite(c[0]) || !Number.isFinite(c[1])))
       return WARN.push(`${at}: butuh minimal 3 titik berupa angka [x, y, 'keterangan']. Serangan dilewati.`);
     const xs = clues.map(c => c[0]);
@@ -676,7 +683,7 @@ function normalizeEnemy(m, n) {
     const [A, B, C] = solve3(clues.slice(0, 3));
     const f = x => A*x*x + B*x + C;
     const off = clues.find(c => Math.abs(f(c[0]) - c[1]) > 1e-6);
-    if (off) return WARN.push(`${at}: titik ${pt(off[0], off[1])} tidak berada pada parabola yang melewati tiga titik pertama. Serangan dilewati.`);
+    if (off) return WARN.push(`${at}: titik ${pt(wx(off[0]), off[1])} tidak berada pada parabola yang melewati tiga titik pertama. Serangan dilewati.`);
     const dig = a.jenis === 'gali';
     if (a.jenis && !['lompat', 'gali'].includes(a.jenis)) return WARN.push(`${at}: jenis "${a.jenis}" tidak dikenal. Pilih lompat atau gali. Serangan dilewati.`);
     if (!dig && !(A < 0)) return WARN.push(`${at}: parabolanya terbuka ke atas atau berupa garis lurus (a = ${fmt(A)}). Lompatan harus terbuka ke bawah. Serangan dilewati.`);
@@ -690,7 +697,7 @@ function normalizeEnemy(m, n) {
       gali: { ...En.gali, ...(a.gali || {}) } };
     K.yp = f(p); K.yq = f(q); K.h = -B/(2*A); K.k = f(K.h);
     if (!dig && (p < -1 || q > 7 || K.yp < 0 || K.yq < 0 || K.k > 6.5))
-      return WARN.push(`${at}: lintasan harus muat di arena (x dari −1 sampai 7, titik pijak dan mendarat tidak di bawah tanah, puncak paling tinggi 6,5). Serangan dilewati.`);
+      return WARN.push(`${at}: lintasan harus muat di arena (x dari ${left ? '−7 sampai 1' : '−1 sampai 7'}, titik pijak dan mendarat tidak di bawah tanah, puncak paling tinggi 6,5). Serangan dilewati.`);
     if (dig) {
       if (p < -1 || q > 7 || Math.abs(K.yp) > 1e-9 || Math.abs(K.yq) > 1e-9 || K.k < -4.2 || K.k > -1.4)
         return WARN.push(`${at}: terowongan harus masuk dan keluar di permukaan tanah (y = 0), x dari −1 sampai 7, dengan titik terdalam antara −1,4 dan −4,2. Serangan dilewati.`);
@@ -708,9 +715,13 @@ function normalizeEnemy(m, n) {
         if (safe(y) && y - r > -5.3) K.rocks.push([x, y, r]);
       }
     }
-    if (kind === 'vertex' && !clues.some(c => Math.abs(c[0] - K.h) < 1e-6)) WARN.push(`${at}: bentuk puncak sebaiknya memuat titik puncak ${pt(K.h, K.k)} di daftar titik.`);
+    if (kind === 'vertex' && !clues.some(c => Math.abs(c[0] - K.h) < 1e-6)) WARN.push(`${at}: bentuk puncak sebaiknya memuat titik puncak ${pt(wx(K.h), K.k)} di daftar titik.`);
     if (kind === 'roots' && clues.filter(c => Math.abs(c[1]) < 1e-9).length < 2) WARN.push(`${at}: bentuk akar sebaiknya memuat dua titik di sumbu x (y = 0).`);
-    K.hints = Array.isArray(a.petunjuk) && a.petunjuk.length >= 3 ? a.petunjuk.slice(0, 3) : autoHints(K);
+    if (left) {   // K.w: serangan dalam koordinat asli (untuk petunjuk, umpan balik, daftar titik)
+      K.left = true;
+      K.w = { kind, dig: false, A, B: -B, C, f: x => f(-x), p: -q, q: -p, h: -K.h, k: K.k, yp: K.yq, yq: K.yp, clues: cluesW, sx: -p, sy: K.yp };
+    }
+    K.hints = Array.isArray(a.petunjuk) && a.petunjuk.length >= 3 ? a.petunjuk.slice(0, 3) : autoHints(K.w || K);
     const hz = Array.isArray(a.proyektil) ? a.proyektil.map(h => [PTYPE[h[0]], Number(h[1]), h[2]]) : autoHazards(K, En);
     K.hz = hz.filter(h => {
       if (!h[0] || !Number.isFinite(h[1]) || h[1] <= p || h[1] >= q || (!isWave(h[0]) && !['atas', 'bawah'].includes(h[2]))) {
@@ -797,7 +808,8 @@ function feedbackFor(K, g) {
   if (!K.dig && a > 0) return `Grafikmu terbuka ke atas karena a positif. Lompatan selalu naik lalu turun, jadi parabolanya harus terbuka ke bawah (a negatif).`;
   if (K.dig && a < 0) return `Grafikmu terbuka ke bawah karena a negatif, jadi petualang malah naik ke udara. Terowongan turun lalu naik lagi, jadi parabolanya harus terbuka ke atas (a positif).`;
   if (K.dig && !close(f(K.p), 0, 0.01)) return `Terowonganmu tidak dimulai dari lubang masuk. Substitusi x = ${fmt(K.p)}: fungsimu memberi y = ${fmt(f(K.p))}, padahal lubang masuknya ${pt(K.p, 0)}.`;
-  if (!close(f(K.p), K.yp, 0.01)) return `Lintasanmu tidak dimulai dari kaki petualang. Substitusi x = ${fmt(K.p)}: fungsimu memberi y = ${fmt(f(K.p))}, padahal titik pijaknya ${pt(K.p, K.yp)}.`;
+  const x0 = K.sx ?? K.p, y0 = K.sy ?? K.yp;
+  if (!close(f(x0), y0, 0.01)) return `Lintasanmu tidak dimulai dari kaki petualang. Substitusi x = ${fmt(x0)}: fungsimu memberi y = ${fmt(f(x0))}, padahal titik pijaknya ${pt(x0, y0)}.`;
   const h = -b/(2*a), k = f(h);
   if (K.kind === 'vertex') {
     if (!close(h, K.h, 0.01)) return `${K.dig ? 'Titik terdalam' : 'Puncak'} lintasanmu ada di x = ${fmt(h)}, padahal ${K.dig ? 'titik terdalam terowongan' : 'puncak lompatan'} ada di x = ${fmt(K.h)}. Ingat, ${factor(K.h)}² menggeser parabola ${K.h >= 0 ? 'ke kanan' : 'ke kiri'} sejauh ${fmt(Math.abs(K.h))}.`;
@@ -821,6 +833,17 @@ function feedbackFor(K, g) {
 /* ---------- Kanvas & aset ---------- */
 const cv = document.getElementById('cv');
 const ctx = cv.getContext('2d');
+/* Saat dunia dicerminkan, teks tetap terbaca: cerminkan balik di titik jangkarnya. */
+for (const n of ['fillText', 'strokeText']) {
+  const o = ctx[n];
+  ctx[n] = function (t, x, y, ...r) {
+    if (!S.mirror || this.getTransform().a > 0) return o.call(this, t, x, y, ...r);
+    const al = this.textAlign;
+    this.save(); this.translate(x, y); this.scale(-1, 1);
+    this.textAlign = { left: 'right', right: 'left', start: 'end', end: 'start' }[al] || al;
+    o.call(this, t, 0, 0, ...r); this.restore();
+  };
+}
 const img = new Image(); img.src = ATLAS;
 let Wpx = 800, Hpx = 450, U = 40, groundY = 380, originX = 100, dpr = 1;
 const XMIN = -1.8, XMAX = 10.6, YMIN = -1.3, YMAX = 7.9;
@@ -936,7 +959,20 @@ function introLine(En) {
   if (En.attacks.some(k => k.ambush)) t += ' Terowongan yang tepat membuatmu muncul dari tanah dan langsung menyerang.';
   return t;
 }
-function resetBoss() { S.channel = null; S.ultDone = false; S.forced = false; S.stun = false; S.inferno = null; S.thrown = []; S.shots = []; S.frenzy = false; S.xbow = null; S.dodgeBonus = 0; S.lungeT = null; S.throes = null; S.giant = null; S.throesDone = false; }
+function resetBoss() { S.channel = null; S.ultDone = false; S.forced = false; S.stun = false; S.inferno = null; S.thrown = []; S.shots = []; S.frenzy = false; S.xbow = null; S.dodgeBonus = 0; S.lungeT = null; S.throes = null; S.giant = null; S.throesDone = false; setMirror(false); }
+/* Kamera cermin untuk serangan arah kiri: layar = camM·u + camT (u = posisi layar biasa).
+   camM = −1 berarti dunia dicerminkan; label sumbu x menampilkan −x. */
+function setMirror(m) { S.mirror = m; S.camM = m ? -1 : 1; S.camT = m ? Wpx : 0; }
+/* Raja melompati petualang: cerminkan dunia tanpa lompatan gambar (kamera menyesuaikan),
+   lalu kamera bergeser pelan ke posisi bakunya bersama lompatan mundur petualang. */
+function flipWorld() {
+  const O = originX + S.scrollX*U, gb = S.gb;
+  S.camT += 2*S.camM*O; S.camM = -S.camM; S.mirror = S.camM < 0;
+  S.pl.x = -S.pl.x; S.projs = [];
+  gb.off = -2*GX - gb.off; gb.offT = -2*GX - gb.offT;
+  S.floats.forEach(f => f.wx = -f.wx);
+  S.sparks.forEach(p => { p.x = -p.x; p.vx = -p.vx; });
+}
 function introEnemy() {
   resetBoss();
   S.mode = 'introEnemy'; S.ehp = E().hp; S.a = 0; S.gb.dead = 0; S.gb.anim = 'idle'; S.gb.off = S.gb.offT = 0; S.oldRocks = []; S.scrollX = 0;
@@ -961,13 +997,14 @@ function moveTo(Kn, then) {
 function enterPlan() {
   const Kc = K();
   S.mode = 'plan'; S.guess = null; S.jump = null; S.projs = []; S.pl.face = 1;
+  if (!!Kc.left !== !!S.mirror) setMirror(!!Kc.left);
   S.gb.anim = 'idle';
   showPanel('plan');
   const round = S.a + 1;
   $('pzEyebrow').textContent = `${E().name} · serangan ${round}${S.a >= E().attacks.length ? ' (ulangan)' : ''} · ${FORMS[Kc.kind].name}`;
   $('pzTitle').textContent = Kc.title;
   $('pzForm').textContent = FORMS[Kc.kind].form;
-  $('pzClues').innerHTML = Kc.clues.map(([x, y, w]) => `<li title="${escapeHtml(w)}"><span class="dot"></span><span class="coord">${pt(x, y)}</span><span class="what">${escapeHtml(labelChip(w))}</span></li>`).join('');
+  $('pzClues').innerHTML = (Kc.w || Kc).clues.map(([x, y, w]) => `<li title="${escapeHtml(w)}"><span class="dot"></span><span class="coord">${pt(x, y)}</span><span class="what">${escapeHtml(labelChip(w))}</span></li>`).join('');
   renderHints();
   $('fxLabel').textContent = Kc.dig ? 'Fungsi lintasan terowonganmu' : 'Fungsi lintasan lompatanmu';
   $('legendTxt').textContent = Kc.dig ? 'lintasan terowonganmu' : 'lintasan lompatanmu';
@@ -977,7 +1014,7 @@ function enterPlan() {
   ui.fx.value = ''; ui.fb.hidden = true; ui.ready.disabled = true;
   ui.parse.className = 'parse'; ui.parse.textContent = 'Lintasanmu tergambar langsung di arena saat kamu mengetik.';
   if (matchMedia('(pointer: fine)').matches) setTimeout(() => ui.fx.focus({ preventScroll: true }), 250);
-  toast(Kc.dig ? `${E().name} memanggil ${Kc.gali.nama}! Gali terowongan di bawah ${Kc.gali.garis}.` : S.frenzy ? `${cap(lungeWord())} terhindar! Lompat balik menyerang ${E().name} dari titik pijak barumu.` : `${E().name} membidik! Temukan lintasan yang melewati semua titik aman.`);
+  toast(Kc.dig ? `${E().name} memanggil ${Kc.gali.nama}! Gali terowongan di bawah ${Kc.gali.garis}.` : S.frenzy && Kc.left ? `${E().name} melompatimu dan kini ada di kiri! Lompat balik ke arah x negatif dari titik pijak barumu.` : S.frenzy ? `${cap(lungeWord())} terhindar! Lompat balik menyerang ${E().name} dari titik pijak barumu.` : `${E().name} membidik! Temukan lintasan yang melewati semua titik aman.`);
 }
 /* Label chip titik: "titik pijak …" → "pijakan …", awalan "titik " lain dibuang. Label lengkap tetap di title. */
 function labelChip(w) {
@@ -997,8 +1034,10 @@ function onInput() {
   if (!v.trim()) { S.guess = null; ui.ready.disabled = true; ui.parse.className = 'parse'; ui.parse.textContent = 'Lintasanmu tergambar langsung di arena saat kamu mengetik.'; return; }
   try {
     S.guess = analyse(v);
+    if (K().left) { const w = S.guess; S.guess = { f: x => w.f(-x), a: w.a, b: -w.b, c: w.c, w }; }   // ke koordinat cermin mesin
+    const gw = S.guess.w || S.guess;
     ui.parse.className = 'parse ok';
-    ui.parse.textContent = `Terbaca sebagai fungsi kuadrat. Bentuk umumnya: ${poly(S.guess.a, S.guess.b, S.guess.c)}`;
+    ui.parse.textContent = `Terbaca sebagai fungsi kuadrat. Bentuk umumnya: ${poly(gw.a, gw.b, gw.c)}`;
     ui.ready.disabled = S.mode !== 'plan';
   } catch (e) {
     S.guess = null; ui.ready.disabled = true;
@@ -1126,7 +1165,7 @@ function afterJump() {
       S.mode = 'plan'; S.jump = null; S.projs = [];
       showPanel('plan');
       ui.fb.className = 'feedback bad'; ui.fb.hidden = false;
-      ui.fb.innerHTML = `<span class="tag">Terkena! (percobaan ${Kc.attempts})</span>${feedbackFor(Kc, S.guess)}`;
+      ui.fb.innerHTML = `<span class="tag">Terkena! (percobaan ${Kc.attempts})</span>${feedbackFor(Kc.w || Kc, S.guess.w || S.guess)}`;
       ui.ready.disabled = !S.guess;
       if (matchMedia('(pointer: fine)').matches) ui.fx.focus({ preventScroll: true });
     }, 1300);
@@ -1343,9 +1382,12 @@ function pressDodge(auto = false) {
   else hitPlayer(En.frenzy.dmg, `${grade === 'terlalu cepat' ? 'Terlalu cepat' : 'Telat'}! Cakar ${En.name} mengenaimu dan kamu terlempar.`);
   S.gb.offT = 0; S.gb.ease = 3.5; S.gb.anim = 'idle'; S.lungeT = null;
   if (S.hp <= 0) { S.mode = 'idle'; return setTimeout(defeat, 800); }
+  const cross = !!Kn.left !== !!S.mirror;   // serangan berikutnya di sisi lain: musuh melompati petualang
+  if (cross) { flipWorld(); S.gb.offT = 0; S.gb.ease = 2.4; S.gb.anim = 'terjang'; }
   S.mode = 'dash';
   S.mv = { x0: S.pl.x, y0: S.pl.y, x1: Kn.p, y1: Kn.yp, t: 0, fast: true, arc: 2.2, face: 1,
-    then: () => { toast(`Kamu mendarat di ${pt(Kn.p, Kn.yp)}. Titik pijakmu bergeser!`, 2400); enterPlan(); } };
+    ...(cross ? { cam: [S.camT, S.camM < 0 ? Wpx : 0], dur: 1.1 } : {}),
+    then: () => { if (cross) S.gb.anim = 'idle'; toast(`Kamu mendarat di ${pt(Kn.w ? Kn.w.sx : Kn.p, Kn.yp)}. Titik pijakmu bergeser!`, 2400); enterPlan(); } };
   wait(ok ? 'Melompat mundur…' : 'Terlempar…');
 }
 
@@ -1545,7 +1587,7 @@ function openDone() {
 }
 function journalText() {
   let t = 'CATATAN PERTARUNGAN · Serangan Goblin\n\n';
-  rows().forEach(({ En, Kc, i }) => { t += `${En.name} ${Kc.label} (${FORMS[Kc.kind].name}): y = ${Kc.answer}  · titik: ${Kc.clues.map(c => pt(c[0], c[1])).join(', ')} · percobaan ${Kc.attempts}, petunjuk ${Kc.hintsUsed}, lompat ${GRADE_TXT[Kc.jumpGrade] || '-'}, soal bilangan benar ${Kc.slashHits ?? '-'}/4\n`; });
+  rows().forEach(({ En, Kc, i }) => { t += `${En.name} ${Kc.label} (${FORMS[Kc.kind].name}): y = ${Kc.answer}  · titik: ${(Kc.w || Kc).clues.map(c => pt(c[0], c[1])).join(', ')} · percobaan ${Kc.attempts}, petunjuk ${Kc.hintsUsed}, lompat ${GRADE_TXT[Kc.jumpGrade] || '-'}, soal bilangan benar ${Kc.slashHits ?? '-'}/4\n`; });
   return t;
 }
 $('copyBtn').addEventListener('click', () => {
@@ -1567,6 +1609,7 @@ function update(dt) {
     const M = S.mv; const d = Math.hypot(M.x1 - M.x0, M.y1 - M.y0);
     const dur = M.dur || Math.max(0.25, d/(M.fast ? 9 : 4.5));
     M.t += dt; const u = Math.min(1, M.t/dur);
+    if (M.cam) S.camT = M.cam[0] + (M.cam[1] - M.cam[0])*u;
     pl.x = M.x0 + (M.x1 - M.x0)*u;
     pl.y = M.y0 + (M.y1 - M.y0)*u + (M.arc ? Math.sin(u*Math.PI)*M.arc : d > 0.1 && Math.abs(M.y1 - M.y0) > 0.05 ? Math.sin(u*Math.PI)*1.2 : 0);
     pl.anim = M.arc || Math.abs(M.y1 - M.y0) > 0.05 ? 'petualang_lompat' : 'petualang_jalan';
@@ -1835,16 +1878,17 @@ function drawAxes() {
   for (let y = Math.ceil(ymin); y <= ymax; y++) { ctx.moveTo(sx(gx0), Math.round(sy(y)) + .5); ctx.lineTo(sx(gx1), Math.round(sy(y)) + .5); }
   ctx.stroke();
   ctx.strokeStyle = 'rgba(241,227,198,.85)'; ctx.fillStyle = 'rgba(241,227,198,.85)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(sx(gx0), sy(0)); ctx.lineTo(sx(gx1 + .2), sy(0)); ctx.moveTo(sx(0), sy(ymin)); ctx.lineTo(sx(0), sy(ymax + .2)); ctx.stroke();
+  const M = S.mirror, xa = M ? gx0 - .45 : gx1 + .45, ad = M ? -1 : 1;   // cermin: panah x menunjuk ke x positif (kanan layar)
+  ctx.beginPath(); ctx.moveTo(sx(M ? gx0 - .2 : gx0), sy(0)); ctx.lineTo(sx(M ? gx1 : gx1 + .2), sy(0)); ctx.moveTo(sx(0), sy(ymin)); ctx.lineTo(sx(0), sy(ymax + .2)); ctx.stroke();
   const ah = U*0.22;
-  ctx.beginPath(); ctx.moveTo(sx(gx1 + .45), sy(0)); ctx.lineTo(sx(gx1 + .45) - ah, sy(0) - ah*0.6); ctx.lineTo(sx(gx1 + .45) - ah, sy(0) + ah*0.6); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(sx(xa), sy(0)); ctx.lineTo(sx(xa) - ad*ah, sy(0) - ah*0.6); ctx.lineTo(sx(xa) - ad*ah, sy(0) + ah*0.6); ctx.fill();
   ctx.beginPath(); ctx.moveTo(sx(0), sy(ymax + .45)); ctx.lineTo(sx(0) - ah*0.6, sy(ymax + .45) + ah); ctx.lineTo(sx(0) + ah*0.6, sy(ymax + .45) + ah); ctx.fill();
   const fs = Math.max(10, Math.round(U*0.3));
   ctx.font = `700 ${fs}px "JetBrains Mono", monospace`;
   const lab = (t, x, y, al = 'center', bl = 'top') => { ctx.textAlign = al; ctx.textBaseline = bl; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(15,29,33,.8)'; ctx.strokeText(t, x, y); ctx.fillStyle = '#f1e3c6'; ctx.fillText(t, x, y); };
-  for (let x = Math.ceil(gx0); x <= gx1; x++) if (x) lab(String(x), sx(x), sy(0) + 4);
+  for (let x = Math.ceil(gx0); x <= gx1; x++) if (x) { const v = M ? -x : x; lab(v < 0 ? '−' + (-v) : String(v), sx(x), sy(0) + 4); }
   for (let y = Math.ceil(ymin); y <= ymax; y++) if (y) lab(y < 0 ? '−' + (-y) : String(y), sx(0) - 5, sy(y), 'right', 'middle');
-  lab('x', sx(gx1 + .45), sy(0) + 6); lab('y', sx(0) + 8, sy(ymax + .45), 'left', 'middle');
+  lab('x', sx(xa), sy(0) + 6); lab('y', sx(0) + 8, sy(ymax + .45), 'left', 'middle');
 
   // lintasan siswa
   const show = ['plan', 'qteJump', 'jump'].includes(S.mode);
@@ -2010,12 +2054,12 @@ function drawClues() {
       const pulse = 1 + Math.sin(S.t*4)*0.12;
       ctx.fillStyle = '#e8c040'; ctx.strokeStyle = '#0f1d21'; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.arc(px, py, Math.max(4, U*0.15)*pulse, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-      const t = pt(x, y);
+      const t = pt(S.mirror ? -x : x, y);
       ctx.font = `700 ${fs}px "JetBrains Mono", monospace`;
       const tw = ctx.measureText(t).width + 10;
       let bx = px + 8, by = py - fs - 14;
       if (by < 4) by = py + 10;
-      if (bx + tw > Wpx - 4) bx = px - tw - 8;
+      if (bx + tw > (S.camM < 0 ? S.camT : Wpx - (S.camT || 0)) - 4) bx = px - tw - 8;
       ctx.fillStyle = '#0f1d21'; ctx.fillRect(bx, by, tw, fs + 8);
       ctx.fillStyle = '#f1e3c6'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, bx + 5, by + (fs + 8)/2 + 1);
     }
@@ -2249,7 +2293,11 @@ function drawFx() {
 }
 function frame() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawBg(); drawRocks(); drawDig();
+  drawBg();
+  const m = S.camM || 1;
+  if (!(S.mv && S.mv.cam)) S.camT = m < 0 ? Wpx : 0;   // juga menjaga kamera saat ukuran layar berubah
+  ctx.setTransform(dpr*m, 0, 0, dpr, dpr*(S.camT || 0), 0);
+  drawRocks(); drawDig();
   ctx.globalAlpha = S.axA; drawAxes(); ctx.globalAlpha = 1;
   drawGoblin(); drawPlayer(); drawStorm();
   ctx.globalAlpha = S.axA; drawClues(); ctx.globalAlpha = 1;
@@ -2308,6 +2356,7 @@ if (PRATINJAU) {
   /* Lintasan salah: tambah/kurangi d·(x − p)(x − q). Titik pijak dan mendarat tetap,
      tapi lintasannya lebih tinggi/rendah (lompat) atau lebih dangkal/dalam (gali). */
   function answerFor(Kc, v) {
+    Kc = Kc.w || Kc;   // serangan arah kiri: jawaban dalam koordinat asli
     if (v === 'benar') return fxStr(Kc.A, Kc.B, Kc.C);
     const d = Math.abs(Kc.A)/2*(v === 'naik' ? -1 : 1);
     return fxStr(Kc.A + d, Kc.B - d*(Kc.p + Kc.q), Kc.C + d*Kc.p*Kc.q);
