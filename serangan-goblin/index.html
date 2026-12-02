@@ -263,6 +263,12 @@ header .opts { margin-left: auto; }
 .pv-btn.ph { background: #5a3a6a; color: #fff; }
 .pv-btn.on { box-shadow: 0 0 0 2px var(--gold); }
 .pv-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.pv-heroes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.pv-hero { display: flex; gap: 6px; align-items: center; min-height: 44px; padding: 3px 6px; font: inherit; font-size: 13px; text-align: left; color: var(--sand); background: var(--panel-2); border: 2px solid var(--line); }
+.pv-hero img { width: 32px; height: 32px; image-rendering: pixelated; flex: none; }
+.pv-hero span { min-width: 0; line-height: 1.15; }
+.pv-hero small { display: block; color: var(--muted); font-size: 11.5px; }
+.pv-hero[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
 .pv-panel.busy .pv-act { opacity: .45; pointer-events: none; }
 .pv-key { font-family: var(--f-math); font-size: 13px; color: var(--muted); min-height: 18px; }
 .pv-key b { color: var(--sand); }
@@ -408,9 +414,11 @@ body.pratinjau .pz-b .feedback { flex: 1 1 100%; margin-top: 0; }
     <div class="pv-tabs" role="tablist">
       <button class="pv-tab" role="tab" aria-selected="true" data-tab="pvTabAtk">Serangan</button>
       <button class="pv-tab" role="tab" aria-selected="false" data-tab="pvTabPh">Fase &amp; animasi</button>
+      <button class="pv-tab" role="tab" aria-selected="false" data-tab="pvTabHero">Protagonis</button>
     </div>
     <div id="pvTabAtk" role="tabpanel"><div class="pv-atks" id="pvAtks"></div></div>
     <div id="pvTabPh" role="tabpanel" hidden><div id="pvPhase"></div></div>
+    <div id="pvTabHero" role="tabpanel" hidden><div id="pvHero"></div></div>
     <div class="pv-key" id="pvKey" aria-live="polite"></div>
   </section>
 
@@ -463,8 +471,9 @@ let HERO, SENJ;
 /* Senjata terkunci (karakter.js: senjata.kunci = { level, pesan }) terbuka setelah level itu selesai
    (localStorage 'permainan.selesai.<level>'). Mode pratinjau guru membuka semuanya. */
 const PRATINJAU_K = /[?&]pratinjau(=|&|$)/.test(location.search) && !/[?&]pratinjau=0/.test(location.search);
-function kunciKarakter(k) {
-  const kc = (SENJATA[k.senjata || 'pedang'] || {}).kunci; if (!kc || PRATINJAU_K) return null;
+function kunciKarakter(k) { return PRATINJAU_K ? null : kunciKarakterAsli(k); }
+function kunciKarakterAsli(k) {   // status kunci di game biasa (untuk label di panel pratinjau)
+  const kc = (SENJATA[k.senjata || 'pedang'] || {}).kunci; if (!kc) return null;
   try { if (localStorage.getItem('permainan.selesai.' + kc.level)) return null; } catch (e) { /* penyimpanan diblokir */ }
   return kc;
 }
@@ -1235,12 +1244,20 @@ function resolveKey(hit) {
     if (jauh()) tembak(kena); else kena();
     $('qWhy').textContent = `Benar! ${SENJ.kataKena}.`;
   } else {
-    S.floats.push({ wx: GX + gb.off, wy: 2.4, text: A.picked === -1 ? 'Waktu habis' : 'Meleset', t: 0 });
+    const teks = A.picked === -1 ? 'Waktu habis' : 'Meleset';
+    if (A.kind === 'slash') {   // serangan tetap dilancarkan, tapi musuh menghindar
+      S.pl.anim = 'petualang_tebas'; S.pl.frame = 0; S.pl.ft = 0;
+      const lepas = () => S.floats.push({ wx: GX + gb.off, wy: 2.4, text: teks, t: 0 });
+      if (jauh()) { const r = tembak(lepas); menghindar(r.dur - r.t + 0.25); }
+      else { menghindar(0.45); lepas(); }
+    } else S.floats.push({ wx: GX + gb.off, wy: 2.4, text: teks, t: 0 });
     $('qWhy').textContent = `Jawabannya ${neg(q.ans)}. ${q.why}`;
   }
   renderHud(); renderQ();
   A.pause = A.kind === 'rock' ? (hit ? 0.5 : 2.4) : hit ? 0.9 : 3.2;   // jeda untuk membaca pembahasan
 }
+/* Musuh menghindar: sprite bergeser sedikit menjauhi petualang lalu kembali (lama = detik). */
+function menghindar(lama) { S.gb.dodge = { t: 0, lama: Math.max(0.35, lama) }; }
 function nextQ() {
   const A = S.atk;
   A.i++; A.t = 0; A.picked = null;
@@ -1671,6 +1688,7 @@ function update(dt) {
     if (pl.anim === 'petualang_tebas' && pl.frame >= 3) { pl.anim = 'petualang_idle'; pl.frame = 0; }
   }
   gb.ft += dt; gb.flash = Math.max(0, gb.flash - dt); gb.shake = Math.max(0, gb.shake - dt); gb.hop = Math.max(0, gb.hop - dt);
+  if (gb.dodge && (gb.dodge.t += dt) >= gb.dodge.lama) gb.dodge = null;
   gb.walking = Math.abs(gb.offT - gb.off) > 0.05 && gb.ease < 5;
   gb.off += (gb.offT - gb.off)*Math.min(1, dt*gb.ease);
   if (gb.dead) gb.dead += dt;
@@ -2015,13 +2033,13 @@ function sprite(anim, frame, x, y, scale, flip = false, alpha = 1, sp = null) {
 }
 function drawPlayer() {
   const pl = S.pl, scale = U*2/32;
-  let x = sx(pl.x) + 2*scale, y = sy(pl.y) + scale;
+  let x = sx(pl.x) + 2*scale*(pl.face < 0 ? -1 : 1), y = sy(pl.y) + scale;   // face −1: sprite dicerminkan (menghadap kiri)
   if (pl.flash > 0) x += Math.sin(S.t*70)*3;
   const blink = pl.flash > 0 && Math.floor(S.t*20) % 2;
   if (pl.dig) {   // merayap di terowongan: sprite 48×32 diputar mengikuti kemiringan lintasan
     const row = IDX[heroAnim('petualang_terowongan')], cw = row[2] || 48, f = Math.floor(S.t*8) % row[1], sc = U*1.6/32;
     ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = blink ? 0.45 : 1;
-    ctx.translate(sx(pl.x), sy(pl.y)); ctx.rotate(-pl.dig.ang);
+    ctx.translate(sx(pl.x), sy(pl.y)); ctx.rotate(-pl.dig.ang); if (pl.face < 0) ctx.scale(-1, 1);
     ctx.drawImage(img, f*cw, row[0]*32, cw, 32, -30*sc, -22*sc, cw*sc, 32*sc);
     ctx.restore(); return;
   }
@@ -2049,6 +2067,10 @@ function drawGoblin() {
   if (F.bob && !gb.dead && S.mode !== 'lunge') y -= Math.sin(S.t*3.2)*F.bob*U;
   if (gb.shake > 0) x += Math.sin(S.t*80)*3;
   if (gb.hop > 0) y -= Math.sin(gb.hop/0.3*Math.PI)*U*0.25;              // lompatan kecil saat terdorong
+  if (gb.dodge) {                                                        // menghindar: geser menjauh, lalu kembali
+    const u = gb.dodge.t/gb.dodge.lama, k = u < 0.25 ? u/0.25 : u > 0.75 ? (1 - u)/0.25 : 1;
+    x += (GX + gb.off >= S.pl.x ? 1 : -1)*k*U*0.55; y -= k*U*0.08;
+  }
   if (gb.walking) y -= Math.abs(Math.sin(S.t*14))*U*0.08;               // langkah kembali
   const anim = gb.dead ? 'kena' : gb.anim, sp = curSprite();
   const alpha = gb.dead ? Math.max(0, 1 - gb.dead/1.4) : 1;
@@ -2183,8 +2205,10 @@ function drawXbow() {
    dengan puncak setinggi kira-kira h di atas garis lurus pijak–sasaran. */
 function tembak(kena) {
   const P = SENJ.proyektil || {}, gb = S.gb;
-  S.shots.push({ x0: S.pl.x + 0.5, y0: S.pl.y + 1.05, x1: GX + gb.off - 0.25, y1: 1.3*E().scale + (gb.fly || 0), h: P.tinggi ?? 1.2,
-                 t: -(P.jeda ?? 0.1), dur: P.lama ?? 0.45, putar: P.putar ?? true, jejak: P.jejak || null, kena });
+  const ex = GX + gb.off, arah = ex >= S.pl.x ? 1 : -1;   // musuh bisa berada di kiri (mis. setelah terjangan)
+  const r = { x0: S.pl.x + 0.5*arah, y0: S.pl.y + 1.05, x1: ex - 0.25*arah, y1: 1.3*E().scale + (gb.fly || 0), h: P.tinggi ?? 1.2,
+              t: -(P.jeda ?? 0.1), dur: P.lama ?? 0.45, putar: P.putar ?? true, jejak: P.jejak || null, kena };
+  S.shots.push(r); return r;
 }
 function drawShots() {
   const row = IDX[`${HERO.sprite}_proyektil`]; if (!row) return;
@@ -2273,7 +2297,7 @@ img.onload = () => {
 const PRATINJAU = /[?&]pratinjau(=|&|$)/.test(location.search) && !/[?&]pratinjau=0/.test(location.search);
 const PV_LEVELS = [1, 2, 3];   // level yang bisa dipilih di panel pratinjau (berkas musuh-levelN.js)
 if (PRATINJAU) {
-  const pv = { auto: true, ans: 'benar', chain: false, god: true, solve: null, stopAtAttack: false, allowNext: false, loop: null, loopT: 0, busy: null };
+  const pv = { auto: true, ans: 'benar', chain: false, god: true, solve: null, stopAtAttack: false, allowNext: false, loop: null, loopT: 0, busy: null, hero: null, heroT: 0, kiri: false };
   const numStr = v => { const r = Math.round(v*1e6)/1e6; return (r < 0 ? '−' : '') + String(Math.abs(r)).replace('.', ','); };
   const fxStr = (a, b, c) => {   // ax² + bx + c yang terbaca parser game (koma desimal, tanda minus)
     let s = (Math.abs(a - 1) < 1e-9 ? '' : Math.abs(a + 1) < 1e-9 ? '−' : numStr(a)) + 'x²';
@@ -2297,9 +2321,9 @@ if (PRATINJAU) {
     S.hp = 100; S.ehp = E().hp; S.bonus = 0; S.dodgeBonus = 0; S.healFx = 0;
     S.projs = []; S.floats = []; S.sparks = []; S.jump = null; S.atk = null; S.qte = null; S.mv = null; S.pan = null;
     S.scrollX = 0; S.camW = 0; S.oldRocks = []; S.axA = 1;
-    Object.assign(S.gb, { anim: 'idle', frame: 0, ft: 0, flash: 0, dead: 0, shake: 0, off: 0, offT: 0, ease: 10, hop: 0, hold: false, fly: null });
+    Object.assign(S.gb, { anim: 'idle', frame: 0, ft: 0, flash: 0, dead: 0, shake: 0, off: 0, offT: 0, ease: 10, hop: 0, hold: false, fly: null, dodge: null });
     Object.assign(S.pl, { x: K().p, y: K().yp, anim: 'petualang_idle', frame: 0, ft: 0, flash: 0, face: 1, dig: null });
-    pv.solve = null; pv.stopAtAttack = false; pv.allowNext = false; pv.loop = null;
+    pv.solve = null; pv.stopAtAttack = false; pv.allowNext = false; pv.loop = null; pv.hero = null;
     ui.fb.hidden = true;
     renderHud();
   }
@@ -2356,6 +2380,13 @@ if (PRATINJAU) {
       if (ended && pv.loopT > 0.6 + (pv.loop === 'buang' ? 1.4 : 0)) { S.gb.anim = pv.loop; S.gb.frame = 0; S.gb.ft = 0; pv.loopT = 0; }
       else if (!ended) pv.loopT = Math.min(pv.loopT, 0.6);
     }
+    // ulangi animasi protagonis yang dipilih (tab Protagonis)
+    if (pv.hero && S.mode === 'idle') {
+      const pl = S.pl, row = IDX[heroAnim(pv.hero)], n = row ? row[1] : 1;
+      pv.heroT += dt; pl.ft = 0; pl.anim = pv.hero; pl.face = pv.kiri ? -1 : 1;
+      pl.dig = pv.hero === 'petualang_terowongan' ? { ang: 0 } : null;
+      if (pv.heroT > (pv.hero === 'petualang_idle' ? 0.4 : 0.14)) { pv.heroT = 0; pl.frame = (pl.frame + 1) % n; }
+    }
     const b = busy();
     if (b !== pv.busy) { pv.busy = b; $('panelPv').classList.toggle('busy', b); }
   };
@@ -2390,6 +2421,34 @@ if (PRATINJAU) {
       pv.solve = 'benar'; pv.stopAtAttack = !pv.chain; lunge(); } },
   };
   function pvSetAns(v) { pv.ans = v; $('pvAns').value = v; }
+
+  /* Tab Protagonis: pilih kelas/karakter (semua terbuka di pratinjau), putar animasinya,
+     cermin (menghadap kiri), dan serangan balik QTE dengan jawaban benar atau salah. */
+  const HERO_ANIMS = [['idle', 'Diam'], ['jalan', 'Jalan'], ['lompat', 'Lompat'], ['tebas', 'Serang'], ['kena', 'Kena'],
+                      ['gali', 'Gali'], ['masuk', 'Masuk tanah'], ['keluar', 'Keluar tanah'], ['terowongan', 'Terowongan']];
+  function heroAnimLoop(k) {
+    pvReset(S.e);
+    pv.hero = 'petualang_' + k; pv.heroT = 0;
+    S.pl.y = k === 'terowongan' ? -1.2 : K().yp;
+    $('pvKey').textContent = `${HERO.nama}: animasi ${HERO_ANIMS.find(a => a[0] === k)[1].toLowerCase()} diulang${pv.kiri ? ', menghadap kiri' : ''}.`;
+    pvIdle(`Animasi protagonis sedang diputar berulang.`);
+  }
+  function heroAttack(benar) {
+    pvReset(S.e); S.pl.x = K().q; S.pl.y = 0; renderHud();
+    pvSetAns(benar ? 'benar' : 'salah');
+    startAttack();
+    $('pvKey').textContent = `${HERO.nama} · ${SENJ.nama}: ${benar ? 'semua soal benar, serangan mengenai musuh' : 'semua soal salah, serangan tetap dilancarkan tapi musuh menghindar'}.`;
+  }
+  function buildHero() {
+    const kartu = KAR_LIST.map(k => `<button class="pv-hero" data-hero="${escapeHtml(k.id)}" aria-pressed="${k === HERO}"><img alt="" src="${spriteURL(k.sprite + '_idle', 0, 1)}"><span>${escapeHtml(k.nama || k.id)}<small>${escapeHtml(SENJATA[k.senjata || 'pedang'].nama || '')}${kunciKarakterAsli(k) ? ' · terkunci di game' : ''}</small></span></button>`).join('');
+    const ada = k => IDX[heroAnim('petualang_' + k)];
+    $('pvHero').innerHTML = `<p class="pv-h">Kelas / karakter</p><div class="pv-heroes">${kartu}</div>
+      <p class="pv-h">Animasi (diulang)</p><div class="pv-chips">${HERO_ANIMS.filter(([k]) => ada(k)).map(([k, n]) => `<button class="pv-btn pv-act" data-hanim="${k}">${n}</button>`).join('')}
+        <label class="pv-top" style="margin-left:6px"><input type="checkbox" id="pvKiri"${pv.kiri ? ' checked' : ''}> Cermin (hadap kiri)</label></div>
+      <p class="pv-h">Serangan balik ${escapeHtml(SENJ.nama.toLowerCase())} (QTE 4 soal)</p><div class="pv-chips">
+        <button class="pv-btn ok pv-act" data-hatk="1">Semua benar: kena</button><button class="pv-btn bad pv-act" data-hatk="0">Semua salah: musuh menghindar</button></div>`;
+    $('pvKiri').addEventListener('change', e => { pv.kiri = e.target.checked; if (!pv.hero) S.pl.face = pv.kiri ? -1 : 1; });
+  }
 
   function buildPanel() {
     const En = E();
@@ -2448,11 +2507,15 @@ if (PRATINJAU) {
       if (b.dataset.atk) { const [f, i, v] = b.dataset.atk.split(','); playAttack(f === '1', +i, v); }
       else if (b.dataset.ph) PHASES[b.dataset.ph].run();
       else if (b.dataset.anim) { const [k, f] = b.dataset.anim.split(','); setAnim(k, f === '1'); }
+      else if (b.dataset.hero) { pilihKarakter(b.dataset.hero); const a = pv.hero; buildHero(); if (a) heroAnimLoop(a.slice(10)); }
+      else if (b.dataset.hanim) heroAnimLoop(b.dataset.hanim);
+      else if (b.dataset.hatk) heroAttack(b.dataset.hatk === '1');
     });
     const m = /[?&]musuh=([^&]+)/.exec(location.search);
     const start = m ? Math.max(0, ENEMIES.findIndex(En => En.key === decodeURIComponent(m[1]))) : 0;
     sel.value = 'e' + start;
     selectEnemy(start);
+    buildHero();
   }
   const _onload = img.onload;
   img.onload = () => { _onload(); if (ENEMIES.length) pvInit(); };
