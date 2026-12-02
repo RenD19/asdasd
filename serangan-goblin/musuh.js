@@ -23,10 +23,10 @@ MUSUH.push({
   nyawa: 90,                 // nyawa musuh
   kerusakan: 25,             // nyawa petualang yang hilang saat terkena
   waktuSoal: 8.8,            // detik per soal QTE bilangan negatif
-  proyektil: 'panah',        // 'panah' | 'bola' | 'gelombang'
+  proyektil: 'panah',        // 'panah' | 'bola' | 'gelombang' | 'api'
   titikTembak: [-0.7, 1.05], // asal proyektil, relatif terhadap kaki musuh (satuan sumbu)
   warnaPercikan: '#f1e3c6',
-  sprite: 'pemanah',         // sprite bawaan: 'pemanah' atau 'dukun' (atau gambar sendiri, lihat contoh di bawah)
+  sprite: 'pemanah',         // sprite bawaan: 'pemanah', 'dukun', atau 'kepala' (atau gambar sendiri, lihat contoh di bawah)
   latar: { langit: ['#3b5f6b', '#9cc7b8'], pohon: '#2f5547', tanah: '#4b6b3a' },
   serangan: [
     { judul: 'Tiga panah sekaligus!', bentuk: 'puncak',
@@ -81,6 +81,47 @@ MUSUH.push({
       petunjuk: ['Titik (0; 2,5) ada di sumbu y, jadi c = 2,5.',
                  'Dari (1, 4): a + b + 2,5 = 4, jadi a + b = 1,5. Dari (5, 0): 25a + 5b + 2,5 = 0, jadi 25a + 5b = −2,5.',
                  'Kalikan persamaan pertama dengan 5 lalu kurangkan: 20a = −10, jadi a = −0,5. Hitung b sendiri.'] },
+  ],
+});
+
+/* ---------------------------------------------------------------------
+   BOS: Kepala Goblin. Contoh fitur lanjutan:
+   - jenis: 'gali'  → serangan area yang dihindari dengan menggali terowongan.
+     Parabolanya terbuka ke atas (a positif), masuk dan keluar di y = 0.
+   - regenerasi     → ritual pemulihan saat petualang menyerang.
+   - ultimate       → rapalan besar saat nyawanya tinggal sedikit.
+   --------------------------------------------------------------------- */
+MUSUH.push({
+  id: 'kepala',
+  nama: 'Kepala Goblin',
+  deskripsi: 'Pemimpin para goblin. Melempar bola api, memanggil badai api yang membakar seluruh permukaan tanah, dan memulihkan diri dengan ritual.',
+  nyawa: 150,
+  kerusakan: 25,             // kerusakan bola api (serangan lompat)
+  waktuSoal: 7.5,
+  proyektil: 'api',
+  titikTembak: [-0.9, 2.6],
+  warnaPercikan: '#ffb347',
+  sprite: 'kepala',
+  skala: 1.3,                // sprite digambar 1,3 kali lebih besar
+  latar: { langit: ['#3a1e22', '#c0623a'], pohon: '#4a2626', tanah: '#5a4030' },
+  regenerasi: { jumlah: 12, batasBenar: 3 },   // pulih 12 nyawa kecuali kamu menjawab benar minimal 3 soal
+  ultimate: {
+    nama: 'Inferno',
+    ambangNyawa: 0.3,        // dirapal sekali saat nyawa ≤ 30%
+    kerusakan: 45,           // tidak bisa dihindari
+    waktuMemilih: 15,        // lama rapalan (detik) sebelum Inferno meledak
+    soalBatu: 3, batasBatu: 2, waktuBatu: 2.5,   // lempar batu: 3 soal kilat, benar 2 membatalkan
+    kaliSerang: 2,           // paksa menyerang: kerusakan tebasan ×2, lalu tetap terkena Inferno
+  },
+  serangan: [
+    { judul: 'Bola api beruntun', bentuk: 'puncak',
+      titik: [[0, 0, 'titik tolak'], [3, 4.5, 'puncak lompatan'], [6, 0, 'titik mendarat']] },
+    { judul: 'Badai Api!', jenis: 'gali', kerusakan: 30, bentuk: 'akar',
+      titik: [[0, 0, 'lubang masuk'], [6, 0, 'lubang keluar'], [2, -2, 'celah di antara batu']] },
+    { judul: 'Bola api dari tebing', bentuk: 'umum',
+      titik: [[0, 2, 'titik tolak di atas batu'], [1, 3.5, 'celah aman'], [4, 2, 'batu pendaratan']] },
+    { judul: 'Badai Api membara', jenis: 'gali', kerusakan: 30, bentuk: 'puncak',
+      titik: [[1, 0, 'lubang masuk'], [3, -3, 'titik terdalam'], [5, 0, 'lubang keluar']] },
   ],
 });
 

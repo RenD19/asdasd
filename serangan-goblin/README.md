@@ -1,10 +1,17 @@
 # Serangan Goblin
 
-Pertarungan melawan **Goblin Pemanah** dan **Goblin Dukun**. Setiap serangan musuh hanya punya satu lintasan aman.
+Pertarungan melawan **Goblin Pemanah**, **Goblin Dukun**, dan bos **Kepala Goblin**. Setiap serangan musuh hanya punya satu lintasan aman.
 
 1. **Hitung lompatan.** Titik tolak, titik mendarat, dan titik aman ditandai di sumbu. Siswa menulis fungsi kuadrat yang melewati semua titik itu (bentuk puncak, bentuk akar, lalu bentuk umum).
 2. **QTE lompat.** Tekan Spasi/Enter/tombol LOMPAT saat lingkaran emas menyentuh lingkaran putih. Lintasan salah = terkena proyektil di titik pertama lintasan menyimpang, disertai umpan balik spesifik. Lintasan benar tapi waktu meleset = terserempet (−10).
 3. **QTE tebas.** Jawab 4 soal pilihan ganda penjumlahan/pengurangan bilangan negatif (tombol 1–4 atau klik) sebelum waktu habis. Pengecoh berasal dari kesalahan tanda yang umum (hasil bertanda terbalik, salah mengubah operasi, menjumlah nilai mutlak). Jawaban salah menampilkan pembahasan singkat. Tiap jawaban benar = satu tebasan, dan goblin terdorong mundur lalu berjalan kembali ke posisinya.
+
+### Bos: Kepala Goblin
+
+- **Bola api** (serangan biasa): dihindari dengan melompat, parabola terbuka ke bawah.
+- **Badai Api** (serangan area): membakar seluruh permukaan sampai garis panas y = −1, jadi petualang harus **menggali terowongan** mengikuti parabola terbuka ke atas dari lubang masuk ke lubang keluar. Terowongan terlalu dangkal terbakar, terlalu dalam menabrak batu keras. Animasinya memakai aset gali petualang (masuk, merayap, keluar).
+- **Ritual pemulihan**: saat petualang menyerang, bos memulihkan 12 nyawa kecuali minimal 3 dari 4 soal dijawab benar (tiap jawaban benar mematahkan satu segel).
+- **Inferno** (ultimate, sekali saat nyawa ≤ 30%): bos merapal selama 15 detik. Pemain memilih **lempar batu** (3 soal kilat, angka kecil, 2,5 detik per soal; benar 2 membatalkan Inferno dan memberi serangan bonus) atau **paksa menyerang** (tebasan ×2, lalu tetap terkena Inferno −45 kecuali bos sudah kalah). Kartu pilihan menampilkan sisa nyawa dan peringatan bila Inferno akan menumbangkan.
 
 Ada 3 petunjuk bertingkat per serangan, mode santai (waktu QTE lebih panjang), dan catatan pertarungan yang bisa disalin di akhir.
 
@@ -22,10 +29,10 @@ MUSUH.push({
   nyawa: 100,                     // nyawa musuh (bawaan 90)
   kerusakan: 30,                  // nyawa petualang yang hilang saat terkena (bawaan 25)
   waktuSoal: 6.5,                 // detik per soal QTE bilangan negatif (bawaan 8)
-  proyektil: 'panah',             // 'panah' | 'bola' | 'gelombang'
+  proyektil: 'panah',             // 'panah' | 'bola' | 'gelombang' | 'api'
   titikTembak: [-0.7, 1.05],      // asal proyektil relatif ke kaki musuh
   warnaPercikan: '#ffd0c0',
-  sprite: 'pemanah',              // sprite bawaan 'pemanah' / 'dukun', atau gambar sendiri:
+  sprite: 'pemanah',              // sprite bawaan 'pemanah' / 'dukun' / 'kepala', atau gambar sendiri:
   // sprite: { gambar: 'sprite/goblin-pemburu.png', ukuran: 32, diam: [0, 2], serang: [1, 4], kena: [2, 1] },
   latar: { langit: ['#5a3b3b', '#d6a77a'], pohon: '#5b3a2a', tanah: '#5e5434', bulan: false, bintang: false },
   serangan: [                     // wajib, minimal satu
@@ -42,4 +49,10 @@ MUSUH.push({
 
 **Pemeriksa otomatis.** Kalau datanya bermasalah, kotak merah "Periksa musuh.js" muncul di bawah arena dan serangan itu dilewati. Yang diperiksa: bentuk dikenal, minimal 3 titik dengan x berbeda, semua titik pada satu parabola, parabola terbuka ke bawah, lintasan muat di arena (x dari −1 sampai 7, puncak ≤ 6,5, titik tolak/mendarat tidak di bawah tanah), dan setiap proyektil disimulasikan agar tidak mungkin mengenai petualang yang lintasannya benar.
 
-**Sprite sendiri.** Gambar PNG, satu baris per animasi (diam, serang, kena), kotak 32×32, menghadap **kiri**. Contohnya `sprite/goblin-pemburu.png`. Musuh contoh "Goblin Pemburu" sudah ada di akhir `musuh.js` dengan `aktif: false`; ganti menjadi `true` untuk mencobanya. Catatan: kalau `index.html` dibuka langsung dari berkas lokal, sebagian browser menolak gambar potret di kartu pengenalan, tetapi sprite di arena tetap tampil.
+**Fitur bos (opsional).** Lihat blok Kepala Goblin di `musuh.js`.
+- `jenis: 'gali'` pada serangan: dihindari dengan menggali. Parabola harus terbuka ke atas, lubang masuk dan keluar di y = 0, titik terdalam antara −1,4 dan −4,2, dan cukup lama berada di bawah garis panas. Batu keras di bawah lintasan dibuat otomatis. `kerusakan` per serangan boleh ditulis.
+- `regenerasi: { jumlah: 12, batasBenar: 3 }`: ritual pemulihan saat petualang menyerang.
+- `ultimate: { nama, ambangNyawa, kerusakan, waktuMemilih, soalBatu, batasBatu, waktuBatu, kaliSerang }`: rapalan besar saat nyawa turun ke ambang.
+- `skala: 1.3`: sprite musuh digambar lebih besar.
+
+**Sprite sendiri.** Gambar PNG, satu baris per animasi (diam, serang, kena, dan opsional `merapal`), kotak 32×32, menghadap **kiri**. Contohnya `sprite/goblin-pemburu.png`. Musuh contoh "Goblin Pemburu" sudah ada di akhir `musuh.js` dengan `aktif: false`; ganti menjadi `true` untuk mencobanya. Catatan: kalau `index.html` dibuka langsung dari berkas lokal, sebagian browser menolak gambar potret di kartu pengenalan, tetapi sprite di arena tetap tampil.
