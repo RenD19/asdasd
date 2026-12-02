@@ -6,7 +6,7 @@ Kumpulan game pendidikan matematika berbahasa Indonesia. Buka `index.html` di br
 | --- | --- | --- |
 | Jejak Parabola | Fungsi kuadrat | `jejak-parabola/index.html` |
 | Misi Nilai Optimum | Program linear | `misi-nilai-optimum-revisi-animasi.html` |
-| Serangan Goblin | Fungsi kuadrat (lompatan + QTE) | `serangan-goblin/index.html` |
+| Serangan Goblin | Fungsi kuadrat + bilangan negatif (QTE) | `serangan-goblin/index.html` |
 
 ## Menambah game baru
 
