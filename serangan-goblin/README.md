@@ -60,6 +60,10 @@ MUSUH.push({
 - `skala: 1.3`: sprite musuh digambar lebih besar.
 - `gali: { nama, area, garis, gaya }`: teks dan efek serangan gali. Bawaannya badai api (`gaya: 'api'`); pilihan lain `'baut'` (hujan baut) dan `'cakar'` (gelombang cakar). Boleh ditulis per musuh atau per serangan.
 
+- `galiMenyerang: 10` pada serangan gali: terowongan yang tepat membuat petualang muncul dari tanah dan langsung memberi kerusakan sebesar itu.
+- `amukan: { nama, ambangNyawa, kerusakan, waktuHindar, kurangiWaktuSoal, proyektil, pesan, sprite, serangan }`: fase kedua bos. Saat nyawa turun ke `ambangNyawa`, musuh membuang senjata jarak jauhnya, ritual pemulihan mati, dan setiap serangan diawali **terjangan** yang dihindari dengan QTE. Petualang lalu mendarat di titik tolak baru, yaitu titik pertama (x terkecil) serangan amukan itu. `sprite` berisi baris `diam`, `serang`, `kena`, `terjang`, `buang` pada gambar sprite yang sama. Contohnya Raja Kobold di `musuh-level2.js`. Serangan amukan boleh ditulis dengan `proyektil: []` supaya musuh hanya menerjang; lompatan petualang menjadi lompatan balasan, dan lintasan yang salah tetap terkena tangkisan.
+- `sekarat: { nama, terjangan, waktuHindar, percepat, kerusakan, pesan }`: saat nyawa musuh habis, ia melancarkan rangkaian terjangan terakhir dengan cakaran raksasa (QTE hindar, makin cepat). Musuh kalah setelah terjangan terakhir. Kalau petualang tumbang di fase ini, Coba lagi hanya mengulang fase ini.
+
 **Dua senjata dalam satu musuh.** Tiap serangan boleh menulis `senjata: 'baut'` (proyektil khusus serangan itu) dan `animasi: 'serang2'` (baris animasi kedua, ditulis di `sprite: { ..., serang2: [4, 4] }`). Contohnya Raja Kobold di `musuh-level2.js`: sabetan cakar memakai animasi `serang`, tembakan busur silang memakai `serang2`.
 
 ## Level 2: Sarang Kobold
