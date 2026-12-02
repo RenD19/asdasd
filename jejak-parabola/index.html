@@ -77,8 +77,12 @@ button { font: inherit; cursor: pointer; }
 label.field-label { display: block; font-family: var(--f-display); font-size: 16px; margin-bottom: 6px; }
 .fx-row { display: flex; align-items: stretch; border: 3px solid #000; background: var(--sand); }
 .fx-row .prefix { font-family: var(--f-math); font-weight: 700; color: var(--ink); padding: 0 4px 0 12px; display: grid; place-items: center; font-size: 19px; }
-#fx { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font-family: var(--f-math); font-weight: 700; font-size: 19px; padding: 10px 10px 10px 2px; }
-#fx:focus { outline: none; }
+#fx, #fx0 { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font-family: var(--f-math); font-weight: 700; font-size: 19px; padding: 10px 10px 10px 2px; }
+#fx:focus, #fx0:focus { outline: none; }
+.fx-row.draft { background: #d9ccb0; border-style: dashed; }
+.field-sub { font-size: 13px; color: var(--muted); margin: -2px 0 6px; }
+.step-gap { margin-top: 12px; }
+.legend i.draft { border-top: 3px dotted #2f8f9d; }
 .fx-row:focus-within { box-shadow: 0 0 0 3px var(--gold); }
 .keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .key { font-family: var(--f-math); font-weight: 700; font-size: 15px; min-width: 40px; padding: 5px 8px; background: var(--panel-2); color: var(--sand); border: 2px solid var(--line); }
@@ -155,11 +159,11 @@ footer { color: var(--muted); font-size: 13px; }
   <section class="panel" id="panelIntro">
     <p class="eyebrow">Peta perjalanan</p>
     <div class="stages">
-      <div class="stage-card"><h4>Tahap 1 · Bentuk Puncak</h4><code>y = a(x − h)² + k</code><p>Baca titik puncak (h, k), lalu cari a dari satu titik lain.</p></div>
-      <div class="stage-card"><h4>Tahap 2 · Bentuk Akar</h4><code>y = a(x − x₁)(x − x₂)</code><p>Baca kaki rintangan di sumbu x, lalu cari a dari satu titik lain.</p></div>
+      <div class="stage-card"><h4>Tahap 1 · Bentuk Puncak</h4><code>y = a(x − h)² + k</code><p>Baca titik puncak (h, k), cari a, lalu jabarkan ke bentuk umum <code>ax² + bx + c</code>.</p></div>
+      <div class="stage-card"><h4>Tahap 2 · Bentuk Akar</h4><code>y = a(x − x₁)(x − x₂)</code><p>Baca kaki rintangan di sumbu x, cari a, lalu kalikan faktornya sampai menjadi <code>ax² + bx + c</code>.</p></div>
       <div class="stage-card"><h4>Tahap 3 · Bentuk Umum</h4><code>y = ax² + bx + c</code><p>Tiga titik diketahui. Susun dan selesaikan sistem persamaannya.</p></div>
     </div>
-    <p style="margin:12px 0 0;color:var(--muted);font-size:14px">Setiap tahap ditutup dengan <b style="color:var(--sand)">Catatan Aljabar</b>: kamu menuliskan langkah penyelesaianmu sebelum perjalanan berlanjut.</p>
+    <p style="margin:12px 0 0;color:var(--muted);font-size:14px">Jawaban akhir di setiap rintangan selalu ditulis dalam <b style="color:var(--sand)">bentuk umum y = ax² + bx + c</b>, jadi kamu berlatih menjabarkan bentuk aljabar. Setiap tahap ditutup dengan <b style="color:var(--sand)">Catatan Aljabar</b>: kamu menuliskan langkah penyelesaianmu sebelum perjalanan berlanjut.</p>
   </section>
 
   <section class="panel walk" id="panelWalk" hidden>
@@ -177,8 +181,15 @@ footer { color: var(--muted); font-size: 13px; }
       <ul class="hints" id="pzHints"></ul>
     </div>
     <div>
-      <label class="field-label" for="fx">Fungsi kuadratmu</label>
-      <div class="fx-row"><span class="prefix">y =</span><input id="fx" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="misal -(x-2)^2+4"></div>
+      <div id="draftBox">
+        <label class="field-label" for="fx0" id="fx0Label">Langkah 1 · Bentuk awal</label>
+        <p class="field-sub" id="fx0Sub">Coret-coretan, boleh dikosongkan. Grafiknya tergambar sebagai garis titik-titik.</p>
+        <div class="fx-row draft"><span class="prefix">y =</span><input id="fx0" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="misal -(x-2)^2+4"></div>
+        <div class="parse" id="parse0" aria-live="polite"></div>
+      </div>
+      <label class="field-label" for="fx" id="fxLabel">Langkah 2 · Jawaban akhir dalam bentuk umum</label>
+      <p class="field-sub">Tulis sebagai <b>ax² + bx + c</b>: tanpa tanda kurung, suku sejenis sudah digabung, urut dari x².</p>
+      <div class="fx-row"><span class="prefix">y =</span><input id="fx" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="misal -x^2+4x"></div>
       <div class="keys" id="keys">
         <button class="key" type="button" data-k="x">x</button>
         <button class="key" type="button" data-k="^2">x²</button>
@@ -189,12 +200,12 @@ footer { color: var(--muted); font-size: 13px; }
         <button class="key" type="button" data-k=",">,</button>
         <button class="key" type="button" data-k="/">/</button>
       </div>
-      <div class="parse" id="parse" aria-live="polite">Grafikmu akan tergambar langsung di sumbu saat kamu mengetik.</div>
+      <div class="parse" id="parse" aria-live="polite"></div>
       <div class="actions">
         <button class="btn" id="goBtn" disabled>Lintasi!</button>
         <button class="btn ghost" id="hintBtn">Petunjuk (3)</button>
       </div>
-      <div class="legend"><span><i></i>grafik fungsimu</span><span><i class="terrain"></i>bentuk rintangan</span></div>
+      <div class="legend"><span><i></i>grafik jawaban akhirmu</span><span id="legendDraft"><i class="draft"></i>grafik bentuk awal</span><span><i class="terrain"></i>bentuk rintangan</span></div>
       <div class="feedback" id="feedback" hidden aria-live="polite"></div>
     </div>
   </section>
@@ -239,8 +250,8 @@ const SPRITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABgCAYAAACaJ3
 /* ---------- Data level ---------- */
 // Lokal: y = A x² + B x + C, tanah di y = 0, kaki rintangan di x = p dan x = q.
 const STAGES = [
-  { name: 'Bentuk Puncak', form: 'y = a(x − h)² + k', kind: 'vertex' },
-  { name: 'Bentuk Akar', form: 'y = a(x − x₁)(x − x₂)', kind: 'roots' },
+  { name: 'Bentuk Puncak', form: 'y = a(x − h)² + k', kind: 'vertex', ph: 'misal -(x-2)^2+4' },
+  { name: 'Bentuk Akar', form: 'y = a(x − x₁)(x − x₂)', kind: 'roots', ph: 'misal 2(x+1)(x-3)' },
   { name: 'Bentuk Umum', form: 'y = ax² + bx + c', kind: 'general' },
 ];
 const LEVELS = [
@@ -287,7 +298,7 @@ function hintsFor(L) {
     return [
       `${L.hill ? 'Puncak bukit' : 'Titik terendah lembah'} ada di ${pt(L.h, L.k)}. Jadi h = ${fmt(L.h)} dan k = ${fmt(L.k)}: y = a${factor(L.h)}² ${term(L.k)}.`,
       `Substitusi titik ${pt(xp, yp)}: ${fmt(yp)} = a(${fmt(xp)} ${term(-L.h)})² ${term(L.k)}, sehingga ${fmt(yp)} = ${fmt(sq)}a ${term(L.k)}.`,
-      `Selesaikan: a = ${fmt(L.A)}. Tulis fungsi lengkapnya dengan h, k, dan a tadi.`,
+      `Selesaikan: a = ${fmt(L.A)}. Lalu jabarkan: ${factor(L.h)}² = ${L.h ? `x² ${term(-2*L.h)}x ${term(L.h*L.h)}` : 'x²'}. Kalikan setiap suku dengan a, tambahkan k, dan gabungkan suku sejenis.`,
     ];
   }
   if (st === 'roots') {
@@ -296,7 +307,7 @@ function hintsFor(L) {
     return [
       `Kaki rintangan memotong sumbu x di x = ${fmt(L.p)} dan x = ${fmt(L.q)}. Jadi y = a·${factor(L.p)}${factor(L.q)}.`,
       `Substitusi titik ${pt(xp, yp)}: ${fmt(yp)} = a·(${fmt(xp)} ${term(-L.p)})(${fmt(xp)} ${term(-L.q)}) = ${fmt(m)}a.`,
-      `Selesaikan: a = ${fmt(L.A)}. Tulis fungsi lengkapnya dalam bentuk akar.`,
+      `Selesaikan: a = ${fmt(L.A)}. Lalu jabarkan: ${factor(L.p)}${factor(L.q)} = x² ${term(-(L.p+L.q))}x ${term(L.p*L.q)}. Kalikan setiap suku dengan a.`,
     ];
   }
   const [[x1,y1],[x2,y2],[x3,y3]] = L.clues;
@@ -307,9 +318,6 @@ function hintsFor(L) {
   ];
 }
 function answerText(L) {
-  const st = STAGES[L.s].kind;
-  if (st === 'vertex') return `y = ${coefA(L.A)}${factor(L.h)}² ${term(L.k)}`;
-  if (st === 'roots') return `y = ${coefA(L.A)}${factor(L.p)}${factor(L.q)}`;
   let s = `y = ${coefA(L.A)}x²`;
   if (L.B) s += ` ${L.B < 0 ? '−' : '+'} ${Math.abs(L.B) === 1 ? '' : fmt(Math.abs(L.B))}x`;
   if (L.C) s += ` ${term(L.C)}`;
@@ -392,6 +400,103 @@ function analyse(src) {
   return { f, a, b, c };
 }
 
+/* ---------- Bentuk umum ---------- */
+// Jawaban akhir wajib berbentuk ax² + bx + c: tanpa kurung, suku sejenis digabung, urut dari x².
+function parseGeneral(src) {
+  let s = src.trim();
+  const eq = s.lastIndexOf('=');
+  if (eq >= 0) s = s.slice(eq + 1);
+  s = s.replace(/[−–—]/g, '-').replace(/[×·∙]/g, '*').replace(/÷/g, '/').replace(/²/g, '^2').replace(/X/g, 'x').replace(/\s+/g, '');
+  if (!s) throw new Error('empty');
+  if (/[()\[\]{}]/.test(s)) throw new Error('Jawaban akhir belum boleh memakai tanda kurung. Jabarkan dulu sampai menjadi ax² + bx + c.');
+  if (/[+\-]{2,}/.test(s)) throw new Error('Ada dua tanda + atau − berurutan. Sederhanakan tandanya dulu.');
+  const N = '(\\d+(?:[.,]\\d+)?)';
+  const re = new RegExp(`^(?:${N}(?:\\/${N})?\\*?)?(x(?:\\^(\\d+))?)?(?:\\/${N})?$`);
+  const num = t => parseFloat(t.replace(',', '.'));
+  const parts = s.match(/[+\-]?[^+\-]+/g);
+  if (!parts || parts.join('') !== s) throw new Error('Penulisannya belum lengkap.');
+  const seen = [], coef = [0, 0, 0];
+  for (const raw of parts) {
+    const sign = raw[0] === '-' ? -1 : 1;
+    const body = raw.replace(/^[+\-]/, '');
+    const m = body.match(re);
+    if (!m || (!m[1] && !m[3])) {
+      if (/x.*x/.test(body) || /x\^?\d*\*?x/.test(body)) throw new Error(`Suku "${raw}" masih berupa perkalian x. Tulis sebagai satu suku, misalnya x².`);
+      throw new Error(`Suku "${raw}" belum terbaca. Contoh suku yang benar: 3x², −0,5x, 1/2x², 4.`);
+    }
+    if (m[3] && m[1] && m[5]) throw new Error(`Suku "${raw}" punya dua pembagi. Tulis koefisiennya sebagai satu pecahan.`);
+    let c = m[1] ? num(m[1]) : 1;
+    if (m[2]) { const d = num(m[2]); if (!d) throw new Error('Pembagi tidak boleh nol.'); c /= d; }
+    if (m[5]) { const d = num(m[5]); if (!d) throw new Error('Pembagi tidak boleh nol.'); c /= d; }
+    const deg = m[3] ? (m[4] === undefined ? 1 : parseInt(m[4], 10)) : 0;
+    if (deg > 2) throw new Error(`Ada suku x pangkat ${deg}. Fungsi kuadrat hanya punya pangkat tertinggi 2.`);
+    if (seen.includes(deg)) throw new Error(`Masih ada dua suku ${['konstanta', 'x', 'x²'][deg]}. Gabungkan suku sejenis dulu.`);
+    if (seen.length && deg > seen[seen.length - 1]) throw new Error('Urutkan sukunya dari pangkat tertinggi: suku x² dulu, lalu x, lalu konstanta.');
+    seen.push(deg); coef[deg] = sign*c;
+  }
+  const [c, b, a] = coef;
+  if (Math.abs(a) < 1e-9) throw new Error('Tidak ada suku x², jadi grafiknya garis lurus, bukan parabola.');
+  return { f: x => a*x*x + b*x + c, a, b, c };
+}
+
+// Kesalahan menjabarkan yang sering terjadi, dibandingkan dengan bentuk awal yang benar.
+function expansionError(L, g) {
+  const kind = STAGES[L.s].kind, A = L.A;
+  const eq = (u, v) => close(u, v);
+  const { a, b, c } = g;
+  if (kind === 'vertex') {
+    const h = L.h, k = L.k, sq = `${factor(h)}²`;
+    if (!h) return null;
+    const right = `${sq} = ${factor(h)}${factor(h)} = x² ${term(-2*h)}x ${term(h*h)}`;
+    if (!eq(A, 1) && eq(a, 1) && eq(b, -2*h) && eq(c, h*h + k)) return `Jabaran ${sq} sudah benar, tapi a = ${fmt(A)} belum dikalikan sama sekali. Kalikan a ke setiap suku hasil jabaran, baru tambahkan k.`;
+    if (eq(a, A) && eq(b, 0))
+      return `Suku x hilang. ${sq} bukan sekadar x²${eq(c, A*h*h + k) ? ` + ${fmt(h*h)}` : eq(c, -A*h*h + k) ? ` − ${fmt(h*h)}` : ''}. Kalikan kurungnya dengan dirinya sendiri: ${right}. Ada suku tengah ${fmt(-2*h)}x.`;
+    if (eq(a, A) && eq(b, -2*h) && !eq(A, 1)) return `Kamu menjabarkan ${sq} dengan benar, tapi a = ${fmt(A)} belum dikalikan ke suku x${eq(c, h*h + k) ? ' dan ke konstanta' : ''}. Kalikan a ke setiap suku hasil jabaran.`;
+    if (eq(a, A) && eq(b, 2*A*h)) return `Tanda suku x terbalik. Dari ${right}, suku tengahnya ${fmt(-2*h)}x, lalu dikali a = ${fmt(A)} menjadi ${fmt(-2*A*h)}x.`;
+    if (eq(a, A) && eq(b, -2*A*h)) {
+      if (eq(c, A*h*h)) return 'Suku x² dan x sudah benar. Kamu lupa menambahkan k ke konstanta.';
+      if (eq(c, h*h + k)) return `Suku x² dan x sudah benar. Untuk konstanta, ${fmt(h*h)} juga harus dikali a = ${fmt(A)} sebelum ditambah k.`;
+      if (eq(c, A*h*h - k)) return `Suku x² dan x sudah benar. Konstantanya a·${fmt(h*h)} ${term(k)}, periksa tanda k.`;
+      return `Suku x² dan x sudah benar. Periksa konstanta: a·h² + k = ${fmt(A)}·${fmt(h*h)} ${term(k)}.`;
+    }
+    return null;
+  }
+  if (kind === 'roots') {
+    const p = L.p, q = L.q, S1 = p + q, P1 = p*q;
+    const right = `${factor(p)}${factor(q)} = x² ${term(-S1)}x ${term(P1)}`;
+    if (!eq(A, 1) && eq(a, 1) && eq(b, -S1) && eq(c, P1)) return `Hasil kali ${factor(p)}${factor(q)} sudah benar, tapi a = ${fmt(A)} belum dikalikan sama sekali. Kalikan a ke setiap suku.`;
+    if (eq(a, A) && eq(b, -S1) && eq(c, P1) && !eq(A, 1)) return `Hasil kali kurungnya sudah benar, tapi a = ${fmt(A)} belum dikalikan ke suku x dan konstanta. Kalikan a ke setiap suku.`;
+    if (eq(a, A) && eq(b, 0) && S1) return `Suku x hilang. Saat mengalikan ${factor(p)}${factor(q)}, kalikan setiap suku kurung pertama dengan setiap suku kurung kedua: ${right}.`;
+    if (eq(a, A) && eq(b, A*S1) && S1) return `Tanda suku x terbalik. Dari ${right}, suku tengahnya ${fmt(-S1)}x, lalu dikali a = ${fmt(A)}.`;
+    if (eq(a, A) && eq(b, -A*S1)) {
+      if (eq(c, -A*P1) && P1) return `Suku x² dan x sudah benar. Tanda konstantanya terbalik: (${fmt(-p)})·(${fmt(-q)}) = ${fmt(P1)}, lalu dikali a.`;
+      return `Suku x² dan x sudah benar. Periksa konstanta: a × (hasil kali kedua angka di kurung).`;
+    }
+    return null;
+  }
+  return null;
+}
+
+function coefReport(L, g) {
+  const ok = [['a', g.a, L.A], ['b', g.b, L.B], ['c', g.c, L.C]].map(([n, u, v]) => [n, close(u, v)]);
+  const good = ok.filter(o => o[1]).map(o => o[0]), bad = ok.filter(o => !o[1]).map(o => o[0]);
+  if (!good.length) return '';
+  return ` Koefisien yang sudah tepat: ${good.join(', ')}. Yang belum: ${bad.join(', ')}.`;
+}
+
+function finalFeedback(L, g, draft) {
+  const kind = STAGES[L.s].kind;
+  if (kind !== 'general' && draft) {
+    const draftOk = close(draft.a, L.A) && close(draft.b, L.B) && close(draft.c, L.C);
+    if (!draftOk) return `Bentuk awalmu di Langkah 1 belum tepat. ${feedbackFor(L, draft)}`;
+    const ex = expansionError(L, g);
+    return `Bentuk awalmu sudah benar, kesalahannya ada saat menjabarkan. ${ex || 'Jabarkan lagi pelan-pelan, satu kurung demi satu kurung.'}${ex ? '' : coefReport(L, g)}`;
+  }
+  const ex = expansionError(L, g);
+  if (ex) return `Sepertinya ada yang keliru saat menjabarkan. ${ex}`;
+  return feedbackFor(L, g) + coefReport(L, g);
+}
+
 /* ---------- Umpan balik ---------- */
 const close = (u, v, t = 1e-3) => Math.abs(u - v) < t;
 function feedbackFor(L, g) {
@@ -466,7 +571,7 @@ const S = {
   mode: 'intro', idx: 0,
   pl: { x: 3, y: 0, ang: 0, frame: 0, ft: 0, anim: 'idle', fy: 0, vy: 0, shake: 0 },
   cam: 0, axes: 0,
-  guess: null, trav: null, fail: null,
+  guess: null, draft: null, trav: null, fail: null, lastField: null,
   floats: [], notesTimer: -1,
   notes: ['', '', ''].map(() => null),
   t: 0,
@@ -476,7 +581,7 @@ S.cam = S.pl.x + 6;
 const $ = id => document.getElementById(id);
 const ui = {
   intro: $('introOverlay'), panelIntro: $('panelIntro'), panelWalk: $('panelWalk'), panelPuzzle: $('panelPuzzle'),
-  fx: $('fx'), parse: $('parse'), go: $('goBtn'), hint: $('hintBtn'), fb: $('feedback'),
+  fx: $('fx'), parse: $('parse'), fx0: $('fx0'), parse0: $('parse0'), go: $('goBtn'), hint: $('hintBtn'), fb: $('feedback'),
   toast: $('toast'), pips: $('pips'), stageLabel: $('stageLabel'),
 };
 
@@ -510,17 +615,23 @@ function startWalking() {
 
 function enterPuzzle() {
   const L = LEVELS[S.idx];
-  S.mode = 'puzzle'; S.guess = null;
+  S.mode = 'puzzle'; S.guess = null; S.draft = null;
   showPanel('puzzle');
   $('pzEyebrow').textContent = `Rintangan ${L.s+1}·${L.inStage+1} · ${STAGES[L.s].name}`;
   $('pzTitle').textContent = L.hill ? 'Sebuah bukit menghadang' : 'Sebuah lembah menghadang';
-  $('pzForm').textContent = STAGES[L.s].form;
+  const kind = STAGES[L.s].kind;
+  $('pzForm').textContent = kind === 'general' ? 'y = ax² + bx + c' : `${STAGES[L.s].form}  →  y = ax² + bx + c`;
+  $('draftBox').hidden = kind === 'general'; $('legendDraft').hidden = kind === 'general';
+  $('fxLabel').textContent = kind === 'general' ? 'Jawaban akhir dalam bentuk umum' : 'Langkah 2 · Jawaban akhir dalam bentuk umum';
+  $('fx0Label').textContent = `Langkah 1 · ${STAGES[L.s].name}`;
+  ui.fx0.placeholder = STAGES[L.s].ph || '';
+  ui.fx0.value = ''; ui.parse0.className = 'parse'; ui.parse0.textContent = '';
   $('pzClues').innerHTML = L.clues.map(([x, y, w]) => `<li><span class="dot"></span><span class="coord">${pt(x, y)}</span><span class="what">${w}</span></li>`).join('');
   renderHints();
   ui.fx.value = ''; ui.fb.hidden = true;
-  ui.parse.className = 'parse'; ui.parse.textContent = 'Grafikmu akan tergambar langsung di sumbu saat kamu mengetik.';
+  ui.parse.className = 'parse'; ui.parse.textContent = FX_IDLE;
   ui.go.disabled = true;
-  if (matchMedia('(pointer: fine)').matches) setTimeout(() => ui.fx.focus({ preventScroll: true }), 300);
+  if (matchMedia('(pointer: fine)').matches) setTimeout(() => (kind === 'general' ? ui.fx : ui.fx0).focus({ preventScroll: true }), 300);
   toast(`Sumbu muncul! Cocokkan grafikmu dengan ${L.hill ? 'bukit' : 'lembah'} ini.`);
   renderPips();
 }
@@ -534,14 +645,30 @@ function renderHints() {
 }
 ui.hint.addEventListener('click', () => { const L = LEVELS[S.idx]; if (L.hintsUsed < 3) { L.hintsUsed++; renderHints(); } });
 
+const FX_IDLE = 'Grafik jawaban akhirmu tergambar langsung di sumbu saat kamu mengetik.';
 ui.fx.addEventListener('input', onInput);
+ui.fx0.addEventListener('input', onDraft);
+[ui.fx, ui.fx0].forEach(el => el.addEventListener('focus', () => { S.lastField = el; }));
+function onDraft() {
+  const v = ui.fx0.value;
+  if (!v.trim()) { S.draft = null; ui.parse0.className = 'parse'; ui.parse0.textContent = ''; return; }
+  try {
+    S.draft = analyse(v);
+    ui.parse0.className = 'parse ok';
+    ui.parse0.textContent = 'Bentuk awal terbaca (garis titik-titik). Sekarang jabarkan ke bentuk umum di Langkah 2.';
+  } catch (e) {
+    S.draft = null;
+    ui.parse0.className = 'parse bad';
+    ui.parse0.textContent = e.message === 'empty' ? '' : e.message;
+  }
+}
 function onInput() {
   const v = ui.fx.value;
-  if (!v.trim()) { S.guess = null; ui.go.disabled = true; ui.parse.className = 'parse'; ui.parse.textContent = 'Grafikmu akan tergambar langsung di sumbu saat kamu mengetik.'; return; }
+  if (!v.trim()) { S.guess = null; ui.go.disabled = true; ui.parse.className = 'parse'; ui.parse.textContent = FX_IDLE; return; }
   try {
-    S.guess = analyse(v);
+    S.guess = parseGeneral(v);
     ui.parse.className = 'parse ok';
-    ui.parse.textContent = `Terbaca sebagai fungsi kuadrat. Bentuk umumnya: ${poly(S.guess.a, S.guess.b, S.guess.c)}`;
+    ui.parse.textContent = `Bentuk umum terbaca: a = ${fmt(S.guess.a)}, b = ${fmt(S.guess.b)}, c = ${fmt(S.guess.c)}.`;
     ui.go.disabled = S.mode !== 'puzzle';
   } catch (e) {
     S.guess = null; ui.go.disabled = true;
@@ -549,15 +676,20 @@ function onInput() {
     ui.parse.textContent = e.message === 'empty' ? '' : e.message;
   }
 }
-ui.fx.addEventListener('keydown', e => { if (e.key === 'Enter' && !ui.go.disabled) { e.preventDefault(); go(); } });
+[ui.fx, ui.fx0].forEach(el => el.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  if (el === ui.fx0) ui.fx.focus({ preventScroll: true });
+  else if (!ui.go.disabled) go();
+}));
 $('keys').addEventListener('click', e => {
   const k = e.target.closest('.key'); if (!k) return;
-  const ins = k.dataset.k, el = ui.fx;
+  const el = S.lastField && !S.lastField.closest('[hidden]') ? S.lastField : ui.fx, ins = k.dataset.k;
   const s = el.selectionStart ?? el.value.length, en = el.selectionEnd ?? el.value.length;
   el.value = el.value.slice(0, s) + ins + el.value.slice(en);
   el.setSelectionRange(s + ins.length, s + ins.length);
   el.focus({ preventScroll: true });
-  onInput();
+  el === ui.fx0 ? onDraft() : onInput();
 });
 ui.go.addEventListener('click', go);
 
@@ -571,12 +703,12 @@ function go() {
     divX = L.q;
     for (let lx = L.p; lx <= L.q; lx += 0.01) { if (Math.abs(g.f(lx) - L.f(lx)) > 0.12) { divX = lx; break; } }
   }
-  S.trav = { ok, divX, f: g.f, g, src: ui.fx.value.trim() };
+  S.trav = { ok, divX, f: g.f, g, draft: S.draft, src: ui.fx.value.trim() };
   S.mode = 'trav';
   ui.go.disabled = true;
   ui.fb.hidden = true;
   if (ok) {
-    L.answer = S.trav.src;
+    L.answer = S.trav.src; L.draftAns = S.draft ? ui.fx0.value.trim() : null;
     ui.fb.className = 'feedback good'; ui.fb.hidden = false;
     ui.fb.innerHTML = `<span class="tag">Tepat!</span>Grafikmu sama persis dengan bentuk ${L.hill ? 'bukit' : 'lembah'}. Petualang melintas mengikuti y = ${escapeHtml(S.trav.src)}.`;
   }
@@ -592,17 +724,17 @@ function failNow(L) {
   if (gy > ty && gy - ty < 0.6) { pl.x = L.ox + lx; pl.y = gy; pl.vy = 0; S.floats.push({ wx: pl.x, wy: gy + 2.1, text: 'Aduh!', t: 0 }); }
   else { const bx = L.ox + Math.max(L.p - 0.2, lx - 0.25); pl.x = bx; pl.y = terrainAt(bx); pl.shake = 0.5; S.floats.push({ wx: pl.x, wy: pl.y + 2.1, text: 'Buk!', t: 0 }); }
   ui.fb.className = 'feedback bad'; ui.fb.hidden = false;
-  ui.fb.innerHTML = `<span class="tag">Belum cocok (percobaan ${L.attempts})</span>${feedbackFor(L, tr.g)}`;
+  ui.fb.innerHTML = `<span class="tag">Belum cocok (percobaan ${L.attempts})</span>${finalFeedback(L, tr.g, tr.draft)}`;
 }
 
 /* ---------- Catatan aljabar ---------- */
 const NOTE_PROMPTS = [
   ['Koordinat puncak (h, k) yang kamu baca dari grafik, dan bentuk awal fungsinya.',
    'Substitusi titik lain untuk menghitung a. Tulis hitungannya baris demi baris.',
-   'Fungsi akhir. Periksa: apakah titik tadi benar-benar memenuhi fungsimu?'],
+   'Jabarkan ke bentuk umum ax² + bx + c langkah demi langkah: kuadratkan kurungnya, kalikan dengan a, lalu tambahkan k.'],
   ['Akar-akar (titik potong sumbu x) dan bentuk awal y = a(x − x₁)(x − x₂).',
    'Substitusi titik ketiga untuk menghitung a.',
-   'Fungsi akhir dalam bentuk akar, lalu jabarkan ke bentuk umum ax² + bx + c.'],
+   'Jabarkan ke bentuk umum ax² + bx + c langkah demi langkah: kalikan kedua kurung, lalu kalikan dengan a.'],
   ['Tiga persamaan yang kamu dapat dari tiga titik yang diketahui.',
    'Penyelesaian sistemnya (eliminasi atau substitusi) sampai a, b, dan c diketahui.',
    'Fungsi akhir. Di mana puncaknya, dan apakah sesuai dengan grafik?'],
@@ -612,7 +744,7 @@ function openNotes(st) {
   notesStage = st; S.mode = 'paused';
   const L = LEVELS[st*3 + 2];
   $('notesEyebrow').textContent = `Akhir Tahap ${st+1} · ${STAGES[st].name}`;
-  $('notesRef').innerHTML = `Rintangan ${st+1}·3 (${L.hill ? 'bukit' : 'lembah'}). Titik yang diketahui: ${L.clues.map(([x, y]) => `<span class="coord">${pt(x, y)}</span>`).join(', ')}. Jawabanmu: <code>y = ${escapeHtml(L.answer || '')}</code>`;
+  $('notesRef').innerHTML = `Rintangan ${st+1}·3 (${L.hill ? 'bukit' : 'lembah'}). Titik yang diketahui: ${L.clues.map(([x, y]) => `<span class="coord">${pt(x, y)}</span>`).join(', ')}. ${L.draftAns ? `Bentuk awalmu: <code>y = ${escapeHtml(L.draftAns)}</code>. ` : ''}Jawaban akhirmu: <code>y = ${escapeHtml(L.answer || '')}</code>`;
   $('notesFields').innerHTML = NOTE_PROMPTS[st].map((q, i) => `<div class="note-field"><label for="note${i}">${i+1}. ${q}</label><textarea id="note${i}"></textarea></div>`).join('');
   $('notesErr').textContent = '';
   $('notesModal').hidden = false;
@@ -650,7 +782,7 @@ $('copyBtn').addEventListener('click', () => {
   try { navigator.clipboard.writeText(txt).then(() => { $('copyBtn').textContent = 'Tersalin!'; }, fb); } catch (e) { fb(); }
 });
 $('againBtn').addEventListener('click', () => {
-  LEVELS.forEach(L => { L.attempts = 0; L.hintsUsed = 0; L.answer = null; });
+  LEVELS.forEach(L => { L.attempts = 0; L.hintsUsed = 0; L.answer = null; L.draftAns = null; });
   S.notes = [null, null, null]; S.idx = 0; S.notesTimer = -1; S.pl.x = 3; S.pl.y = 0; S.cam = S.pl.x + 6;
   $('doneModal').hidden = true; $('copyBtn').textContent = 'Salin jurnal'; $('copyFallback').hidden = true;
   startWalking();
@@ -890,6 +1022,16 @@ function drawAxes() {
   ctx.beginPath(); for (let lx = L.p; lx <= L.q + 1e-6; lx += 0.05) { const px = X(lx), py = Y(L.f(lx)); lx === L.p ? ctx.moveTo(px, py) : ctx.lineTo(px, py); } ctx.stroke();
   ctx.setLineDash([]);
 
+  // grafik bentuk awal (coret-coretan)
+  const dg = S.mode === 'puzzle' && S.draft && S.draft.f;
+  if (dg) {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(X(L.gx0), Y(ymax + 0.6), (L.gx1 - L.gx0)*U, (ymax - ymin + 0.6)*U); ctx.clip();
+    ctx.beginPath(); let first = true;
+    for (let lx = L.gx0; lx <= L.gx1 + 1e-6; lx += 0.04) { const v = dg(lx); if (!Number.isFinite(v)) { first = true; continue; } const py = Y(Math.max(-40, Math.min(40, v))); first ? ctx.moveTo(X(lx), py) : ctx.lineTo(X(lx), py); first = false; }
+    ctx.strokeStyle = '#2f8f9d'; ctx.lineWidth = 3; ctx.setLineDash([2, 5]); ctx.lineCap = 'round'; ctx.stroke();
+    ctx.restore();
+  }
   // grafik siswa
   const g = S.mode === 'trav' || S.mode === 'fail' ? S.trav && S.trav.f : S.guess && S.guess.f;
   if (g) {
