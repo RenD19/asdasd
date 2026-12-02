@@ -27,10 +27,14 @@ Di layar pembuka pemain memilih karakter (pilihan tersimpan di perangkat, `local
 | Pemanah Rimba | Busur (jauh) | menembak dari tempat, panah terbang di lintasan parabola: 5 per jawaban benar, +1 detik per soal, kombo +4 |
 | Penyihir Muda | Tongkat sihir (jauh) | bola sihir melengkung tinggi: 4 per jawaban benar, kombo 4/4 +10 |
 
+Tiap kelas punya versi perempuan dengan senjata yang sama: **Petualang Wanita** (pedang, rambut panjang berpita), **Pemanah Wanita** (busur, rambut kepang), dan **Penyihir Wanita** (tongkat, rambut panjang bertopi).
+
+**Busur dan tongkat sihir terkunci** sampai Raja Kobold dikalahkan (Level 2 selesai, `localStorage['permainan.selesai.level2']`). Sebelum itu kartu karakternya tampil abu-abu dengan gembok, dan hanya karakter pedang yang bisa dipilih. Saat Level 2 selesai pertama kali, muncul pemberitahuan senjata baru terbuka. Kunci diatur per senjata lewat `kunci: { level, label, pesan }` di `karakter.js`. Mode pratinjau guru (`?pratinjau=1`) membuka semua karakter.
+
 Aturan senjata dan daftar karakter ada di `karakter.js` (seperti `musuh.js`): `kerusakan`, `kombo`, `tambahanWaktu`, `jarak` (`dekat`/`jauh`), dan untuk senjata jauh `proyektil: { tinggi, lama, jeda, putar, jejak }`. Lintasan proyektil: x bergerak rata, y = y₀ + (y₁ − y₀)u + 4h·u(1 − u), jadi y adalah fungsi kuadrat dari x dengan lengkung setinggi `tinggi`.
 
 **Gambar karakter** dirakit dari bagian-bagian di folder proyek `karakter-petualang/`:
-- `karakter_data.py`: satu blok per karakter: `rambut` (jambul, rapi, kuncir, topi_penyihir, tudung), `ransel` (kulit, tanpa), `senjata` (pedang, busur, tongkat), dan `warna` per kelompok (rambut, kulit, mata, syal, baju, celana, sepatu, sabuk, topi, sihir, logam).
+- `karakter_data.py`: satu blok per karakter: `rambut` (jambul, rapi, kuncir, topi_penyihir, tudung, panjang_pita, kepang, topi_penyihir_panjang), `ransel` (kulit, tanpa), `senjata` (pedang, busur, tongkat), dan `warna` per kelompok (rambut, kulit, mata, syal, baju, celana, sepatu, sabuk, topi, sihir, logam).
 - `karakter.py`: pustaka bagian (gaya rambut, palet warna, animasi serang tiap senjata, proyektil). Gaya rambut atau senjata baru ditambahkan di sini.
 - `export_karakter.py`: frame dan GIF pratinjau tiap karakter + `karakter/lembar_karakter.png`.
 
