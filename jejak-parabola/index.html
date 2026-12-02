@@ -30,9 +30,12 @@ body { margin: 0; }
 [hidden] { display: none !important; }
 html, body { background: var(--ink); color: var(--sand); }
 body { font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
-.app { max-width: 1120px; margin: 0 auto; padding-block: 14px 28px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 12px; }
-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
-.brand { font-family: var(--f-display); font-weight: 700; font-size: 26px; letter-spacing: .5px; margin: 0; line-height: 1.1; }
+header { grid-area: head; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; min-width: 0; }
+header .status { margin-left: auto; }
+.back { font-family: var(--f-display); font-weight: 700; font-size: 16px; color: var(--sand); text-decoration: none; background: var(--panel-2); border: 2px solid var(--line); padding: 8px 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.back:hover { border-color: var(--gold); }
+.brand small { font-size: 14px; font-weight: 500; color: var(--teal); margin-left: 4px; letter-spacing: 1px; text-transform: uppercase; }
+.brand { font-family: var(--f-display); font-weight: 700; font-size: 24px; letter-spacing: .5px; margin: 0; line-height: 1.1; }
 .brand span { color: var(--gold); }
 .status { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .stage-label { font-family: var(--f-display); font-size: 15px; color: var(--muted); }
@@ -43,7 +46,7 @@ header { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .pip.now { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 30%, transparent); }
 .pip-gap { width: 6px; }
 
-.stage-wrap { position: relative; width: 100%; max-width: 100%; aspect-ratio: 16 / 9; max-height: 62vh; min-height: 230px; border: 3px solid #000; outline: 3px solid var(--line); background: #8ccbe2; overflow: hidden; }
+.stage-wrap { grid-area: stage; position: relative; min-width: 0; min-height: 0; border: 3px solid #000; outline: 3px solid var(--line); background: #8ccbe2; overflow: hidden; }
 canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 .overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(15,29,33,.45); padding: 16px; }
 .card { background: var(--panel); border: 3px solid #000; box-shadow: 0 0 0 3px var(--line), 6px 6px 0 3px rgba(0,0,0,.35); padding: 18px 20px; max-width: 520px; display: grid; gap: 10px; }
@@ -60,8 +63,6 @@ button { font: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
 .panel { background: var(--panel); border: 3px solid #000; outline: 3px solid var(--line); padding: 16px 18px; }
-.puzzle { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 18px 28px; }
-@media (max-width: 760px) { .puzzle { grid-template-columns: minmax(0, 1fr); } }
 .eyebrow { font-family: var(--f-display); font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--teal); margin: 0 0 2px; }
 .h3 { font-family: var(--f-display); font-size: 22px; margin: 0 0 8px; line-height: 1.2; }
 .form-tag { display: inline-block; font-family: var(--f-math); font-weight: 700; font-size: 15px; background: var(--ink); border: 2px solid var(--line); padding: 3px 10px; margin-bottom: 10px; }
@@ -85,7 +86,7 @@ label.field-label { display: block; font-family: var(--f-display); font-size: 16
 .legend i.draft { border-top: 3px dotted #2f8f9d; }
 .fx-row:focus-within { box-shadow: 0 0 0 3px var(--gold); }
 .keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.key { font-family: var(--f-math); font-weight: 700; font-size: 15px; min-width: 40px; padding: 5px 8px; background: var(--panel-2); color: var(--sand); border: 2px solid var(--line); }
+.key { font-family: var(--f-math); font-weight: 700; font-size: 16px; min-width: 44px; min-height: 42px; padding: 4px 8px; background: var(--panel-2); color: var(--sand); border: 2px solid var(--line); }
 .key:hover { border-color: var(--muted); }
 .parse { font-size: 14px; min-height: 22px; margin: 8px 0 10px; color: var(--muted); }
 .parse.ok { color: var(--ok); }
@@ -104,7 +105,6 @@ label.field-label { display: block; font-family: var(--f-display); font-size: 16
 .walk { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between; }
 .walk p { margin: 0; }
 .stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 6px; }
-@media (max-width: 640px) { .stages { grid-template-columns: minmax(0, 1fr); } }
 .stage-card { border: 2px solid var(--line); padding: 10px 12px; background: var(--panel-2); }
 .stage-card h4 { font-family: var(--f-display); font-size: 16px; margin: 0 0 4px; }
 .stage-card code { font-family: var(--f-math); font-weight: 700; color: var(--gold); font-size: 14px; }
@@ -115,7 +115,7 @@ label.field-label { display: block; font-family: var(--f-display); font-size: 16
 .ref { background: var(--ink); border: 2px solid var(--line); padding: 8px 12px; font-size: 14px; }
 .ref .coord, .ref code { font-family: var(--f-math); font-weight: 700; color: var(--gold); }
 .note-field label { display: block; font-weight: 700; margin-bottom: 4px; font-size: 14px; }
-.note-field textarea { width: 100%; box-sizing: border-box; min-height: 74px; resize: vertical; font-family: var(--f-math); font-size: 14px; background: var(--sand); color: var(--ink); border: 3px solid #000; padding: 8px 10px; }
+.note-field textarea { width: 100%; box-sizing: border-box; min-height: 74px; resize: vertical; font-family: var(--f-math); font-size: 16px; background: var(--sand); color: var(--ink); border: 3px solid #000; padding: 8px 10px; }
 .note-err { color: #ffb09f; font-size: 14px; min-height: 20px; margin: 0; }
 .jtable-wrap { overflow-x: auto; }
 table.jt { border-collapse: collapse; width: 100%; font-size: 14px; }
@@ -127,15 +127,73 @@ table.jt { border-collapse: collapse; width: 100%; font-size: 14px; }
 .jnotes { display: grid; gap: 8px; }
 .jnotes div { background: var(--ink); border: 2px solid var(--line); padding: 8px 10px; font-size: 14px; white-space: pre-wrap; }
 .jnotes b { font-family: var(--f-display); font-weight: 500; color: var(--teal); }
-footer { color: var(--muted); font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+
+/* ===== Satu layar tanpa scroll (iPad & Mac) =====
+   .app mengisi tinggi layar. Arena (canvas) mengambil sisa ruang; panel memakai tinggi seperlunya.
+   Lanskap: panel input di kolom kanan, info rintangan dan petunjuk di bawah arena.
+   Potret: arena di atas, panel di bawahnya dalam dua kolom. */
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
+.app { box-sizing: border-box; height: 100vh; height: 100dvh; max-width: 1400px; margin: 0 auto;
+  padding: max(10px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px));
+  display: grid; gap: 10px 14px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  grid-template-rows: auto minmax(150px, 1fr) auto auto;
+  grid-template-areas: "head head" "stage stage" "a b" "c b"; }
+.puzzle { display: contents; }
+.pz-a { grid-area: a; } .pz-b { grid-area: b; } .pz-c { grid-area: c; }
+.side-panel { grid-column: 1 / -1; grid-row: 3 / span 2; }
+.panel { padding: 12px 14px; min-height: 0; overflow: auto; }
+#pzHints:empty::before { content: "Butuh bantuan? Tekan Petunjuk. Ada 3 petunjuk bertingkat untuk setiap rintangan."; color: var(--muted); font-size: 14px; }
+.stage-wrap .card { max-height: 100%; overflow: auto; }
+.intro-note { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+.intro-note b { color: var(--sand); }
+.stage-legend { position: absolute; left: 8px; bottom: 8px; margin: 0; display: none; gap: 4px 12px; background: rgba(15,29,33,.82); border: 2px solid #000; padding: 3px 8px; font-size: 12px; color: var(--sand); pointer-events: none; max-width: calc(100% - 16px); }
+.app:has(#panelPuzzle:not([hidden])) .stage-legend { display: flex; }
+.keys { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; }
+.key { min-width: 0; padding: 4px 2px; }
+.parse { margin: 6px 0 8px; }
+@media (orientation: landscape) and (min-width: 900px) {
+  .app { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr) clamp(330px, 32vw, 420px);
+    grid-template-rows: auto minmax(160px, 1fr) auto;
+    grid-template-areas: "head head head" "stage stage b" "a c b"; }
+  .side-panel { grid-column: 3; grid-row: 2 / span 2; }
+  .stages { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .pz-a, .pz-c { max-height: 34vh; }
+}
+@media (max-width: 640px) {
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "stage" "a" "b" "c"; grid-template-rows: auto minmax(140px, 1fr) auto auto auto; }
+  html, body { overflow: auto; height: auto; } .app { height: auto; min-height: 100dvh; }
+  .stage-wrap { aspect-ratio: 4 / 3; }
+  .stages { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-height: 760px) and (orientation: landscape) {
+  .brand { font-size: 20px; } .back { min-height: 38px; padding: 4px 10px; }
+  .h3 { font-size: 19px; margin-bottom: 4px; } .form-tag { margin-bottom: 6px; font-size: 14px; }
+  .field-sub { font-size: 12.5px; } .fx-row .prefix, #fx, #fx0 { font-size: 18px; } #fx, #fx0 { padding: 7px 8px 7px 2px; }
+  .clues { gap: 2px; } .hints li { padding: 4px 8px; font-size: 13.5px; }
+  .keys { margin-top: 6px; } .key { min-height: 38px; }
+  .stage-card { padding: 8px 10px; } .stage-card p { font-size: 13px; }
+}
+.modal .card { max-height: calc(100dvh - 32px); }
+#doneModal .card { max-width: 980px; }
+@media (min-width: 900px) { .done-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; align-items: start; } }
+.done-grid { display: grid; gap: 10px; min-height: 0; }
+.card { box-sizing: border-box; }
+.jt th, .jt td { padding: 4px 8px; }
+.jnotes div { padding: 6px 10px; font-size: 13.5px; line-height: 1.4; }
+@media (min-width: 640px) and (max-width: 899px) { .jnotes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .jnotes { max-height: calc(100dvh - 250px); overflow: auto; } }
+@media (max-height: 720px) { .modal .card { padding: 14px 16px; gap: 8px; } .note-field textarea { min-height: 60px; } .jnotes { gap: 6px; } .jnotes div { font-size: 13px; line-height: 1.35; padding: 5px 9px; } .modal .card h2 { font-size: 22px; } }
 </style>
 </head>
 <body>
 
 <div class="app">
   <header>
-    <h1 class="brand">Jejak <span>Parabola</span></h1>
+    <a class="back" href="../index.html" aria-label="Kembali ke pilihan level">◀ Level</a>
+    <h1 class="brand">Jejak <span>Parabola</span> <small>Tutorial</small></h1>
     <div class="status">
       <div class="stage-label" id="stageLabel">Tahap 1 · <b>Bentuk Puncak</b></div>
       <div class="pips" id="pips" aria-label="Kemajuan perjalanan"></div>
@@ -152,44 +210,44 @@ footer { color: var(--muted); font-size: 13px; }
         <div><button class="btn" id="startBtn">Mulai berjalan</button></div>
       </div>
     </div>
+    <div class="legend stage-legend" aria-hidden="true"><span><i></i>jawaban akhirmu</span><span id="legendDraft"><i class="draft"></i>bentuk awal</span><span><i class="terrain"></i>rintangan</span></div>
     <div class="toast" id="toast" hidden></div>
   </div>
 
   <!-- Panel: intro / walking -->
-  <section class="panel" id="panelIntro">
+  <section class="panel side-panel" id="panelIntro">
     <p class="eyebrow">Peta perjalanan</p>
     <div class="stages">
       <div class="stage-card"><h4>Tahap 1 · Bentuk Puncak</h4><code>y = a(x − h)² + k</code><p>Baca titik puncak (h, k), cari a, lalu jabarkan ke bentuk umum <code>ax² + bx + c</code>.</p></div>
       <div class="stage-card"><h4>Tahap 2 · Bentuk Akar</h4><code>y = a(x − x₁)(x − x₂)</code><p>Baca kaki rintangan di sumbu x, cari a, lalu kalikan faktornya sampai menjadi <code>ax² + bx + c</code>.</p></div>
       <div class="stage-card"><h4>Tahap 3 · Bentuk Umum</h4><code>y = ax² + bx + c</code><p>Tiga titik diketahui. Susun dan selesaikan sistem persamaannya.</p></div>
     </div>
-    <p style="margin:12px 0 0;color:var(--muted);font-size:14px">Jawaban akhir di setiap rintangan selalu ditulis dalam <b style="color:var(--sand)">bentuk umum y = ax² + bx + c</b>, jadi kamu berlatih menjabarkan bentuk aljabar. Setiap tahap ditutup dengan <b style="color:var(--sand)">Catatan Aljabar</b>: kamu menuliskan langkah penyelesaianmu sebelum perjalanan berlanjut.</p>
+    <p class="intro-note">Jawaban akhir selalu ditulis dalam <b>bentuk umum y = ax² + bx + c</b>. Setiap tahap ditutup dengan <b>Catatan Aljabar</b>: tuliskan langkah penyelesaianmu sebelum perjalanan berlanjut.</p>
   </section>
 
-  <section class="panel walk" id="panelWalk" hidden>
+  <section class="panel side-panel walk" id="panelWalk" hidden>
     <p id="walkText">Petualang sedang berjalan…</p>
     <p style="color:var(--muted);font-size:14px" id="walkSub"></p>
   </section>
 
-  <!-- Panel: puzzle -->
-  <section class="panel puzzle" id="panelPuzzle" hidden>
-    <div>
+  <!-- Panel: puzzle. Tiga bagian; tata letaknya diatur grid .app (lihat CSS). -->
+  <section class="puzzle" id="panelPuzzle" hidden>
+    <div class="panel pz-a">
       <p class="eyebrow" id="pzEyebrow">Rintangan 1·1</p>
       <h3 class="h3" id="pzTitle">Bukit</h3>
       <div class="form-tag" id="pzForm">y = a(x − h)² + k</div>
       <ul class="clues" id="pzClues"></ul>
-      <ul class="hints" id="pzHints"></ul>
     </div>
-    <div>
+    <div class="panel pz-b">
       <div id="draftBox">
         <label class="field-label" for="fx0" id="fx0Label">Langkah 1 · Bentuk awal</label>
-        <p class="field-sub" id="fx0Sub">Coret-coretan, boleh dikosongkan. Grafiknya tergambar sebagai garis titik-titik.</p>
-        <div class="fx-row draft"><span class="prefix">y =</span><input id="fx0" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="misal -(x-2)^2+4"></div>
+        <p class="field-sub" id="fx0Sub">Coret-coretan, boleh dikosongkan.</p>
+        <div class="fx-row draft"><span class="prefix">y =</span><input id="fx0" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" placeholder="misal -(x-2)^2+4"></div>
         <div class="parse" id="parse0" aria-live="polite"></div>
       </div>
-      <label class="field-label" for="fx" id="fxLabel">Langkah 2 · Jawaban akhir dalam bentuk umum</label>
-      <p class="field-sub">Tulis sebagai <b>ax² + bx + c</b>: tanpa tanda kurung, suku sejenis sudah digabung, urut dari x².</p>
-      <div class="fx-row"><span class="prefix">y =</span><input id="fx" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="misal -x^2+4x"></div>
+      <label class="field-label" for="fx" id="fxLabel">Langkah 2 · Jawaban akhir: ax² + bx + c</label>
+      <p class="field-sub">Tanpa kurung, suku sejenis digabung, urut dari x². Pecahan: <b>0,5</b> atau <b>1/2</b>.</p>
+      <div class="fx-row"><span class="prefix">y =</span><input id="fx" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="misal -x^2+4x"></div>
       <div class="keys" id="keys">
         <button class="key" type="button" data-k="x">x</button>
         <button class="key" type="button" data-k="^2">x²</button>
@@ -205,12 +263,12 @@ footer { color: var(--muted); font-size: 13px; }
         <button class="btn" id="goBtn" disabled>Lintasi!</button>
         <button class="btn ghost" id="hintBtn">Petunjuk (3)</button>
       </div>
-      <div class="legend"><span><i></i>grafik jawaban akhirmu</span><span id="legendDraft"><i class="draft"></i>grafik bentuk awal</span><span><i class="terrain"></i>bentuk rintangan</span></div>
       <div class="feedback" id="feedback" hidden aria-live="polite"></div>
     </div>
+    <div class="panel pz-c">
+      <ul class="hints" id="pzHints"></ul>
+    </div>
   </section>
-
-  <footer>Ketik pecahan dengan koma atau garis miring, misalnya <b>0,5</b> atau <b>1/2</b>. Pangkat ditulis <b>^2</b>. Tekan Enter untuk melintas.</footer>
 </div>
 
 <!-- Catatan aljabar -->
@@ -232,8 +290,10 @@ footer { color: var(--muted); font-size: 13px; }
     <p class="eyebrow">Sampai di Desa Puncak</p>
     <h2 id="doneTitle">Jurnal Petualang</h2>
     <p id="doneSummary"></p>
-    <div class="jtable-wrap"><table class="jt" id="doneTable"></table></div>
-    <div class="jnotes" id="doneNotes"></div>
+    <div class="done-grid">
+      <div class="jtable-wrap"><table class="jt" id="doneTable"></table></div>
+      <div class="jnotes" id="doneNotes"></div>
+    </div>
     <div class="actions">
       <button class="btn" id="copyBtn">Salin jurnal</button>
       <button class="btn ghost" id="againBtn">Main lagi</button>
@@ -622,7 +682,7 @@ function enterPuzzle() {
   const kind = STAGES[L.s].kind;
   $('pzForm').textContent = kind === 'general' ? 'y = ax² + bx + c' : `${STAGES[L.s].form}  →  y = ax² + bx + c`;
   $('draftBox').hidden = kind === 'general'; $('legendDraft').hidden = kind === 'general';
-  $('fxLabel').textContent = kind === 'general' ? 'Jawaban akhir dalam bentuk umum' : 'Langkah 2 · Jawaban akhir dalam bentuk umum';
+  $('fxLabel').textContent = kind === 'general' ? 'Jawaban akhir: ax² + bx + c' : 'Langkah 2 · Jawaban akhir: ax² + bx + c';
   $('fx0Label').textContent = `Langkah 1 · ${STAGES[L.s].name}`;
   ui.fx0.placeholder = STAGES[L.s].ph || '';
   ui.fx0.value = ''; ui.parse0.className = 'parse'; ui.parse0.textContent = '';
@@ -645,7 +705,7 @@ function renderHints() {
 }
 ui.hint.addEventListener('click', () => { const L = LEVELS[S.idx]; if (L.hintsUsed < 3) { L.hintsUsed++; renderHints(); } });
 
-const FX_IDLE = 'Grafik jawaban akhirmu tergambar langsung di sumbu saat kamu mengetik.';
+const FX_IDLE = 'Grafikmu tergambar langsung saat kamu mengetik.';
 ui.fx.addEventListener('input', onInput);
 ui.fx0.addEventListener('input', onDraft);
 [ui.fx, ui.fx0].forEach(el => el.addEventListener('focus', () => { S.lastField = el; }));
@@ -655,7 +715,7 @@ function onDraft() {
   try {
     S.draft = analyse(v);
     ui.parse0.className = 'parse ok';
-    ui.parse0.textContent = 'Bentuk awal terbaca (garis titik-titik). Sekarang jabarkan ke bentuk umum di Langkah 2.';
+    ui.parse0.textContent = 'Bentuk awal terbaca. Sekarang jabarkan di Langkah 2.';
   } catch (e) {
     S.draft = null;
     ui.parse0.className = 'parse bad';
@@ -769,6 +829,8 @@ function openDone() {
     LEVELS.map(L => `<tr><td>${L.s+1}·${L.inStage+1} ${L.hill ? 'bukit' : 'lembah'}</td><td class="fx">y = ${escapeHtml(L.answer || '')}</td><td class="num">${L.attempts}</td><td class="num">${L.hintsUsed}</td><td class="stars">${'★'.repeat(starsFor(L))}${'☆'.repeat(3 - starsFor(L))}</td></tr>`).join('') + '</tbody>';
   $('doneNotes').innerHTML = S.notes.map((n, st) => n ? `<div><b>Catatan Tahap ${st+1} · ${STAGES[st].name}</b>\n${n.map((v, i) => `${i+1}. ${escapeHtml(v)}`).join('\n')}</div>` : '').join('');
   $('doneModal').hidden = false;
+  // Tandai tutorial selesai untuk layar pilihan level (index.html di root).
+  try { localStorage.setItem('permainan.selesai.tutorial', String(total)); } catch (e) {}
 }
 function journalText() {
   let t = 'JURNAL PETUALANG · Jejak Parabola\n\n';
