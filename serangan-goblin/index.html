@@ -45,7 +45,7 @@ canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; 
   .hud { min-width: 90px; top: 5px; } .hud.left { left: 6px; } .hud.right { right: 6px; }
   .hud .name { font-size: 12px; } .bar { height: 8px; } .hud .num { display: none; }
   .toast { top: auto; bottom: 8px; font-size: 13px; }
-  .qk { width: 36px; height: 36px; font-size: 22px; } .qk.now { width: 44px; height: 44px; font-size: 26px; }
+  .qbox .qtext { font-size: 19px; } .qbox { min-width: 0; padding: 4px 10px 8px; }
 }
 .overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(15,29,33,.55); padding: 16px; }
 .card { background: var(--panel); border: 3px solid #000; box-shadow: 0 0 0 3px var(--line), 6px 6px 0 3px rgba(0,0,0,.35); padding: 18px 20px; max-width: 540px; display: grid; gap: 10px; }
@@ -55,6 +55,18 @@ canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; 
 .card .portrait img { width: 96px; height: 96px; image-rendering: pixelated; background: var(--panel-2); border: 2px solid var(--line); flex: none; }
 .toast { position: absolute; left: 50%; top: 48px; transform: translateX(-50%); background: var(--panel); border: 2px solid #000; box-shadow: 0 0 0 2px var(--line); padding: 6px 14px; font-family: var(--f-display); font-size: 16px; white-space: nowrap; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; }
 .qte-seq { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; gap: 8px; align-items: flex-end; }
+.qbox { background: var(--panel); border: 3px solid #000; box-shadow: 0 0 0 2px var(--line); padding: 6px 14px 10px; display: grid; gap: 6px; justify-items: center; min-width: 220px; }
+.qbox .qtext { font-family: var(--f-math); font-weight: 700; font-size: 26px; white-space: nowrap; }
+.qbox .pips { display: flex; gap: 5px; }
+.qbox .pips i { width: 12px; height: 12px; border: 2px solid var(--line); }
+.qbox .pips i.hit { background: var(--ok); border-color: var(--ok); } .qbox .pips i.miss { background: var(--scarf); border-color: var(--scarf); } .qbox .pips i.now { border-color: var(--gold); }
+.qbox .timer { width: 100%; height: 6px; background: #000; } .qbox .timer i { display: block; height: 100%; background: var(--gold); }
+.opts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: min(100%, 460px); }
+.opts-grid .btn { font-family: var(--f-math); font-size: 22px; padding: 10px 12px; display: flex; gap: 10px; align-items: center; justify-content: center; }
+.opts-grid .btn small { font-family: var(--f-display); font-size: 14px; opacity: .7; }
+.opts-grid .btn.right { background: var(--ok); color: var(--ink); } .opts-grid .btn.wrong { background: var(--scarf); color: #fff; }
+.opts-grid .btn:disabled { opacity: .45; } .opts-grid .btn.right:disabled, .opts-grid .btn.wrong:disabled { opacity: 1; }
+.qwhy { min-height: 22px; font-size: 14px; color: var(--muted); }
 .qk { width: 46px; height: 46px; display: grid; place-items: center; font-family: var(--f-display); font-weight: 700; font-size: 28px; background: var(--panel); border: 3px solid #000; box-shadow: 0 0 0 2px var(--line); color: var(--muted); position: relative; }
 .qk.now { background: var(--gold); color: var(--ink); width: 58px; height: 58px; font-size: 34px; box-shadow: 0 0 0 3px #fff; }
 .qk.hit { background: var(--ok); color: var(--ink); }
@@ -157,7 +169,7 @@ footer { color: var(--muted); font-size: 13px; }
     <div class="intro-grid">
       <div><h4>1 · Hitung lompatan</h4><p>Goblin bersiap menembak. Titik-titik aman sudah ditandai. Tulis fungsi kuadrat yang melewati semua titik itu.</p></div>
       <div><h4>2 · QTE lompat</h4><p>Tekan <b>Spasi</b> atau tombol LOMPAT tepat saat lingkaran emas menyentuh lingkaran putih.</p></div>
-      <div><h4>3 · QTE tebas</h4><p>Lolos dari serangan? Balas! Tekan tombol panah sesuai urutan sebelum waktunya habis.</p></div>
+      <div><h4>3 · QTE tebas</h4><p>Lolos dari serangan? Balas! Jawab 4 soal bilangan negatif secepatnya. Tiap jawaban benar adalah satu tebasan.</p></div>
     </div>
   </section>
 
@@ -199,14 +211,10 @@ footer { color: var(--muted); font-size: 13px; }
   </section>
 
   <section class="panel qte-panel" id="panelAtk" hidden>
-    <p class="eyebrow">QTE · Tebas</p>
-    <p>Tekan tombol panah sesuai urutan di arena, sebelum garis waktunya habis. Bisa juga dengan W A S D.</p>
-    <div class="arrows" id="arrowPad">
-      <button class="btn ghost" data-k="ArrowUp" aria-label="Atas">↑</button>
-      <button class="btn ghost" data-k="ArrowLeft" aria-label="Kiri">←</button>
-      <button class="btn ghost" data-k="ArrowDown" aria-label="Bawah">↓</button>
-      <button class="btn ghost" data-k="ArrowRight" aria-label="Kanan">→</button>
-    </div>
+    <p class="eyebrow" id="atkEyebrow">QTE · Tebas · soal 1 dari 4</p>
+    <p class="qbox" style="box-shadow:none;border:0;padding:0;background:none"><span class="qtext" id="atkQ">−7 + 3 = ?</span></p>
+    <div class="opts-grid" id="optGrid"></div>
+    <p class="qwhy" id="qWhy" aria-live="polite">Jawab sebelum garis waktu habis. Tombol 1–4 di papan ketik juga bisa.</p>
   </section>
 
   <section class="panel" id="panelWait" hidden><p id="waitText" style="margin:0">…</p></section>
@@ -425,7 +433,7 @@ const S = {
   mode: 'intro', e: 0, a: 0, t: 0,
   hp: 100, ehp: 75,
   pl: { x: 0, y: 0, anim: 'petualang_idle', frame: 0, ft: 0, flash: 0, face: 1 },
-  gb: { anim: 'idle', frame: 0, ft: 0, flash: 0, dead: 0, shake: 0 },
+  gb: { anim: 'idle', frame: 0, ft: 0, flash: 0, dead: 0, shake: 0, off: 0, offT: 0, ease: 10, hop: 0 },
   guess: null, jump: null, projs: [], floats: [], sparks: [], qte: null, atk: null, mv: null,
   bonus: 0, relaxed: false,
 };
@@ -459,7 +467,7 @@ function overlay(html) { ui.ovCard.innerHTML = html; ui.overlay.hidden = false; 
 
 /* ---------- Alur ---------- */
 function introEnemy() {
-  S.mode = 'introEnemy'; S.ehp = E().hp; S.a = 0; S.gb.dead = 0; S.gb.anim = 'idle';
+  S.mode = 'introEnemy'; S.ehp = E().hp; S.a = 0; S.gb.dead = 0; S.gb.anim = 'idle'; S.gb.off = S.gb.offT = 0;
   S.pl.x = K().p; S.pl.y = K().yp; S.projs = [];
   renderHud();
   overlay(`<p class="eyebrow">Musuh ${S.e + 1} dari ${ENEMIES.length}</p>
@@ -650,76 +658,123 @@ function afterJump() {
   }
 }
 
-/* QTE tebas: urutan tombol panah */
-const KEYS = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'];
-const GLYPH = { ArrowUp: '↑', ArrowRight: '→', ArrowDown: '↓', ArrowLeft: '←' };
+/* QTE tebas: soal pilihan ganda penjumlahan/pengurangan bilangan negatif.
+   Pengecoh dibuat dari kesalahan tanda yang umum. */
+const neg = v => v < 0 ? '−' + Math.abs(v) : String(v);
+const par = v => v < 0 ? `(−${Math.abs(v)})` : String(v);
+const rnd = (a, b) => a + Math.floor(Math.random()*(b - a + 1));
+const QTYPES = [
+  () => [-rnd(3, 12), '+', rnd(2, 11)],        // −7 + 3
+  () => [-rnd(2, 9), '+', -rnd(2, 9)],         // −5 + (−4)
+  () => [rnd(2, 8), '−', rnd(9, 15)],          // 3 − 8 (hasil negatif)
+  () => [rnd(2, 12), '−', -rnd(2, 12)],        // 5 − (−8)
+  () => [-rnd(2, 10), '−', rnd(2, 10)],        // −6 − 4
+  () => [-rnd(2, 12), '−', -rnd(2, 12)],       // −6 − (−9)
+  () => [rnd(2, 9), '+', -rnd(3, 14)],         // 4 + (−9)
+];
+function makeQuestion(type) {
+  let x, op, y, ans;
+  do { [x, op, y] = QTYPES[type](); ans = op === '+' ? x + y : x - y; } while (ans === 0 || Math.abs(x) === Math.abs(y));
+  const ax = Math.abs(x), ay = Math.abs(y);
+  // urutan pengecoh: hasil dengan tanda terbalik, salah mengubah tanda operasi, menjumlah/mengurang nilai mutlak
+  const wrongOp = op === '+' ? x - y : x + y;
+  const cand = [-ans, wrongOp, -wrongOp, ax + ay, -(ax + ay), ax - ay, ay - ax, ans + 2, ans - 2];
+  const opts = [ans];
+  for (const c of cand) if (!opts.includes(c) && opts.length < 4) opts.push(c);
+  for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+  const text = `${neg(x)} ${op} ${op === '−' || y < 0 ? par(y) : y} = ?`;
+  let why;
+  if (op === '+' && y < 0) why = `Menambah bilangan negatif sama dengan mengurangi: ${neg(x)} + ${par(y)} = ${neg(x)} − ${ay} = ${neg(ans)}.`;
+  else if (op === '−' && y < 0) why = `Mengurangi bilangan negatif sama dengan menambah: ${neg(x)} − ${par(y)} = ${neg(x)} + ${ay} = ${neg(ans)}.`;
+  else if (op === '+') why = `Tanda berbeda: kurangkan nilai mutlaknya (${Math.max(ax, ay)} − ${Math.min(ax, ay)} = ${Math.abs(ans)}), lalu pakai tanda bilangan yang nilai mutlaknya lebih besar: ${neg(ans)}.`;
+  else if (x < 0) why = `${neg(x)} − ${ay} berarti mundur ${ay} langkah lagi dari ${neg(x)} di garis bilangan: ${neg(ans)}.`;
+  else why = `${x} − ${ay}: mundur ${ay} langkah dari ${x} melewati nol, sampai di ${neg(ans)}.`;
+  return { text, ans, opts, why };
+}
 function startAttack() {
   S.mode = 'dash';
-  S.mv = { x0: S.pl.x, y0: S.pl.y, x1: GX - 1.5, y1: 0, t: 0, then: beginSeq, fast: true };
+  S.mv = { x0: S.pl.x, y0: S.pl.y, x1: GX - 1.7, y1: 0, t: 0, then: beginSeq, fast: true };
   wait('Giliranmu! Petualang menerjang…');
 }
 function beginSeq() {
   S.mode = 'qteAtk';
-  const seq = []; for (let i = 0; i < 4; i++) { let k; do { k = KEYS[Math.floor(Math.random()*4)]; } while (seq.length && k === seq[seq.length - 1] && Math.random() < 0.6); seq.push(k); }
-  S.atk = { seq, i: 0, res: [], t: 0, lim: (S.relaxed ? 1.8 : 1.15)*E().atkTime/1.0, pause: 0 };
+  const types = [0, 1, 2, 3, 4, 5, 6].sort(() => Math.random() - 0.5).slice(0, 4);
+  S.atk = { qs: types.map(makeQuestion), i: 0, res: [], t: 0, lim: (S.relaxed ? 14 : 8)*E().atkTime/1.0, pause: 0, picked: null };
   ui.qteSeq.hidden = false;
-  renderSeq();
   showPanel('atk');
+  renderQ();
 }
-function renderSeq() {
-  const A = S.atk;
-  ui.qteSeq.innerHTML = A.seq.map((k, i) => {
-    const st = i < A.res.length ? (A.res[i] ? 'hit' : 'miss') : i === A.i ? 'now' : '';
-    return `<div class="qk ${st}">${GLYPH[k]}${i === A.i && i >= A.res.length ? '<span class="timer"><i id="qtimer"></i></span>' : ''}</div>`;
+function renderQ() {
+  const A = S.atk, q = A.qs[Math.min(A.i, A.qs.length - 1)];
+  const pips = A.qs.map((_, i) => `<i class="${i < A.res.length ? (A.res[i] ? 'hit' : 'miss') : i === A.i ? 'now' : ''}"></i>`).join('');
+  ui.qteSeq.innerHTML = `<div class="qbox"><div class="pips">${pips}</div><div class="qtext">${q.text}</div><div class="timer"><i id="qtimer" style="width:${A.picked === null ? 100 : 0}%"></i></div></div>`;
+  $('atkEyebrow').textContent = `QTE · Tebas · soal ${Math.min(A.i + 1, A.qs.length)} dari ${A.qs.length}`;
+  $('atkQ').textContent = q.text;
+  $('optGrid').innerHTML = q.opts.map((v, k) => {
+    let cls = 'btn ghost';
+    if (A.picked !== null) { if (v === q.ans) cls = 'btn right'; else if (k === A.picked) cls = 'btn wrong'; }
+    return `<button class="${cls}" data-k="${k}"${A.picked !== null ? ' disabled' : ''}><small>${k + 1}</small>${neg(v)}</button>`;
   }).join('');
 }
-function atkKey(k) {
+function pickOpt(k) {
   const A = S.atk;
-  if (S.mode !== 'qteAtk' || A.pause > 0 || A.i >= A.seq.length) return;
-  resolveKey(k === A.seq[A.i]);
+  if (S.mode !== 'qteAtk' || A.picked !== null || A.i >= A.qs.length) return;
+  const q = A.qs[A.i];
+  A.picked = k;
+  resolveKey(k >= 0 && q.opts[k] === q.ans);
 }
 function resolveKey(hit) {
-  const A = S.atk;
-  A.res.push(hit); A.i++; A.t = 0; A.pause = 0.28;
+  const A = S.atk, q = A.qs[A.i], gb = S.gb;
+  if (A.picked === null) A.picked = -1;
+  A.res.push(hit);
   if (hit) {
     const dmg = 6;
     S.ehp -= dmg;
     S.pl.anim = 'petualang_tebas'; S.pl.frame = 0; S.pl.ft = 0;
-    S.gb.flash = 0.3; S.gb.anim = 'kena'; S.gb.shake = 0.25;
-    S.floats.push({ wx: GX, wy: 2.4, text: `−${dmg}`, t: 0, good: true });
-    for (let i = 0; i < 8; i++) S.sparks.push({ x: GX - 0.3, y: 1, vx: (Math.random() - 0.2)*6, vy: Math.random()*5, t: 0, c: '#ffffff' });
+    gb.flash = 0.3; gb.anim = 'kena'; gb.frame = 0; gb.shake = 0.2;
+    gb.offT = Math.min(1.6, gb.offT + 0.45); gb.ease = 9; gb.hop = 0.3;   // terdorong mundur
+    S.floats.push({ wx: GX + gb.off, wy: 2.4, text: `−${dmg}`, t: 0, good: true });
+    for (let i = 0; i < 8; i++) S.sparks.push({ x: GX + gb.off - 0.3, y: 1, vx: (Math.random() - 0.2)*6, vy: Math.random()*5, t: 0, c: '#ffffff' });
+    $('qWhy').textContent = 'Benar! Tebasan masuk.';
   } else {
-    S.floats.push({ wx: GX, wy: 2.4, text: 'Meleset', t: 0 });
+    S.floats.push({ wx: GX + gb.off, wy: 2.4, text: A.picked === -1 ? 'Waktu habis' : 'Meleset', t: 0 });
+    $('qWhy').textContent = `Jawabannya ${neg(q.ans)}. ${q.why}`;
   }
-  renderHud(); renderSeq();
-  if (A.i >= A.seq.length) finishAttack();
+  renderHud(); renderQ();
+  A.pause = hit ? 0.9 : 3.2;   // jeda untuk membaca pembahasan
+}
+function nextQ() {
+  const A = S.atk;
+  A.i++; A.t = 0; A.picked = null;
+  if (A.i >= A.qs.length) return finishAttack();
+  $('qWhy').textContent = 'Jawab sebelum garis waktu habis. Tombol 1–4 di papan ketik juga bisa.';
+  renderQ();
 }
 function finishAttack() {
   const A = S.atk, Kc = K();
   const hits = A.res.filter(Boolean).length;
   Kc.slashHits = Math.max(Kc.slashHits ?? 0, hits);
+  S.qRight = (S.qRight || 0) + hits; S.qTotal = (S.qTotal || 0) + A.qs.length;
   // serangan balik: 6 dasar, +4 kombo 4/4, +4 lompatan sempurna
   const extra = 6 + (hits === 4 ? 4 : 0) + S.bonus; S.bonus = 0;
   S.ehp -= extra;
-  S.floats.push({ wx: GX, wy: 3.4, text: hits === 4 ? `Kombo! −${extra}` : `Serangan balik −${extra}`, t: 0, good: true });
+  S.gb.offT = Math.min(1.8, S.gb.offT + 0.3); S.gb.ease = 9; S.gb.hop = 0.3; S.gb.flash = 0.3;
+  S.floats.push({ wx: GX + S.gb.off, wy: 3.4, text: hits === 4 ? `Kombo! −${extra}` : `Serangan balik −${extra}`, t: 0, good: true });
   renderHud();
   S.mode = 'atkEnd';
   setTimeout(() => {
     ui.qteSeq.hidden = true;
     if (S.ehp <= 0) return enemyDown();
+    S.gb.offT = 0; S.gb.ease = 2.2;    // goblin berjalan kembali ke posisinya
     S.a++;
     moveTo(K(), enterPlan);
   }, 900);
 }
 document.addEventListener('keydown', e => {
   if (S.mode === 'qteJump' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); pressJump(); return; }
-  if (S.mode === 'qteAtk') {
-    const map = { w: 'ArrowUp', a: 'ArrowLeft', s: 'ArrowDown', d: 'ArrowRight', W: 'ArrowUp', A: 'ArrowLeft', S: 'ArrowDown', D: 'ArrowRight' };
-    const k = KEYS.includes(e.key) ? e.key : map[e.key];
-    if (k) { e.preventDefault(); atkKey(k); }
-  }
+  if (S.mode === 'qteAtk' && /^[1-4]$/.test(e.key)) { e.preventDefault(); pickOpt(+e.key - 1); }
 });
-$('arrowPad').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) atkKey(b.dataset.k); });
+$('optGrid').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) pickOpt(+b.dataset.k); });
 
 function enemyDown() {
   S.mode = 'enemyDown'; S.gb.dead = 0.001;
@@ -761,14 +816,14 @@ function openDone() {
   S.mode = 'done';
   const R = rows();
   const first = R.filter(({ Kc }) => Kc.attempts === 1).length;
-  $('doneSummary').textContent = `Kamu menemukan ${R.length} lintasan aman. ${first} di antaranya tepat pada percobaan pertama.`;
-  $('doneTable').innerHTML = '<thead><tr><th>Serangan</th><th>Bentuk</th><th>Lintasanmu</th><th>Percobaan</th><th>Petunjuk</th><th>Lompat</th><th>Tebasan</th></tr></thead><tbody>' +
+  $('doneSummary').textContent = `Kamu menemukan ${R.length} lintasan aman. ${first} di antaranya tepat pada percobaan pertama. Soal bilangan negatif: ${S.qRight || 0} dari ${S.qTotal || 0} benar.`;
+  $('doneTable').innerHTML = '<thead><tr><th>Serangan</th><th>Bentuk</th><th>Lintasanmu</th><th>Percobaan</th><th>Petunjuk</th><th>Lompat</th><th>Soal benar</th></tr></thead><tbody>' +
     R.map(({ En, Kc, i }) => `<tr><td>${En.name} ${i + 1}</td><td>${FORMS[Kc.kind].name}</td><td class="fx">y = ${escapeHtml(Kc.answer)}</td><td>${Kc.attempts}</td><td>${Kc.hintsUsed}</td><td>${GRADE_TXT[Kc.jumpGrade] || '-'}</td><td>${Kc.slashHits ?? '-'}/4</td></tr>`).join('') + '</tbody>';
   $('doneModal').hidden = false;
 }
 function journalText() {
   let t = 'CATATAN PERTARUNGAN · Serangan Goblin\n\n';
-  rows().forEach(({ En, Kc, i }) => { t += `${En.name} ${i + 1} (${FORMS[Kc.kind].name}): y = ${Kc.answer}  · titik: ${Kc.clues.map(c => pt(c[0], c[1])).join(', ')} · percobaan ${Kc.attempts}, petunjuk ${Kc.hintsUsed}, lompat ${GRADE_TXT[Kc.jumpGrade] || '-'}, tebasan ${Kc.slashHits ?? '-'}/4\n`; });
+  rows().forEach(({ En, Kc, i }) => { t += `${En.name} ${i + 1} (${FORMS[Kc.kind].name}): y = ${Kc.answer}  · titik: ${Kc.clues.map(c => pt(c[0], c[1])).join(', ')} · percobaan ${Kc.attempts}, petunjuk ${Kc.hintsUsed}, lompat ${GRADE_TXT[Kc.jumpGrade] || '-'}, soal bilangan benar ${Kc.slashHits ?? '-'}/4\n`; });
   return t;
 }
 $('copyBtn').addEventListener('click', () => {
@@ -779,7 +834,7 @@ $('copyBtn').addEventListener('click', () => {
 $('againBtn').addEventListener('click', () => {
   ENEMIES.forEach(En => En.attacks.forEach(Kc => { Kc.attempts = 0; Kc.hintsUsed = 0; Kc.answer = null; Kc.jumpGrade = null; Kc.slashHits = null; }));
   $('doneModal').hidden = true; $('copyBtn').textContent = 'Salin catatan'; $('copyFallback').hidden = true;
-  S.e = 0; S.hp = 100; introEnemy();
+  S.e = 0; S.hp = 100; S.qRight = 0; S.qTotal = 0; introEnemy();
 });
 
 /* ---------- Update ---------- */
@@ -835,13 +890,16 @@ function update(dt) {
   }
   if (S.mode === 'qteAtk') {
     const A = S.atk;
-    if (A.pause > 0) A.pause -= dt;
-    else if (A.i < A.seq.length) {
+    if (A.picked !== null) { A.pause -= dt; if (A.pause <= 0) nextQ(); }
+    else if (A.i < A.qs.length) {
       A.t += dt;
       const el = document.getElementById('qtimer');
       if (el) el.style.width = Math.max(0, 100*(1 - A.t/A.lim)) + '%';
       if (A.t >= A.lim) resolveKey(false);
     }
+    // petualang melangkah maju mengejar goblin yang mundur
+    const chase = GX + S.gb.offT - 1.7;
+    if (Math.abs(chase - S.pl.x) > 0.01) S.pl.x += (chase - S.pl.x)*Math.min(1, dt*5);
   }
   // proyektil
   for (const p of S.projs) {
@@ -857,7 +915,9 @@ function update(dt) {
     pl.ft = 0; pl.frame++;
     if (pl.anim === 'petualang_tebas' && pl.frame >= 3) { pl.anim = 'petualang_idle'; pl.frame = 0; }
   }
-  gb.ft += dt; gb.flash = Math.max(0, gb.flash - dt); gb.shake = Math.max(0, gb.shake - dt);
+  gb.ft += dt; gb.flash = Math.max(0, gb.flash - dt); gb.shake = Math.max(0, gb.shake - dt); gb.hop = Math.max(0, gb.hop - dt);
+  gb.walking = Math.abs(gb.offT - gb.off) > 0.05 && gb.ease < 5;
+  gb.off += (gb.offT - gb.off)*Math.min(1, dt*gb.ease);
   if (gb.dead) gb.dead += dt;
   const gfps = gb.anim === 'serang' ? 6 : gb.anim === 'kena' ? 3 : 2.5;
   if (gb.ft > 1/gfps) {
@@ -993,8 +1053,10 @@ function drawPlayer() {
 function drawGoblin() {
   const gb = S.gb, scale = U*2.3/32;
   if (gb.dead > 1.4) return;
-  let x = sx(GX), y = sy(0) + scale;
+  let x = sx(GX + gb.off), y = sy(0) + scale;
   if (gb.shake > 0) x += Math.sin(S.t*80)*3;
+  if (gb.hop > 0) y -= Math.sin(gb.hop/0.3*Math.PI)*U*0.25;              // lompatan kecil saat terdorong
+  if (gb.walking) y -= Math.abs(Math.sin(S.t*14))*U*0.08;               // langkah kembali
   const anim = E().key + '_' + (gb.dead ? 'kena' : gb.anim);
   const alpha = gb.dead ? Math.max(0, 1 - gb.dead/1.4) : 1;
   if (gb.dead) x += gb.dead*U*1.5;
