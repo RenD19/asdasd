@@ -16,44 +16,40 @@
    ===================================================================== */
 window.MUSUH = [];
 
+/* Ide kunci Level 1 (Direction Stone): koefisien a. Tiap serangan melatih tanda a (bukit atau lembah)
+   dan besarnya (lebar atau sempit). Kalimat ini tampil di layar pembuka, dan game menempelkan
+   pengingat tanda a ke petunjuk pertama tiap serangan. */
+window.TEKS_LEVEL = {
+  ideKunci: 'koefisien <b>a</b>. Tanda a menentukan arah buka: a negatif = bukit (lompat), a positif = lembah (gali). Makin besar nilai mutlak a, makin sempit lengkungnya.',
+};
+
 MUSUH.push({
   id: 'pemanah',
   nama: 'Goblin Pemanah',
   deskripsi: 'Bersembunyi di balik semak dan menembakkan hujan panah. Panahnya lurus dan cepat.',
   nyawa: 90,                 // nyawa musuh
   kerusakan: 25,             // nyawa petualang yang hilang saat terkena
-  waktuSoal: 8.8,            // detik per soal QTE bilangan negatif
+  waktuSoal: 8.8,            // detik per soal QTE hitung cepat
   proyektil: 'panah',        // 'panah' | 'bola' | 'gelombang' | 'api'
   titikTembak: [-0.7, 1.05], // asal proyektil, relatif terhadap kaki musuh (satuan sumbu)
   warnaPercikan: '#f1e3c6',
   sprite: 'pemanah',         // sprite bawaan: 'pemanah', 'dukun', atau 'kepala' (atau gambar sendiri, lihat contoh di bawah)
   latar: { langit: ['#3b5f6b', '#9cc7b8'], pohon: '#2f5547', tanah: '#4b6b3a' },
+  // Ide kunci: besar a. Tiga lompatan dengan a = −0,25 (lebar), −2 (sempit), dan −0,5.
   serangan: [
-    { judul: 'Tiga panah sekaligus!', bentuk: 'puncak',
-      titik: [[0, 0, 'titik pijak (kaki petualang)'], [2, 4, 'puncak lompatan'], [4, 0, 'titik mendarat']],
-      proyektil: [['panah', 1, 'bawah'], ['panah', 2, 'atas'], ['panah', 3, 'bawah']],
-      petunjuk: ['Puncak lompatan ada di (2, 4). Jadi h = 2 dan k = 4: y = a(x − 2)² + 4.',
-                 'Substitusi titik pijak (0, 0): 0 = a(0 − 2)² + 4, sehingga 0 = 4a + 4.',
-                 'Selesaikan: a = −1. Tulis fungsi lengkapnya dengan h, k, dan a tadi.'] },
-    { judul: 'Panah menyapu rendah dan tinggi', bentuk: 'akar',
-      titik: [[0, 0, 'titik pijak'], [6, 0, 'titik mendarat'], [2, 4, 'celah aman di antara panah']],
-      proyektil: [['panah', 1.5, 'bawah'], ['panah', 3, 'atas'], ['panah', 4.5, 'bawah']],
-      petunjuk: ['Titik pijak dan titik mendarat ada di sumbu x, yaitu x = 0 dan x = 6. Jadi y = a·x(x − 6).',
-                 'Substitusi celah aman (2, 4): 4 = a·2·(2 − 6), sehingga 4 = −8a.',
-                 'Selesaikan: a = −0,5. Tulis fungsi lengkapnya dalam bentuk akar.'] },
+    { judul: 'Panah rendah, lompatan landai', bentuk: 'puncak',
+      titik: [[1, 0, 'titik pijak (kaki petualang)'], [4, 2.25, 'puncak lompatan'], [7, 0, 'titik mendarat']] }, // y = −0,25(x − 4)² + 2,25
+    { judul: 'Panah rapat, lompatan curam', bentuk: 'puncak',
+      titik: [[0, 0, 'titik pijak'], [1.5, 4.5, 'puncak lompatan'], [3, 0, 'titik mendarat']] },                     // y = −2(x − 1,5)² + 4,5
     { judul: 'Lompat ke batu tinggi!', bentuk: 'puncak',
-      titik: [[0, 0, 'titik pijak'], [4, 4, 'puncak lompatan'], [6, 3, 'batu pendaratan']],
-      proyektil: [['panah', 2, 'bawah'], ['panah', 4, 'atas'], ['panah', 5, 'bawah']],
-      petunjuk: ['Puncak lompatan ada di (4, 4): y = a(x − 4)² + 4.',
-                 'Substitusi titik pijak (0, 0): 0 = a(0 − 4)² + 4, sehingga 0 = 16a + 4.',
-                 'Selesaikan: a = −0,25 (boleh ditulis −1/4). Cek: di x = 6 hasilnya harus y = 3, tepat di batu pendaratan.'] },
+      titik: [[1, 2, 'titik pijak di atas batu'], [3, 4, 'puncak lompatan'], [5, 2, 'batu pendaratan']] },           // y = −0,5(x − 3)² + 4
   ],
 });
 
 MUSUH.push({
   id: 'dukun',
   nama: 'Goblin Dukun',
-  deskripsi: 'Merapal bola arwah yang melayang dan gelombang rune yang merayap di tanah.',
+  deskripsi: 'Merapal bola arwah yang melayang. Rune pembaliknya membalik tanda: langit terbakar dan lompatan harus berubah menjadi terowongan.',
   nyawa: 90,
   kerusakan: 30,
   waktuSoal: 7.2,
@@ -62,25 +58,46 @@ MUSUH.push({
   warnaPercikan: '#ecaaff',
   sprite: 'dukun',
   latar: { langit: ['#2a2342', '#6a5a8c'], pohon: '#3a2f58', tanah: '#3f4a3a', bulan: true, bintang: true },
+  // Ide kunci: tanda a. Serangan 1 dan 2 memakai titik yang sama, tetapi rune membalik tandanya:
+  // bukit a = −0,75 menjadi lembah a = 0,75.
+  gali: { nama: 'rune pembalik', area: 'membalik langit dan membakar seluruh permukaan dengan api rune', garis: 'garis api rune', gaya: 'api' },
   serangan: [
-    { judul: 'Gelombang rune merayap!', bentuk: 'akar',
-      titik: [[1, 0, 'titik pijak'], [5, 0, 'titik mendarat'], [2, 3, 'celah aman']],
-      proyektil: [['gelombang', 3], ['bola', 3, 'atas'], ['bola', 4, 'bawah']],
-      petunjuk: ['Titik pijak dan titik mendarat ada di sumbu x: x = 1 dan x = 5. Jadi y = a(x − 1)(x − 5).',
-                 'Substitusi celah aman (2, 3): 3 = a(2 − 1)(2 − 5), sehingga 3 = −3a.',
-                 'Selesaikan: a = −1. Tulis fungsi lengkapnya dalam bentuk akar.'] },
-    { judul: 'Dari batu ke batu', bentuk: 'umum',
-      titik: [[0, 1, 'titik pijak di atas batu'], [2, 5, 'celah aman'], [6, 1, 'batu pendaratan']],
-      proyektil: [['bola', 1.5, 'bawah'], ['gelombang', 3], ['bola', 5, 'bawah']],
-      petunjuk: ['Titik (0, 1) ada di sumbu y. Saat x = 0 hanya c yang tersisa, jadi c = 1.',
-                 'Dari (2, 5): 4a + 2b + 1 = 5, jadi 4a + 2b = 4. Dari (6, 1): 36a + 6b + 1 = 1, jadi 36a + 6b = 0.',
-                 'Persamaan kedua memberi b = −6a. Substitusi: 4a − 12a = 4, jadi a = −0,5. Hitung b sendiri.'] },
-    { judul: 'Badai arwah terakhir', bentuk: 'umum',
-      titik: [[0, 2.5, 'titik pijak di atas batu'], [1, 4, 'celah aman'], [5, 0, 'titik mendarat']],
-      proyektil: [['bola', 1, 'atas'], ['bola', 2.5, 'bawah'], ['gelombang', 3], ['bola', 4, 'bawah']],
-      petunjuk: ['Titik (0; 2,5) ada di sumbu y, jadi c = 2,5.',
-                 'Dari (1, 4): a + b + 2,5 = 4, jadi a + b = 1,5. Dari (5, 0): 25a + 5b + 2,5 = 0, jadi 25a + 5b = −2,5.',
-                 'Kalikan persamaan pertama dengan 5 lalu kurangkan: 20a = −10, jadi a = −0,5. Hitung b sendiri.'] },
+    { judul: 'Bola arwah melayang', bentuk: 'puncak',
+      titik: [[1, 0, 'titik pijak'], [3, 3, 'puncak lompatan'], [5, 0, 'titik mendarat']] },                       // y = −0,75(x − 3)² + 3
+    { judul: 'Rune pembalik!', jenis: 'gali', kerusakan: 25, bentuk: 'puncak',
+      titik: [[1, 0, 'lubang masuk'], [3, -3, 'titik terdalam'], [5, 0, 'lubang keluar']] },                     // y = 0,75(x − 3)² − 3
+    { judul: 'Gelombang rune merayap', bentuk: 'akar',
+      titik: [[-1, 0, 'titik pijak'], [5, 0, 'titik mendarat'], [1, 4, 'celah aman']],
+      proyektil: [['gelombang', 2], ['bola', 0.5, 'atas'], ['bola', 3.5, 'bawah']] },                             // y = −0,5(x + 1)(x − 5)
+  ],
+});
+
+/* ---------------------------------------------------------------------
+   Goblin Pemburu: musuh ketiga, sebelum bos. Contoh musuh dengan gambar
+   sprite sendiri; proyektil dan petunjuknya dibuat otomatis.
+   --------------------------------------------------------------------- */
+MUSUH.push({
+  id: 'pemburu',
+  nama: 'Goblin Pemburu',
+  deskripsi: 'Kepala pemburu goblin bertudung merah. Panahnya lebih cepat dan lebih menyakitkan.',
+  nyawa: 100,
+  kerusakan: 30,
+  waktuSoal: 7.5,
+  proyektil: 'panah',
+  titikTembak: [-0.7, 1.05],
+  warnaPercikan: '#ffd0c0',
+  // Gambar sendiri: satu baris per animasi, tiap kotak berukuran 'ukuran' piksel, menghadap KIRI.
+  // [baris, jumlahFrame], baris dihitung dari 0.
+  sprite: { gambar: 'sprite/goblin-pemburu.png', ukuran: 32, diam: [0, 2], serang: [1, 4], kena: [2, 1] },
+  latar: { langit: ['#5a3b3b', '#d6a77a'], pohon: '#5b3a2a', tanah: '#5e5434' },
+  // Ide kunci: besar a dari titik pijak yang tinggi. a = −0,25 (landai), −3 (curam), −0,5.
+  serangan: [
+    { judul: 'Lompatan dari tebing', bentuk: 'puncak',
+      titik: [[0, 3, 'titik pijak di atas batu'], [2, 4, 'puncak lompatan'], [5, 1.75, 'batu pendaratan']] },   // y = −0,25(x − 2)² + 4
+    { judul: 'Panah kilat', bentuk: 'puncak',
+      titik: [[0, 0, 'titik pijak'], [1, 3, 'puncak lompatan'], [2, 0, 'titik mendarat']] },                     // y = −3(x − 1)² + 3
+    { judul: 'Hujan panah pemburu', bentuk: 'puncak',
+      titik: [[0, 1, 'titik pijak di atas batu'], [3, 5.5, 'puncak lompatan'], [6, 1, 'batu pendaratan']] },      // y = −0,5(x − 3)² + 5,5
   ],
 });
 
@@ -113,44 +130,15 @@ MUSUH.push({
     soalBatu: 3, batasBatu: 2, waktuBatu: 2.5,   // lempar batu: 3 soal kilat, benar 2 membatalkan
     kaliSerang: 2,           // paksa menyerang: kerusakan tebasan ×2, lalu tetap terkena Inferno
   },
+  // Ide kunci: tanda a. Bola api (lompat, a < 0) dan Badai Api (gali, a > 0) bergantian.
   serangan: [
     { judul: 'Bola api beruntun', bentuk: 'puncak',
-      titik: [[0, 0, 'titik pijak'], [3, 4.5, 'puncak lompatan'], [6, 0, 'titik mendarat']] },
+      titik: [[0, 0, 'titik pijak'], [2, 3, 'puncak lompatan'], [4, 0, 'titik mendarat']] },           // y = −0,75(x − 2)² + 3
     { judul: 'Badai Api!', jenis: 'gali', kerusakan: 30, bentuk: 'akar',
       titik: [[0, 0, 'lubang masuk'], [6, 0, 'lubang keluar'], [2, -2, 'celah di antara batu']] },
     { judul: 'Bola api dari tebing', bentuk: 'umum',
       titik: [[0, 2, 'titik pijak di atas batu'], [1, 3.5, 'celah aman'], [4, 2, 'batu pendaratan']] },
     { judul: 'Badai Api membara', jenis: 'gali', kerusakan: 30, bentuk: 'puncak',
-      titik: [[1, 0, 'lubang masuk'], [3, -3, 'titik terdalam'], [5, 0, 'lubang keluar']] },
-  ],
-});
-
-/* ---------------------------------------------------------------------
-   CONTOH MUSUH BARU (tidak aktif). Ganti aktif: false menjadi true
-   untuk mencobanya. Contoh ini memakai gambar sprite sendiri dan
-   tidak menulis proyektil maupun petunjuk: keduanya dibuat otomatis.
-   --------------------------------------------------------------------- */
-MUSUH.push({
-  aktif: false,
-  id: 'pemburu',
-  nama: 'Goblin Pemburu',
-  deskripsi: 'Kepala pemburu goblin bertudung merah. Panahnya lebih cepat dan lebih menyakitkan.',
-  nyawa: 100,
-  kerusakan: 30,
-  waktuSoal: 6.5,
-  proyektil: 'panah',
-  titikTembak: [-0.7, 1.05],
-  warnaPercikan: '#ffd0c0',
-  // Gambar sendiri: satu baris per animasi, tiap kotak berukuran 'ukuran' piksel, menghadap KIRI.
-  // [baris, jumlahFrame], baris dihitung dari 0.
-  sprite: { gambar: 'sprite/goblin-pemburu.png', ukuran: 32, diam: [0, 2], serang: [1, 4], kena: [2, 1] },
-  latar: { langit: ['#5a3b3b', '#d6a77a'], pohon: '#5b3a2a', tanah: '#5e5434' },
-  serangan: [
-    { judul: 'Panah fajar', bentuk: 'akar',
-      titik: [[0, 0, 'titik pijak'], [4, 0, 'titik mendarat'], [1, 3, 'celah aman']] },
-    { judul: 'Lompatan dari tebing', bentuk: 'puncak',
-      titik: [[0, 3, 'titik pijak di atas batu'], [2, 4, 'puncak lompatan'], [5, 1.75, 'batu pendaratan']] },
-    { judul: 'Hujan panah pemburu', bentuk: 'umum',
-      titik: [[0, 0, 'titik pijak'], [1, 2.5, 'celah aman'], [6, 0, 'titik mendarat']] },
+      titik: [[0, 0, 'lubang masuk'], [2, -3, 'titik terdalam'], [4, 0, 'lubang keluar']] },          // y = 0,75(x − 2)² − 3
   ],
 });
