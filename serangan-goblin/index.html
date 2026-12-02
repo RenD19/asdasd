@@ -1,0 +1,1079 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Serangan Goblin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* Same look as Jejak Parabola: dark teal notebook panel under a pixel canvas arena. */
+:root {
+  --ink: #0f1d21; --panel: #17292e; --panel-2: #1f363c; --line: #2f4c53;
+  --sand: #f1e3c6; --muted: #a9bcb6; --scarf: #e0533f; --gold: #e8c040; --teal: #4fb3a6; --ok: #7fd18b;
+  --goblin: #6ca848; --magic: #b25ce2;
+  --f-display: "Pixelify Sans", "Courier New", monospace;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-math: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+[hidden] { display: none !important; }
+html, body { margin: 0; background: var(--ink); color: var(--sand); }
+body { font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
+.app { max-width: 1120px; margin: 0 auto; padding-block: 14px 28px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 12px; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.brand { font-family: var(--f-display); font-weight: 700; font-size: 26px; margin: 0; line-height: 1.1; }
+.brand span { color: var(--goblin); }
+.back { color: var(--muted); font-family: var(--f-display); text-decoration: none; font-size: 15px; }
+.back:hover { color: var(--sand); }
+.opts { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+.opts label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.opts input { accent-color: var(--gold); width: 16px; height: 16px; }
+
+.stage-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 62vh; min-height: 240px; border: 3px solid #000; outline: 3px solid var(--line); background: #22343a; overflow: hidden; touch-action: manipulation; }
+canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.hud { position: absolute; top: 8px; display: grid; gap: 3px; min-width: 150px; max-width: 40%; pointer-events: none; }
+.hud.left { left: 10px; } .hud.right { right: 10px; text-align: right; }
+.hud .name { font-family: var(--f-display); font-weight: 700; font-size: 15px; text-shadow: 2px 2px 0 #000; }
+.bar { height: 12px; border: 2px solid #000; background: #3a1f22; box-shadow: 0 0 0 2px rgba(241,227,198,.35); }
+.bar i { display: block; height: 100%; background: var(--ok); transition: width .35s steps(8); }
+.hud.right .bar i { background: var(--scarf); margin-left: auto; }
+.hud .num { font-family: var(--f-math); font-size: 12px; text-shadow: 1px 1px 0 #000; }
+@media (max-width: 600px) {
+  .stage-wrap { aspect-ratio: 4 / 3; }
+  .hud { min-width: 90px; top: 5px; } .hud.left { left: 6px; } .hud.right { right: 6px; }
+  .hud .name { font-size: 12px; } .bar { height: 8px; } .hud .num { display: none; }
+  .toast { top: auto; bottom: 8px; font-size: 13px; }
+  .qk { width: 36px; height: 36px; font-size: 22px; } .qk.now { width: 44px; height: 44px; font-size: 26px; }
+}
+.overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(15,29,33,.55); padding: 16px; }
+.card { background: var(--panel); border: 3px solid #000; box-shadow: 0 0 0 3px var(--line), 6px 6px 0 3px rgba(0,0,0,.35); padding: 18px 20px; max-width: 540px; display: grid; gap: 10px; }
+.card h2 { font-family: var(--f-display); font-size: 26px; margin: 0; line-height: 1.15; text-wrap: balance; }
+.card p { margin: 0; color: var(--muted); }
+.card .portrait { display: flex; gap: 14px; align-items: center; }
+.card .portrait img { width: 96px; height: 96px; image-rendering: pixelated; background: var(--panel-2); border: 2px solid var(--line); flex: none; }
+.toast { position: absolute; left: 50%; top: 48px; transform: translateX(-50%); background: var(--panel); border: 2px solid #000; box-shadow: 0 0 0 2px var(--line); padding: 6px 14px; font-family: var(--f-display); font-size: 16px; white-space: nowrap; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; }
+.qte-seq { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; gap: 8px; align-items: flex-end; }
+.qk { width: 46px; height: 46px; display: grid; place-items: center; font-family: var(--f-display); font-weight: 700; font-size: 28px; background: var(--panel); border: 3px solid #000; box-shadow: 0 0 0 2px var(--line); color: var(--muted); position: relative; }
+.qk.now { background: var(--gold); color: var(--ink); width: 58px; height: 58px; font-size: 34px; box-shadow: 0 0 0 3px #fff; }
+.qk.hit { background: var(--ok); color: var(--ink); }
+.qk.miss { background: var(--scarf); color: #fff; opacity: .7; }
+.qk .timer { position: absolute; left: -3px; right: -3px; bottom: -10px; height: 5px; background: #000; }
+.qk .timer i { display: block; height: 100%; background: #fff; }
+
+button { font: inherit; cursor: pointer; }
+.btn { font-family: var(--f-display); font-weight: 700; font-size: 17px; padding: 9px 18px; border: 3px solid #000; background: var(--scarf); color: #fff; box-shadow: inset 0 -4px 0 rgba(0,0,0,.28); transition: transform .06s; }
+.btn:hover { filter: brightness(1.08); }
+.btn:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 rgba(0,0,0,.28); }
+.btn.ghost { background: var(--panel-2); color: var(--sand); }
+.btn.gold { background: var(--gold); color: var(--ink); }
+.btn.big { font-size: 24px; padding: 14px 28px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.panel { background: var(--panel); border: 3px solid #000; outline: 3px solid var(--line); padding: 16px 18px; }
+.puzzle { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 18px 28px; }
+@media (max-width: 760px) { .puzzle { grid-template-columns: minmax(0, 1fr); } }
+.eyebrow { font-family: var(--f-display); font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--teal); margin: 0 0 2px; }
+.h3 { font-family: var(--f-display); font-size: 22px; margin: 0 0 8px; line-height: 1.2; }
+.form-tag { display: inline-block; font-family: var(--f-math); font-weight: 700; font-size: 15px; background: var(--ink); border: 2px solid var(--line); padding: 3px 10px; margin-bottom: 10px; }
+.clues { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.clues li { display: flex; gap: 10px; align-items: baseline; }
+.clues .dot { width: 10px; height: 10px; background: var(--gold); border: 2px solid #000; flex: none; transform: translateY(1px); }
+.clues .coord { font-family: var(--f-math); font-weight: 700; }
+.clues .what { color: var(--muted); }
+.hints { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.hints li { background: var(--panel-2); border-left: 4px solid var(--gold); padding: 6px 10px; font-size: 14px; }
+.hints li b { color: var(--gold); font-family: var(--f-display); font-weight: 500; }
+label.field-label { display: block; font-family: var(--f-display); font-size: 16px; margin-bottom: 6px; }
+.fx-row { display: flex; align-items: stretch; border: 3px solid #000; background: var(--sand); }
+.fx-row .prefix { font-family: var(--f-math); font-weight: 700; color: var(--ink); padding: 0 4px 0 12px; display: grid; place-items: center; font-size: 19px; }
+#fx { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font-family: var(--f-math); font-weight: 700; font-size: 19px; padding: 10px 10px 10px 2px; }
+#fx:focus { outline: none; }
+.fx-row:focus-within { box-shadow: 0 0 0 3px var(--gold); }
+.keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.key { font-family: var(--f-math); font-weight: 700; font-size: 15px; min-width: 40px; padding: 5px 8px; background: var(--panel-2); color: var(--sand); border: 2px solid var(--line); }
+.key:hover { border-color: var(--muted); }
+.parse { font-size: 14px; min-height: 22px; margin: 8px 0 10px; color: var(--muted); }
+.parse.ok { color: var(--ok); } .parse.bad { color: #ffb09f; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.feedback { margin-top: 12px; padding: 10px 12px; border: 2px solid var(--line); background: var(--ink); font-size: 15px; }
+.feedback.bad { border-color: var(--scarf); } .feedback.good { border-color: var(--ok); }
+.feedback .tag { font-family: var(--f-display); font-weight: 700; display: block; margin-bottom: 2px; }
+.feedback.bad .tag { color: #ff8f7c; } .feedback.good .tag { color: var(--ok); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-top: 10px; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 3px dashed var(--gold); vertical-align: middle; margin-right: 6px; }
+.legend b { display: inline-block; width: 10px; height: 10px; background: var(--gold); border: 2px solid #000; vertical-align: middle; margin-right: 6px; }
+.qte-panel { display: grid; gap: 12px; justify-items: center; text-align: center; }
+.qte-panel p { margin: 0; color: var(--muted); max-width: 60ch; }
+.arrows { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(2, 56px); gap: 6px; }
+.arrows .btn { padding: 0; font-size: 26px; }
+.arrows [data-k="ArrowUp"] { grid-column: 2; grid-row: 1; }
+.arrows [data-k="ArrowLeft"] { grid-column: 1; grid-row: 2; }
+.arrows [data-k="ArrowDown"] { grid-column: 2; grid-row: 2; }
+.arrows [data-k="ArrowRight"] { grid-column: 3; grid-row: 2; }
+.intro-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 6px; }
+@media (max-width: 680px) { .intro-grid { grid-template-columns: minmax(0, 1fr); } }
+.intro-grid div { border: 2px solid var(--line); padding: 10px 12px; background: var(--panel-2); }
+.intro-grid h4 { font-family: var(--f-display); font-size: 16px; margin: 0 0 4px; }
+.intro-grid p { margin: 0; font-size: 14px; color: var(--muted); }
+.modal { position: fixed; inset: 0; background: rgba(5,10,12,.72); display: grid; place-items: center; padding: 16px; z-index: 20; overflow-y: auto; }
+.modal .card { max-width: 720px; width: 100%; max-height: calc(100dvh - 32px); overflow-y: auto; }
+.jtable-wrap { overflow-x: auto; }
+table.jt { border-collapse: collapse; width: 100%; font-size: 14px; }
+.jt th, .jt td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.jt th { font-family: var(--f-display); font-weight: 500; color: var(--muted); }
+.jt td.fx { font-family: var(--f-math); font-weight: 700; white-space: nowrap; }
+footer { color: var(--muted); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } .bar i { transition: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <a class="back" href="../index.html">← Menu utama</a>
+      <h1 class="brand">Serangan <span>Goblin</span></h1>
+    </div>
+    <div class="opts">
+      <label><input type="checkbox" id="relaxed"> Mode santai (waktu QTE lebih panjang)</label>
+    </div>
+  </header>
+
+  <div class="stage-wrap" id="stageWrap">
+    <canvas id="cv" aria-label="Arena pertarungan: petualang di kiri, goblin di kanan, dengan sumbu koordinat"></canvas>
+    <div class="hud left"><span class="name">Petualang</span><div class="bar"><i id="hpP" style="width:100%"></i></div><span class="num" id="hpPn">100 / 100</span></div>
+    <div class="hud right"><span class="name" id="enName">Goblin Pemanah</span><div class="bar"><i id="hpE" style="width:100%"></i></div><span class="num" id="hpEn"></span></div>
+    <div class="qte-seq" id="qteSeq" hidden></div>
+    <div class="overlay" id="overlay">
+      <div class="card" id="ovCard"></div>
+    </div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+
+  <section class="panel" id="panelIntro">
+    <p class="eyebrow">Cara bertarung</p>
+    <div class="intro-grid">
+      <div><h4>1 · Hitung lompatan</h4><p>Goblin bersiap menembak. Titik-titik aman sudah ditandai. Tulis fungsi kuadrat yang melewati semua titik itu.</p></div>
+      <div><h4>2 · QTE lompat</h4><p>Tekan <b>Spasi</b> atau tombol LOMPAT tepat saat lingkaran emas menyentuh lingkaran putih.</p></div>
+      <div><h4>3 · QTE tebas</h4><p>Lolos dari serangan? Balas! Tekan tombol panah sesuai urutan sebelum waktunya habis.</p></div>
+    </div>
+  </section>
+
+  <section class="panel puzzle" id="panelPlan" hidden>
+    <div>
+      <p class="eyebrow" id="pzEyebrow">Serangan 1</p>
+      <h3 class="h3" id="pzTitle">Hujan panah!</h3>
+      <div class="form-tag" id="pzForm">y = a(x − h)² + k</div>
+      <ul class="clues" id="pzClues"></ul>
+      <ul class="hints" id="pzHints"></ul>
+    </div>
+    <div>
+      <label class="field-label" for="fx">Fungsi lintasan lompatanmu</label>
+      <div class="fx-row"><span class="prefix">y =</span><input id="fx" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="misal -(x-2)^2+4"></div>
+      <div class="keys" id="keys">
+        <button class="key" type="button" data-k="x">x</button>
+        <button class="key" type="button" data-k="^2">x²</button>
+        <button class="key" type="button" data-k="(">(</button>
+        <button class="key" type="button" data-k=")">)</button>
+        <button class="key" type="button" data-k="-">−</button>
+        <button class="key" type="button" data-k="+">+</button>
+        <button class="key" type="button" data-k=",">,</button>
+        <button class="key" type="button" data-k="/">/</button>
+      </div>
+      <div class="parse" id="parse" aria-live="polite">Lintasanmu tergambar langsung di arena saat kamu mengetik.</div>
+      <div class="actions">
+        <button class="btn" id="readyBtn" disabled>Siap melompat!</button>
+        <button class="btn ghost" id="hintBtn">Petunjuk (3)</button>
+      </div>
+      <div class="legend"><span><i></i>lintasan lompatanmu</span><span><b></b>titik aman</span></div>
+      <div class="feedback" id="feedback" hidden aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="panel qte-panel" id="panelJump" hidden>
+    <p class="eyebrow">QTE · Lompat</p>
+    <p>Tekan <b>Spasi</b>, <b>Enter</b>, atau tombol di bawah tepat saat lingkaran emas menyentuh lingkaran putih di sekitar petualang.</p>
+    <button class="btn gold big" id="jumpBtn">LOMPAT!</button>
+  </section>
+
+  <section class="panel qte-panel" id="panelAtk" hidden>
+    <p class="eyebrow">QTE · Tebas</p>
+    <p>Tekan tombol panah sesuai urutan di arena, sebelum garis waktunya habis. Bisa juga dengan W A S D.</p>
+    <div class="arrows" id="arrowPad">
+      <button class="btn ghost" data-k="ArrowUp" aria-label="Atas">↑</button>
+      <button class="btn ghost" data-k="ArrowLeft" aria-label="Kiri">←</button>
+      <button class="btn ghost" data-k="ArrowDown" aria-label="Bawah">↓</button>
+      <button class="btn ghost" data-k="ArrowRight" aria-label="Kanan">→</button>
+    </div>
+  </section>
+
+  <section class="panel" id="panelWait" hidden><p id="waitText" style="margin:0">…</p></section>
+
+  <footer>Ketik pecahan dengan koma atau garis miring, misalnya <b>0,5</b> atau <b>1/2</b>. Pangkat ditulis <b>^2</b>. Koordinat berdesimal ditulis dengan titik koma, misalnya (0; 2,5).</footer>
+</div>
+
+<div class="modal" id="doneModal" role="dialog" aria-modal="true" aria-labelledby="doneTitle" hidden>
+  <div class="card">
+    <p class="eyebrow">Hutan aman kembali</p>
+    <h2 id="doneTitle">Catatan Pertarungan</h2>
+    <p id="doneSummary"></p>
+    <div class="jtable-wrap"><table class="jt" id="doneTable"></table></div>
+    <div class="actions">
+      <button class="btn" id="copyBtn">Salin catatan</button>
+      <button class="btn ghost" id="againBtn">Main lagi</button>
+      <a class="btn ghost" href="../index.html" style="text-decoration:none">Menu utama</a>
+    </div>
+    <textarea id="copyFallback" hidden readonly style="width:100%;min-height:120px;font-family:var(--f-math)"></textarea>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const ATLAS = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAAHACAYAAABqEWATAAAWfmNhQlgAABZ+anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFlhqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOjhhNmM3Njg2LTkzODAtNDU4ZS1hOWQzLWE0ZTNmYjRhN2M0NgAAAAOTanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuGp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNoMp+wKKE+GIncRpJ9HRP7oQAAAGxjYm9yo2lkYzpmb3JtYXRpaW1hZ2UvcG5namluc3RhbmNlSUR4LHhtcDppaWQ6NzJmOGM2YTEtZWI1MC00MzBhLTk5ODctOTkzY2E2NzhiODhmbHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaA4Fgj4gfKogEnDA+hhP4dEAAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYII6oEq03y6IphE07JTC33GnpK27U56etquV05gDG8ve5pGZhY3Rpb254HWNvbS5hbnRocm9waWMuY2xhdWRlLnByb3ZpZGVkanBhcmFtZXRlcnOheB9jb20uYW50aHJvcGljLm9yaWdpbi1jb25maWRlbmNlZ3Vua25vd25rZGVzY3JpcHRpb254ZkNsYXVkZSBwcm92aWRlZCB0aGlzIGZpbGUgYXQgdGhlIHJlcXVlc3Qgb2YgYSB1c2VyIGFuZCBtYXkgaGF2ZSBjcmVhdGVkIG9yIG1vZGlmaWVkIHRoZSBmaWxlIGNvbnRlbnRzLm1zb2Z0d2FyZUFnZW50oWRuYW1lZkNsYXVkZXJhbGxBY3Rpb25zSW5jbHVkZWT1AAAAyGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2g2JXMmJIXSR0vhHCEUlt0UAAAAgGNib3KlY2FsZ2ZzaGEyNTZjcGFkTQAAAAAAAAAAAAAAAABkaGFzaFggwefxoDoMS7ZmKokOXfPuBzf9w4wJO4JiMcDvyddPYv5kbmFtZW5qdW1iZiBtYW5pZmVzdGpleGNsdXNpb25zgaJlc3RhcnQYIWZsZW5ndGgZFooAAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTo4YTZjNzY4Ni05MzgwLTQ1OGUtYTlkMy1hNGUzZmI0YTdjNDYvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDo3MjcyMjY3OS04NTBjLTRlYmMtYjMxYi0xZTA5MTU1NTE2ODZyY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggjqgSrTfLoimETTslMLfcaekrbtTnp62q5XTmAMby97miY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYINQCXL9YgudIDPtjry5XSAEkL5F12W8FrJYUQUaXcJrkomN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYIKABkkeBwUBKQyYN3/Azx1iSKOxRxqE10ITAYM+Reoh+dGNsYWltX2dlbmVyYXRvcl9pbmZvo2RuYW1lb0FudGhyb3BpYyBGaWxlc2d2ZXJzaW9uZTEuMC4wa3NwZWNWZXJzaW9uZTIuNC4wAAAQOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAQCGNib3LShFkCEqIBJhghWQIKMIICBjCCAY2gAwIBAgIUQOWgCu7COdC+uIP6BkIFPWdVEwAwCgYIKoZIzj0EAwMwSTEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxLjAsBgNVBAMTJUFudGhyb3BpYyBDb250ZW50IENyZWRlbnRpYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFM5R4gSBTmRbI/jjxM+aPpzB11zCMAoGCCqGSM49BAMDA2cAMGQCMDFzHRSeAXrSy1WOzkbhPZ6Km2wGTmZ/2gK18k8BQGXyqz88Rdrz6CTX9flAnYNVxgIwcF9c3fVhqmJKpi+UhasNUMko69cyX6STPfta3Q8EjyzDjzoyrol46FP6VFHhvUcJoWNwYWRZDZ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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';
+const IDX = {"petualang_idle": [0, 2], "petualang_jalan": [1, 4], "petualang_lompat": [2, 3], "petualang_tebas": [3, 3], "petualang_kena": [4, 1], "pemanah_idle": [5, 2], "pemanah_serang": [6, 4], "pemanah_kena": [7, 1], "dukun_idle": [8, 2], "dukun_serang": [9, 4], "dukun_kena": [10, 1], "proyektil_panah": [11, 1], "proyektil_bola_arwah": [12, 2], "proyektil_gelombang_rune": [13, 2]};
+
+/* ---------- Format angka ---------- */
+const fmt = v => {
+  const r = Math.round(v*100)/100;
+  const s = (Math.abs(r) < 1e-9 ? 0 : Math.abs(r)).toString().replace('.', ',');
+  return (r < -1e-9 ? '−' : '') + s;
+};
+const isInt = v => Math.abs(v - Math.round(v)) < 1e-9;
+const pt = (x, y) => isInt(x) && isInt(y) ? `(${fmt(x)}, ${fmt(y)})` : `(${fmt(x)}; ${fmt(y)})`;
+const close = (u, v, t = 1e-3) => Math.abs(u - v) < t;
+const factor = r => r === 0 ? 'x' : `(x ${r > 0 ? '−' : '+'} ${fmt(Math.abs(r))})`;
+const coefA = a => a === 1 ? '' : a === -1 ? '−' : fmt(a);
+const term = v => (v < 0 ? '− ' + fmt(-v) : '+ ' + fmt(v));
+const poly = (a, b, c) => {
+  let s = `y = ${coefA(Math.round(a*100)/100)}x²`;
+  if (Math.abs(b) > 1e-9) s += ` ${b < 0 ? '−' : '+'} ${close(Math.abs(b), 1, 1e-9) ? '' : fmt(Math.abs(b))}x`;
+  if (Math.abs(c) > 1e-9) s += ` ${term(c)}`;
+  return s;
+};
+const escapeHtml = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- Musuh & serangan ----------
+   Tiap serangan: lintasan aman y = A x² + B x + C dari titik tolak x = p ke titik mendarat x = q.
+   hz = proyektil yang ditembakkan. 'atas' lewat di atas kepala, 'bawah' lewat di bawah kaki
+   petualang yang melompat tepat di lintasan aman, 'wave' merayap di tanah. */
+const FORMS = {
+  vertex: { name: 'Bentuk puncak', form: 'y = a(x − h)² + k' },
+  roots: { name: 'Bentuk akar', form: 'y = a(x − x₁)(x − x₂)' },
+  general: { name: 'Bentuk umum', form: 'y = ax² + bx + c' },
+};
+const ENEMIES = [
+  { key: 'pemanah', name: 'Goblin Pemanah', hp: 90, dmg: 25, proj: 'panah', atkTime: 1.1,
+    blurb: 'Bersembunyi di balik semak dan menembakkan hujan panah. Panahnya lurus dan cepat.',
+    sky: ['#3b5f6b', '#9cc7b8'], hill: '#2f5547', ground: '#4b6b3a',
+    attacks: [
+      { kind: 'vertex', A: -1, B: 4, C: 0, p: 0, q: 4, title: 'Tiga panah sekaligus!',
+        clues: [[0, 0, 'titik tolak (kaki petualang)'], [2, 4, 'puncak lompatan'], [4, 0, 'titik mendarat']],
+        hz: [['arrow', 1, 'bawah'], ['arrow', 2, 'atas'], ['arrow', 3, 'bawah']],
+        hints: ['Puncak lompatan ada di (2, 4). Jadi h = 2 dan k = 4: y = a(x − 2)² + 4.',
+                'Substitusi titik tolak (0, 0): 0 = a(0 − 2)² + 4, sehingga 0 = 4a + 4.',
+                'Selesaikan: a = −1. Tulis fungsi lengkapnya dengan h, k, dan a tadi.'] },
+      { kind: 'roots', A: -0.5, B: 3, C: 0, p: 0, q: 6, title: 'Panah menyapu rendah dan tinggi',
+        clues: [[0, 0, 'titik tolak'], [6, 0, 'titik mendarat'], [2, 4, 'celah aman di antara panah']],
+        hz: [['arrow', 1.5, 'bawah'], ['arrow', 3, 'atas'], ['arrow', 4.5, 'bawah']],
+        hints: ['Titik tolak dan titik mendarat ada di sumbu x, yaitu x = 0 dan x = 6. Jadi y = a·x(x − 6).',
+                'Substitusi celah aman (2, 4): 4 = a·2·(2 − 6), sehingga 4 = −8a.',
+                'Selesaikan: a = −0,5. Tulis fungsi lengkapnya dalam bentuk akar.'] },
+      { kind: 'vertex', A: -0.25, B: 2, C: 0, p: 0, q: 6, title: 'Lompat ke batu tinggi!',
+        clues: [[0, 0, 'titik tolak'], [4, 4, 'puncak lompatan'], [6, 3, 'batu pendaratan']],
+        hz: [['arrow', 2, 'bawah'], ['arrow', 4, 'atas'], ['arrow', 5, 'bawah']],
+        hints: ['Puncak lompatan ada di (4, 4): y = a(x − 4)² + 4.',
+                'Substitusi titik tolak (0, 0): 0 = a(0 − 4)² + 4, sehingga 0 = 16a + 4.',
+                'Selesaikan: a = −0,25 (boleh ditulis −1/4). Cek: di x = 6 hasilnya harus y = 3, tepat di batu pendaratan.'] },
+    ] },
+  { key: 'dukun', name: 'Goblin Dukun', hp: 90, dmg: 30, proj: 'sihir', atkTime: 0.9,
+    blurb: 'Merapal bola arwah yang melayang dan gelombang rune yang merayap di tanah.',
+    sky: ['#2a2342', '#6a5a8c'], hill: '#3a2f58', ground: '#3f4a3a',
+    attacks: [
+      { kind: 'roots', A: -1, B: 6, C: -5, p: 1, q: 5, title: 'Gelombang rune merayap!',
+        clues: [[1, 0, 'titik tolak'], [5, 0, 'titik mendarat'], [2, 3, 'celah aman']],
+        hz: [['wave', 3], ['orb', 3, 'atas'], ['orb', 4, 'bawah']],
+        hints: ['Titik tolak dan titik mendarat ada di sumbu x: x = 1 dan x = 5. Jadi y = a(x − 1)(x − 5).',
+                'Substitusi celah aman (2, 3): 3 = a(2 − 1)(2 − 5), sehingga 3 = −3a.',
+                'Selesaikan: a = −1. Tulis fungsi lengkapnya dalam bentuk akar.'] },
+      { kind: 'general', A: -0.5, B: 3, C: 1, p: 0, q: 6, title: 'Dari batu ke batu',
+        clues: [[0, 1, 'titik tolak di atas batu'], [2, 5, 'celah aman'], [6, 1, 'batu pendaratan']],
+        hz: [['orb', 1.5, 'bawah'], ['wave', 3], ['orb', 5, 'bawah']],
+        hints: ['Titik (0, 1) ada di sumbu y. Saat x = 0 hanya c yang tersisa, jadi c = 1.',
+                'Dari (2, 5): 4a + 2b + 1 = 5, jadi 4a + 2b = 4. Dari (6, 1): 36a + 6b + 1 = 1, jadi 36a + 6b = 0.',
+                'Persamaan kedua memberi b = −6a. Substitusi: 4a − 12a = 4, jadi a = −0,5. Hitung b sendiri.'] },
+      { kind: 'general', A: -0.5, B: 2, C: 2.5, p: 0, q: 5, title: 'Badai arwah terakhir',
+        clues: [[0, 2.5, 'titik tolak di atas batu'], [1, 4, 'celah aman'], [5, 0, 'titik mendarat']],
+        hz: [['orb', 1, 'atas'], ['orb', 2.5, 'bawah'], ['wave', 3], ['orb', 4, 'bawah']],
+        hints: ['Titik (0; 2,5) ada di sumbu y, jadi c = 2,5.',
+                'Dari (1, 4): a + b + 2,5 = 4, jadi a + b = 1,5. Dari (5, 0): 25a + 5b + 2,5 = 0, jadi 25a + 5b = −2,5.',
+                'Kalikan persamaan pertama dengan 5 lalu kurangkan: 20a = −10, jadi a = −0,5. Hitung b sendiri.'] },
+    ] },
+];
+ENEMIES.forEach(E => E.attacks.forEach((K, i) => {
+  K.f = x => K.A*x*x + K.B*x + K.C;
+  K.yp = K.f(K.p); K.yq = K.f(K.q);
+  K.h = -K.B/(2*K.A); K.k = K.f(K.h);
+  K.idx = i; K.attempts = 0; K.hintsUsed = 0; K.answer = null; K.jumpGrade = null; K.slashHits = null;
+}));
+
+/* ---------- Parser fungsi (sama dengan Jejak Parabola) ---------- */
+function parseFx(src) {
+  let s = src.trim();
+  const eq = s.lastIndexOf('=');
+  if (eq >= 0) s = s.slice(eq + 1);
+  s = s.replace(/[−–—]/g, '-').replace(/[×·∙]/g, '*').replace(/÷/g, '/').replace(/²/g, '^2')
+       .replace(/X/g, 'x').replace(/½/g, '(1/2)').replace(/¼/g, '(1/4)').replace(/\s+/g, '');
+  if (!s) throw new Error('empty');
+  const toks = [];
+  let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (/[0-9.,]/.test(ch)) {
+      let j = i; while (j < s.length && /[0-9.,]/.test(s[j])) j++;
+      const raw = s.slice(i, j).replace(',', '.');
+      if ((raw.match(/\./g) || []).length > 1 || raw === '.' || raw.includes(',')) throw new Error(`Angka "${s.slice(i, j)}" tidak terbaca.`);
+      toks.push({ t: 'n', v: parseFloat(raw) }); i = j;
+    } else if (ch === 'x') { toks.push({ t: 'x' }); i++; }
+    else if ('+-*/^()'.includes(ch)) { toks.push({ t: ch }); i++; }
+    else if (ch === '[' || ch === '{') { toks.push({ t: '(' }); i++; }
+    else if (ch === ']' || ch === '}') { toks.push({ t: ')' }); i++; }
+    else throw new Error(`Simbol "${ch}" belum dikenal. Pakai x, angka, + − * / ^ dan tanda kurung.`);
+  }
+  let p = 0;
+  const peek = () => toks[p];
+  const is = (...ts) => peek() && ts.includes(peek().t);
+  function expr() { let f = termP(); while (is('+', '-')) { const op = toks[p++].t, g = termP(), a = f; f = op === '+' ? x => a(x) + g(x) : x => a(x) - g(x); } return f; }
+  function termP() { let f = unary(); while (is('*', '/', 'n', 'x', '(')) { let op = '*'; if (is('*', '/')) op = toks[p++].t; const g = unary(), a = f; f = op === '*' ? x => a(x) * g(x) : x => a(x) / g(x); } return f; }
+  function unary() { if (is('-')) { p++; const g = unary(); return x => -g(x); } if (is('+')) { p++; return unary(); } return power(); }
+  function power() { const b = primary(); if (is('^')) { p++; const e = unary(); return x => Math.pow(b(x), e(x)); } return b; }
+  function primary() {
+    const t = toks[p++];
+    if (!t) throw new Error('Penulisan fungsinya belum selesai.');
+    if (t.t === 'n') return () => t.v;
+    if (t.t === 'x') return x => x;
+    if (t.t === '(') { const f = expr(); if (!is(')')) throw new Error('Ada tanda kurung yang belum ditutup.'); p++; return f; }
+    throw new Error(`Tanda "${t.t}" ada di tempat yang tidak tepat.`);
+  }
+  const f = expr();
+  if (p < toks.length) throw new Error(`Tanda "${toks[p].t}" ada di tempat yang tidak tepat.`);
+  return f;
+}
+function analyse(src) {
+  const f = parseFx(src);
+  const c = f(0), f1 = f(1), fm = f(-1);
+  const a = (f1 + fm - 2*c)/2, b = (f1 - fm)/2;
+  const ok = [c, a, b].every(Number.isFinite) &&
+    [2, -3, 0.5, 4, -1.5].every(x => { const v = f(x), w = a*x*x + b*x + c; return Number.isFinite(v) && Math.abs(v - w) < 1e-6*(1 + Math.abs(w)); });
+  if (!ok) throw new Error('Ini belum fungsi kuadrat. Pangkat tertinggi x harus 2.');
+  if (Math.abs(a) < 1e-9) throw new Error('Tidak ada suku x², jadi lintasannya garis lurus, bukan parabola.');
+  return { f, a, b, c };
+}
+
+/* ---------- Umpan balik ---------- */
+function feedbackFor(K, g) {
+  const { a, b, f } = g;
+  if (a > 0) return `Grafikmu terbuka ke atas karena a positif. Lompatan selalu naik lalu turun, jadi parabolanya harus terbuka ke bawah (a negatif).`;
+  if (!close(f(K.p), K.yp, 0.01)) return `Lintasanmu tidak dimulai dari kaki petualang. Substitusi x = ${fmt(K.p)}: fungsimu memberi y = ${fmt(f(K.p))}, padahal titik tolaknya ${pt(K.p, K.yp)}.`;
+  const h = -b/(2*a), k = f(h);
+  if (K.kind === 'vertex') {
+    if (!close(h, K.h, 0.01)) return `Puncak lintasanmu ada di x = ${fmt(h)}, padahal puncak lompatan ada di x = ${fmt(K.h)}. Ingat, ${factor(K.h)}² menggeser parabola ${K.h >= 0 ? 'ke kanan' : 'ke kiri'} sejauh ${fmt(Math.abs(K.h))}.`;
+    if (!close(k, K.k, 0.01)) return `Puncak lintasanmu setinggi y = ${fmt(k)}, seharusnya y = ${fmt(K.k)}. Periksa nilai k, lalu hitung ulang a.`;
+  }
+  if (K.kind === 'roots') {
+    const D = b*b - 4*a*g.c;
+    const sd = Math.sqrt(Math.max(0, D));
+    const r = [(-b - sd)/(2*a), (-b + sd)/(2*a)].sort((u, v) => u - v);
+    if (D < -1e-9) return `Lintasanmu tidak memotong sumbu x sama sekali, padahal petualang harus mendarat di x = ${fmt(K.q)}.`;
+    if (!close(r[0], K.p, 0.01) || !close(r[1], K.q, 0.01))
+      return `Lintasanmu memotong sumbu x di x = ${fmt(r[0])} dan x = ${fmt(r[1])}, sedangkan titik tolak dan titik mendarat ada di x = ${fmt(K.p)} dan x = ${fmt(K.q)}.`;
+  }
+  for (const [x, y, w] of K.clues) {
+    const v = f(x);
+    if (!close(v, y, 0.01)) return `Coba substitusi x = ${fmt(x)} ke fungsimu: hasilnya y = ${fmt(v)}, padahal ${w} ada di ${pt(x, y)}. ${v > y ? 'Lintasanmu terlalu tinggi di sana.' : 'Lintasanmu terlalu rendah di sana.'}`;
+  }
+  return 'Lintasanmu hampir tepat, tapi belum persis. Periksa lagi koefisiennya.';
+}
+
+/* ---------- Kanvas & aset ---------- */
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const img = new Image(); img.src = ATLAS;
+let Wpx = 800, Hpx = 450, U = 40, groundY = 380, originX = 100, dpr = 1;
+const XMIN = -1.8, XMAX = 10.6, YMIN = -1.3, YMAX = 7.9;
+function resize() {
+  const r = cv.getBoundingClientRect();
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  Wpx = Math.max(200, r.width); Hpx = Math.max(150, r.height);
+  cv.width = Math.round(Wpx*dpr); cv.height = Math.round(Hpx*dpr);
+  U = Math.min(Wpx/(XMAX - XMIN), Hpx/(YMAX - YMIN));
+  originX = (Wpx - (XMAX - XMIN)*U)/2 - XMIN*U;
+  groundY = Hpx - (-YMIN)*U - (Hpx - (YMAX - YMIN)*U)/2;
+}
+new ResizeObserver(resize).observe(cv);
+resize();
+const sx = wx => originX + wx*U;
+const sy = wy => groundY - wy*U;
+const GX = 8.7;                       // posisi goblin
+const BODY_H = 1.8, BODY_W = 0.32;    // kotak tubuh petualang (dari kaki sampai ujung rambut)
+
+/* ---------- Status ---------- */
+const $ = id => document.getElementById(id);
+const S = {
+  mode: 'intro', e: 0, a: 0, t: 0,
+  hp: 100, ehp: 75,
+  pl: { x: 0, y: 0, anim: 'petualang_idle', frame: 0, ft: 0, flash: 0, face: 1 },
+  gb: { anim: 'idle', frame: 0, ft: 0, flash: 0, dead: 0, shake: 0 },
+  guess: null, jump: null, projs: [], floats: [], sparks: [], qte: null, atk: null, mv: null,
+  bonus: 0, relaxed: false,
+};
+const ui = {
+  overlay: $('overlay'), ovCard: $('ovCard'), toast: $('toast'), qteSeq: $('qteSeq'),
+  panels: { intro: $('panelIntro'), plan: $('panelPlan'), jump: $('panelJump'), atk: $('panelAtk'), wait: $('panelWait') },
+  fx: $('fx'), parse: $('parse'), ready: $('readyBtn'), hint: $('hintBtn'), fb: $('feedback'),
+};
+const E = () => ENEMIES[S.e];
+const K = () => E().attacks[S.a % E().attacks.length];
+$('relaxed').addEventListener('change', e => { S.relaxed = e.target.checked; });
+
+function showPanel(which) { for (const [k, el] of Object.entries(ui.panels)) el.hidden = k !== which; }
+let toastTimer = 0;
+function toast(msg, ms = 2200) { ui.toast.textContent = msg; ui.toast.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => ui.toast.hidden = true, ms); }
+function wait(text) { $('waitText').textContent = text; showPanel('wait'); }
+function renderHud() {
+  $('hpP').style.width = Math.max(0, S.hp) + '%';
+  $('hpPn').textContent = `${Math.max(0, S.hp)} / 100`;
+  $('enName').textContent = E().name;
+  $('hpE').style.width = Math.max(0, S.ehp/E().hp*100) + '%';
+  $('hpEn').textContent = `${Math.max(0, S.ehp)} / ${E().hp}`;
+}
+function spriteURL(anim, frame = 0, scale = 3) {
+  const c = document.createElement('canvas'); c.width = c.height = 32*scale;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  g.drawImage(img, frame*32, IDX[anim][0]*32, 32, 32, 0, 0, 32*scale, 32*scale);
+  return c.toDataURL();
+}
+function overlay(html) { ui.ovCard.innerHTML = html; ui.overlay.hidden = false; }
+
+/* ---------- Alur ---------- */
+function introEnemy() {
+  S.mode = 'introEnemy'; S.ehp = E().hp; S.a = 0; S.gb.dead = 0; S.gb.anim = 'idle';
+  S.pl.x = K().p; S.pl.y = K().yp; S.projs = [];
+  renderHud();
+  overlay(`<p class="eyebrow">Musuh ${S.e + 1} dari ${ENEMIES.length}</p>
+    <div class="portrait"><img alt="" src="${spriteURL(E().key + '_idle')}"><div><h2>${E().name}</h2><p>${E().blurb}</p></div></div>
+    <p>Setiap serangannya hanya punya satu lintasan aman. Hitung parabolanya, lompat tepat waktu, lalu balas dengan tebasan.</p>
+    <div><button class="btn" id="fightBtn">Bertarung!</button></div>`);
+  showPanel('intro');
+  $('fightBtn').addEventListener('click', () => { ui.overlay.hidden = true; moveTo(K(), enterPlan); });
+  setTimeout(() => $('fightBtn') && $('fightBtn').focus(), 50);
+}
+
+function moveTo(Kn, then) {
+  S.mode = 'move';
+  S.mv = { x0: S.pl.x, y0: S.pl.y, x1: Kn.p, y1: Kn.yp, t: 0, then };
+  S.pl.face = Kn.p < S.pl.x ? -1 : 1;
+  wait('Petualang bersiap di titik tolak berikutnya…');
+}
+
+function enterPlan() {
+  const Kc = K();
+  S.mode = 'plan'; S.guess = null; S.jump = null; S.projs = []; S.pl.face = 1;
+  S.gb.anim = 'idle';
+  showPanel('plan');
+  const round = S.a + 1;
+  $('pzEyebrow').textContent = `${E().name} · serangan ${round}${S.a >= E().attacks.length ? ' (ulangan)' : ''} · ${FORMS[Kc.kind].name}`;
+  $('pzTitle').textContent = Kc.title;
+  $('pzForm').textContent = FORMS[Kc.kind].form;
+  $('pzClues').innerHTML = Kc.clues.map(([x, y, w]) => `<li><span class="dot"></span><span class="coord">${pt(x, y)}</span><span class="what">${w}</span></li>`).join('');
+  renderHints();
+  ui.fx.value = ''; ui.fb.hidden = true; ui.ready.disabled = true;
+  ui.parse.className = 'parse'; ui.parse.textContent = 'Lintasanmu tergambar langsung di arena saat kamu mengetik.';
+  if (matchMedia('(pointer: fine)').matches) setTimeout(() => ui.fx.focus({ preventScroll: true }), 250);
+  toast(`${E().name} membidik! Temukan lintasan yang melewati semua titik aman.`);
+}
+function renderHints() {
+  const Kc = K();
+  $('pzHints').innerHTML = Kc.hints.slice(0, Kc.hintsUsed).map((h, i) => `<li><b>Petunjuk ${i + 1}.</b> ${h}</li>`).join('');
+  const left = 3 - Kc.hintsUsed;
+  ui.hint.textContent = left ? `Petunjuk (${left})` : 'Petunjuk habis';
+  ui.hint.disabled = !left;
+}
+ui.hint.addEventListener('click', () => { const Kc = K(); if (Kc.hintsUsed < 3) { Kc.hintsUsed++; renderHints(); } });
+ui.fx.addEventListener('input', onInput);
+function onInput() {
+  const v = ui.fx.value;
+  if (!v.trim()) { S.guess = null; ui.ready.disabled = true; ui.parse.className = 'parse'; ui.parse.textContent = 'Lintasanmu tergambar langsung di arena saat kamu mengetik.'; return; }
+  try {
+    S.guess = analyse(v);
+    ui.parse.className = 'parse ok';
+    ui.parse.textContent = `Terbaca sebagai fungsi kuadrat. Bentuk umumnya: ${poly(S.guess.a, S.guess.b, S.guess.c)}`;
+    ui.ready.disabled = S.mode !== 'plan';
+  } catch (e) {
+    S.guess = null; ui.ready.disabled = true;
+    ui.parse.className = 'parse bad';
+    ui.parse.textContent = e.message === 'empty' ? '' : e.message;
+  }
+}
+ui.fx.addEventListener('keydown', e => { if (e.key === 'Enter' && !ui.ready.disabled) { e.preventDefault(); startJumpQte(); } });
+$('keys').addEventListener('click', e => {
+  const k = e.target.closest('.key'); if (!k) return;
+  const ins = k.dataset.k, el = ui.fx;
+  const s = el.selectionStart ?? el.value.length, en = el.selectionEnd ?? el.value.length;
+  el.value = el.value.slice(0, s) + ins + el.value.slice(en);
+  el.setSelectionRange(s + ins.length, s + ins.length);
+  el.focus({ preventScroll: true });
+  onInput();
+});
+ui.ready.addEventListener('click', startJumpQte);
+
+/* QTE lompat: lingkaran emas mengecil menuju lingkaran putih. */
+function startJumpQte() {
+  if (S.mode !== 'plan' || !S.guess) return;
+  const Kc = K();
+  Kc.attempts++;
+  S.mode = 'qteJump';
+  const dur = S.relaxed ? 2.0 : 1.3;
+  S.qte = { t: 0, dur, perfect: S.relaxed ? 0.16 : 0.1, good: S.relaxed ? 0.36 : 0.24, done: false };
+  S.gb.anim = 'serang'; S.gb.frame = 0; S.gb.ft = 0; S.gb.hold = true;
+  ui.fx.blur();
+  showPanel('jump');
+  setTimeout(() => $('jumpBtn').focus({ preventScroll: true }), 30);
+}
+function pressJump() {
+  if (S.mode !== 'qteJump' || S.qte.done) return;
+  const e = S.qte.t - S.qte.dur;
+  let grade;
+  if (Math.abs(e) <= S.qte.perfect) grade = 'sempurna';
+  else if (Math.abs(e) <= S.qte.good) grade = 'bagus';
+  else grade = e < 0 ? 'terlalu cepat' : 'telat';
+  launch(grade);
+}
+$('jumpBtn').addEventListener('click', pressJump);
+cv.addEventListener('pointerdown', () => { if (S.mode === 'qteJump') pressJump(); });
+
+/* Lompatan: petualang mengikuti fungsi siswa; proyektil diluncurkan bersamaan. */
+const JUMP_T = 1.35;
+function launch(grade) {
+  const Kc = K(), g = S.guess;
+  S.qte.done = true;
+  const ok = close(g.a, Kc.A) && close(g.b, Kc.B) && close(g.c, Kc.C);
+  // titik pertama lintasan siswa menyimpang dari lintasan aman
+  let divX = null;
+  if (!ok) {
+    if (Math.abs(g.f(Kc.p) - Kc.yp) > 0.2) divX = Kc.p;
+    else {
+      let worst = Kc.p, wv = 0;
+      for (let x = Kc.p; x <= Kc.q + 1e-9; x += 0.02) {
+        const d = Math.abs(g.f(x) - Kc.f(x));
+        if (d > 0.22) { divX = x; break; }
+        if (d > wv) { wv = d; worst = x; }
+      }
+      if (divX === null) divX = worst;
+    }
+  }
+  S.jump = { t: 0, ok, divX, f: g.f, src: ui.fx.value.trim(), grade, hit: false, hitT: 0, done: false, stay: divX === Kc.p };
+  S.mode = 'jump';
+  S.gb.hold = false;
+  S.pl.anim = 'petualang_lompat'; S.pl.frame = 0;
+  const label = { sempurna: 'SEMPURNA!', bagus: 'Bagus!', 'terlalu cepat': 'Terlalu cepat…', telat: 'Telat…' }[grade];
+  S.floats.push({ wx: Kc.p, wy: Kc.yp + 2.3, text: label, t: 0, good: grade === 'sempurna' || grade === 'bagus' });
+  // proyektil bahaya yang lewat dekat lintasan aman
+  const muzzle = E().key === 'pemanah' ? [GX - 0.7, 1.05] : [GX - 0.5, 2.0];
+  const speedFor = 10;
+  const tAt = x => JUMP_T*(x - Kc.p)/(Kc.q - Kc.p);
+  for (const h of Kc.hz) {
+    const [type, xi, side] = h;
+    const ti = tAt(xi);
+    if (type === 'wave') {
+      const v = 6.5; // merayap di tanah ke kiri
+      S.projs.push({ type: 'wave', x: xi + v*ti, y: 0, vx: -v, vy: 0, r: 0.35, h: 0.85, t: 0, delay: 0 });
+      continue;
+    }
+    const r = type === 'orb' ? 0.28 : 0.12, gap = 0.6 + r;   // jarak aman ke kotak tubuh (sudah diuji untuk tiap serangan)
+    const ty = side === 'atas' ? Kc.f(xi) + BODY_H + gap : Kc.f(xi) - gap;
+    addAimed(type, muzzle, xi, ty, ti, speedFor);
+  }
+  // proyektil susulan yang mengincar titik menyimpang
+  if (!ok) {
+    const x = divX, y = S.jump.stay ? Kc.yp : g.f(x);
+    const ti = S.jump.stay ? 0.55 : tAt(x);
+    addAimed(E().key === 'pemanah' ? 'arrow' : 'orb', muzzle, x, Math.max(0.2, Math.min(7, y)) + 0.75, Math.max(0.35, ti), speedFor, true);
+  }
+  if (!ok || grade === 'telat' || grade === 'terlalu cepat') { /* hasil diumumkan saat mendarat/kena */ }
+  showPanel('wait'); $('waitText').textContent = 'Lompat!';
+}
+function addAimed(type, from, tx, ty, ti, speed, aimed = false) {
+  const dx = tx - from[0], dy = ty - from[1];
+  const dist = Math.hypot(dx, dy);
+  let flight = dist/speed, delay = ti - flight;
+  if (delay < 0) { delay = 0; flight = ti; }
+  const vx = dx/flight, vy = dy/flight;
+  S.projs.push({ type, x: from[0], y: from[1], vx, vy, r: type === 'orb' ? 0.28 : 0.12, t: 0, delay, aimed });
+}
+
+function hitPlayer(dmg, msg) {
+  S.hp = Math.max(0, S.hp - dmg);
+  S.pl.flash = 0.6; S.pl.anim = 'petualang_kena'; S.pl.frame = 0;
+  S.floats.push({ wx: S.pl.x, wy: S.pl.y + 2.2, text: `−${dmg}`, t: 0 });
+  for (let i = 0; i < 10; i++) S.sparks.push({ x: S.pl.x, y: S.pl.y + 0.8, vx: (Math.random() - 0.5)*6, vy: Math.random()*5, t: 0, c: E().key === 'pemanah' ? '#f1e3c6' : '#ecaaff' });
+  renderHud();
+  if (msg) toast(msg);
+}
+
+function afterJump() {
+  const Kc = K(), J = S.jump;
+  if (J.ok) {
+    Kc.answer = Kc.answer || J.src;
+    Kc.jumpGrade = J.grade;
+    S.bonus = J.grade === 'sempurna' ? 4 : 0;
+    if (J.grade === 'telat' || J.grade === 'terlalu cepat') {
+      hitPlayer(10, J.grade === 'telat' ? 'Lintasan tepat, tapi lompatanmu telat. Terserempet!' : 'Lintasan tepat, tapi kamu melompat terlalu cepat. Terserempet!');
+    }
+    ui.fb.className = 'feedback good'; ui.fb.hidden = false;
+    ui.fb.innerHTML = `<span class="tag">Lolos!</span>Lintasan y = ${escapeHtml(J.src)} melewati semua titik aman.`;
+    if (S.hp <= 0) return setTimeout(defeat, 700);
+    setTimeout(startAttack, 650);
+  } else {
+    setTimeout(() => {
+      if (S.hp <= 0) return defeat();
+      S.pl.x = Kc.p; S.pl.y = Kc.yp; S.pl.anim = 'petualang_idle';
+      S.mode = 'plan'; S.jump = null; S.projs = [];
+      showPanel('plan');
+      ui.fb.className = 'feedback bad'; ui.fb.hidden = false;
+      ui.fb.innerHTML = `<span class="tag">Terkena! (percobaan ${Kc.attempts})</span>${feedbackFor(Kc, S.guess)}`;
+      ui.ready.disabled = !S.guess;
+      if (matchMedia('(pointer: fine)').matches) ui.fx.focus({ preventScroll: true });
+    }, 1300);
+  }
+}
+
+/* QTE tebas: urutan tombol panah */
+const KEYS = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'];
+const GLYPH = { ArrowUp: '↑', ArrowRight: '→', ArrowDown: '↓', ArrowLeft: '←' };
+function startAttack() {
+  S.mode = 'dash';
+  S.mv = { x0: S.pl.x, y0: S.pl.y, x1: GX - 1.5, y1: 0, t: 0, then: beginSeq, fast: true };
+  wait('Giliranmu! Petualang menerjang…');
+}
+function beginSeq() {
+  S.mode = 'qteAtk';
+  const seq = []; for (let i = 0; i < 4; i++) { let k; do { k = KEYS[Math.floor(Math.random()*4)]; } while (seq.length && k === seq[seq.length - 1] && Math.random() < 0.6); seq.push(k); }
+  S.atk = { seq, i: 0, res: [], t: 0, lim: (S.relaxed ? 1.8 : 1.15)*E().atkTime/1.0, pause: 0 };
+  ui.qteSeq.hidden = false;
+  renderSeq();
+  showPanel('atk');
+}
+function renderSeq() {
+  const A = S.atk;
+  ui.qteSeq.innerHTML = A.seq.map((k, i) => {
+    const st = i < A.res.length ? (A.res[i] ? 'hit' : 'miss') : i === A.i ? 'now' : '';
+    return `<div class="qk ${st}">${GLYPH[k]}${i === A.i && i >= A.res.length ? '<span class="timer"><i id="qtimer"></i></span>' : ''}</div>`;
+  }).join('');
+}
+function atkKey(k) {
+  const A = S.atk;
+  if (S.mode !== 'qteAtk' || A.pause > 0 || A.i >= A.seq.length) return;
+  resolveKey(k === A.seq[A.i]);
+}
+function resolveKey(hit) {
+  const A = S.atk;
+  A.res.push(hit); A.i++; A.t = 0; A.pause = 0.28;
+  if (hit) {
+    const dmg = 6;
+    S.ehp -= dmg;
+    S.pl.anim = 'petualang_tebas'; S.pl.frame = 0; S.pl.ft = 0;
+    S.gb.flash = 0.3; S.gb.anim = 'kena'; S.gb.shake = 0.25;
+    S.floats.push({ wx: GX, wy: 2.4, text: `−${dmg}`, t: 0, good: true });
+    for (let i = 0; i < 8; i++) S.sparks.push({ x: GX - 0.3, y: 1, vx: (Math.random() - 0.2)*6, vy: Math.random()*5, t: 0, c: '#ffffff' });
+  } else {
+    S.floats.push({ wx: GX, wy: 2.4, text: 'Meleset', t: 0 });
+  }
+  renderHud(); renderSeq();
+  if (A.i >= A.seq.length) finishAttack();
+}
+function finishAttack() {
+  const A = S.atk, Kc = K();
+  const hits = A.res.filter(Boolean).length;
+  Kc.slashHits = Math.max(Kc.slashHits ?? 0, hits);
+  // serangan balik: 6 dasar, +4 kombo 4/4, +4 lompatan sempurna
+  const extra = 6 + (hits === 4 ? 4 : 0) + S.bonus; S.bonus = 0;
+  S.ehp -= extra;
+  S.floats.push({ wx: GX, wy: 3.4, text: hits === 4 ? `Kombo! −${extra}` : `Serangan balik −${extra}`, t: 0, good: true });
+  renderHud();
+  S.mode = 'atkEnd';
+  setTimeout(() => {
+    ui.qteSeq.hidden = true;
+    if (S.ehp <= 0) return enemyDown();
+    S.a++;
+    moveTo(K(), enterPlan);
+  }, 900);
+}
+document.addEventListener('keydown', e => {
+  if (S.mode === 'qteJump' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); pressJump(); return; }
+  if (S.mode === 'qteAtk') {
+    const map = { w: 'ArrowUp', a: 'ArrowLeft', s: 'ArrowDown', d: 'ArrowRight', W: 'ArrowUp', A: 'ArrowLeft', S: 'ArrowDown', D: 'ArrowRight' };
+    const k = KEYS.includes(e.key) ? e.key : map[e.key];
+    if (k) { e.preventDefault(); atkKey(k); }
+  }
+});
+$('arrowPad').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) atkKey(b.dataset.k); });
+
+function enemyDown() {
+  S.mode = 'enemyDown'; S.gb.dead = 0.001;
+  toast(`${E().name} kalah!`);
+  setTimeout(() => {
+    const last = S.e === ENEMIES.length - 1;
+    overlay(`<p class="eyebrow">Menang!</p><h2>${E().name} kabur ke hutan</h2>
+      <p>${last ? 'Kedua goblin sudah dikalahkan. Lihat catatan pertarunganmu.' : 'Tapi ada musuh lain yang menunggu di balik pepohonan…'}</p>
+      <div><button class="btn" id="nextBtn">${last ? 'Lihat catatan' : 'Lanjut'}</button></div>`);
+    $('nextBtn').addEventListener('click', () => {
+      ui.overlay.hidden = true;
+      if (last) openDone();
+      else { S.e++; S.hp = Math.min(100, S.hp + 40); renderHud(); introEnemy(); }
+    });
+    $('nextBtn').focus();
+  }, 1400);
+}
+function defeat() {
+  S.mode = 'defeat';
+  overlay(`<p class="eyebrow">Petualang tumbang</p><h2>Istirahat sebentar, lalu coba lagi</h2>
+    <p>Nyawamu pulih penuh dan ${E().name} kembali ke kekuatan awal. Lintasan yang sudah kamu temukan tetap tercatat.</p>
+    <div><button class="btn" id="retryBtn">Coba lagi</button></div>`);
+  $('retryBtn').addEventListener('click', () => {
+    ui.overlay.hidden = true; S.hp = 100; S.ehp = E().hp; S.projs = []; renderHud();
+    S.pl.x = K().p; S.pl.y = K().yp; S.pl.anim = 'petualang_idle';
+    enterPlan();
+  });
+  $('retryBtn').focus();
+}
+
+/* ---------- Catatan akhir ---------- */
+const GRADE_TXT = { sempurna: 'Sempurna', bagus: 'Bagus', telat: 'Telat', 'terlalu cepat': 'Terlalu cepat' };
+function rows() {
+  const r = [];
+  ENEMIES.forEach(En => En.attacks.forEach((Kc, i) => { if (Kc.answer) r.push({ En, Kc, i }); }));
+  return r;
+}
+function openDone() {
+  S.mode = 'done';
+  const R = rows();
+  const first = R.filter(({ Kc }) => Kc.attempts === 1).length;
+  $('doneSummary').textContent = `Kamu menemukan ${R.length} lintasan aman. ${first} di antaranya tepat pada percobaan pertama.`;
+  $('doneTable').innerHTML = '<thead><tr><th>Serangan</th><th>Bentuk</th><th>Lintasanmu</th><th>Percobaan</th><th>Petunjuk</th><th>Lompat</th><th>Tebasan</th></tr></thead><tbody>' +
+    R.map(({ En, Kc, i }) => `<tr><td>${En.name} ${i + 1}</td><td>${FORMS[Kc.kind].name}</td><td class="fx">y = ${escapeHtml(Kc.answer)}</td><td>${Kc.attempts}</td><td>${Kc.hintsUsed}</td><td>${GRADE_TXT[Kc.jumpGrade] || '-'}</td><td>${Kc.slashHits ?? '-'}/4</td></tr>`).join('') + '</tbody>';
+  $('doneModal').hidden = false;
+}
+function journalText() {
+  let t = 'CATATAN PERTARUNGAN · Serangan Goblin\n\n';
+  rows().forEach(({ En, Kc, i }) => { t += `${En.name} ${i + 1} (${FORMS[Kc.kind].name}): y = ${Kc.answer}  · titik: ${Kc.clues.map(c => pt(c[0], c[1])).join(', ')} · percobaan ${Kc.attempts}, petunjuk ${Kc.hintsUsed}, lompat ${GRADE_TXT[Kc.jumpGrade] || '-'}, tebasan ${Kc.slashHits ?? '-'}/4\n`; });
+  return t;
+}
+$('copyBtn').addEventListener('click', () => {
+  const txt = journalText();
+  const fb = () => { const ta = $('copyFallback'); ta.value = txt; ta.hidden = false; ta.select(); $('copyBtn').textContent = 'Pilih teks di bawah lalu salin'; };
+  try { navigator.clipboard.writeText(txt).then(() => { $('copyBtn').textContent = 'Tersalin!'; }, fb); } catch (e) { fb(); }
+});
+$('againBtn').addEventListener('click', () => {
+  ENEMIES.forEach(En => En.attacks.forEach(Kc => { Kc.attempts = 0; Kc.hintsUsed = 0; Kc.answer = null; Kc.jumpGrade = null; Kc.slashHits = null; }));
+  $('doneModal').hidden = true; $('copyBtn').textContent = 'Salin catatan'; $('copyFallback').hidden = true;
+  S.e = 0; S.hp = 100; introEnemy();
+});
+
+/* ---------- Update ---------- */
+function update(dt) {
+  S.t += dt;
+  const pl = S.pl, gb = S.gb, Kc = K();
+  if (S.mode === 'move' || S.mode === 'dash') {
+    const M = S.mv; const d = Math.hypot(M.x1 - M.x0, M.y1 - M.y0);
+    const dur = Math.max(0.25, d/(M.fast ? 9 : 4.5));
+    M.t += dt; const u = Math.min(1, M.t/dur);
+    pl.x = M.x0 + (M.x1 - M.x0)*u;
+    pl.y = M.y0 + (M.y1 - M.y0)*u + (d > 0.1 && Math.abs(M.y1 - M.y0) > 0.05 ? Math.sin(u*Math.PI)*1.2 : 0);
+    pl.anim = Math.abs(M.y1 - M.y0) > 0.05 ? 'petualang_lompat' : 'petualang_jalan';
+    pl.face = M.x1 >= M.x0 ? 1 : -1;
+    if (u >= 1) { pl.anim = 'petualang_idle'; pl.face = 1; const f = M.then; S.mv = null; S.mode = 'idle'; f(); }
+  }
+  if (S.mode === 'qteJump') {
+    S.qte.t += dt;
+    if (!S.qte.done && S.qte.t > S.qte.dur + S.qte.good) launch('telat');
+  }
+  if (S.mode === 'jump') {
+    const J = S.jump;
+    J.t += dt;
+    if (!J.hit) {
+      const u = Math.min(1, J.t/JUMP_T);
+      if (J.stay) { pl.x = Kc.p; pl.y = Kc.yp; pl.anim = 'petualang_idle'; }
+      else {
+        const x = Kc.p + (Kc.q - Kc.p)*u;
+        pl.x = x; pl.y = Math.max(-1, Math.min(7.2, J.f(x)));
+        pl.anim = 'petualang_lompat'; pl.frame = u < 0.08 ? 0 : (J.f(x + 0.02) > J.f(x) ? 1 : 2);
+      }
+      // tabrakan proyektil
+      for (const p of S.projs) {
+        if (p.t < p.delay || p.gone) continue;
+        const inX = Math.abs(p.x - pl.x) < BODY_W + p.r;
+        const top = p.type === 'wave' ? p.h : p.y + p.r, bot = p.type === 'wave' ? 0 : p.y - p.r;
+        if (inX && top > pl.y && bot < pl.y + BODY_H) {
+          J.hit = true; J.hitT = J.t; p.gone = true;
+          hitPlayer(E().dmg, J.stay ? 'Lintasanmu tidak dimulai dari kaki petualang!' : 'Terkena! Lintasanmu keluar dari jalur aman.');
+          break;
+        }
+      }
+      if (!J.hit && u >= 1 && !J.done && J.ok) { J.done = true; pl.anim = 'petualang_idle'; afterJump(); }
+      if (!J.hit && !J.ok && J.t > JUMP_T + 1.2) { J.hit = true; hitPlayer(E().dmg); }
+    } else {
+      // jatuh setelah terkena
+      if (!J.fell) {
+        J.fell = true; J.vy = 1.5; afterJump();
+      }
+      const floor = Math.max(0, surfaceAt(pl.x));
+      if (pl.y > floor) { J.vy -= 22*dt; pl.y = Math.max(floor, pl.y + J.vy*dt); pl.x -= 1.5*dt; }
+    }
+  }
+  if (S.mode === 'qteAtk') {
+    const A = S.atk;
+    if (A.pause > 0) A.pause -= dt;
+    else if (A.i < A.seq.length) {
+      A.t += dt;
+      const el = document.getElementById('qtimer');
+      if (el) el.style.width = Math.max(0, 100*(1 - A.t/A.lim)) + '%';
+      if (A.t >= A.lim) resolveKey(false);
+    }
+  }
+  // proyektil
+  for (const p of S.projs) {
+    p.t += dt;
+    if (p.t < p.delay) continue;
+    p.x += p.vx*dt; p.y += p.vy*dt;
+  }
+  S.projs = S.projs.filter(p => !p.gone && p.x > XMIN - 2 && p.x < XMAX + 2 && p.y > YMIN - 2 && p.y < YMAX + 3);
+  // animasi
+  pl.ft += dt; pl.flash = Math.max(0, pl.flash - dt);
+  const pfps = { petualang_idle: 2.5, petualang_jalan: 9, petualang_tebas: 14, petualang_kena: 1, petualang_lompat: 0 }[pl.anim] ?? 6;
+  if (pfps && pl.ft > 1/pfps) {
+    pl.ft = 0; pl.frame++;
+    if (pl.anim === 'petualang_tebas' && pl.frame >= 3) { pl.anim = 'petualang_idle'; pl.frame = 0; }
+  }
+  gb.ft += dt; gb.flash = Math.max(0, gb.flash - dt); gb.shake = Math.max(0, gb.shake - dt);
+  if (gb.dead) gb.dead += dt;
+  const gfps = gb.anim === 'serang' ? 6 : gb.anim === 'kena' ? 3 : 2.5;
+  if (gb.ft > 1/gfps) {
+    gb.ft = 0; gb.frame++;
+    if (gb.anim === 'serang') {
+      if (gb.hold && gb.frame >= 1) gb.frame = 1;        // tahan busur/sihir selama QTE
+      if (gb.frame >= 4) { gb.anim = 'idle'; gb.frame = 0; }
+    }
+    if (gb.anim === 'kena' && gb.frame >= 1 && !gb.dead) { gb.anim = 'idle'; gb.frame = 0; }
+  }
+  if (S.mode === 'jump' && gb.anim === 'serang' && !gb.hold && gb.frame < 2) { gb.frame = 2; gb.ft = 0; }
+  S.floats.forEach(f => f.t += dt); S.floats = S.floats.filter(f => f.t < 1.4);
+  S.sparks.forEach(s => { s.t += dt; s.vy -= 14*dt; s.x += s.vx*dt; s.y += s.vy*dt; }); S.sparks = S.sparks.filter(s => s.t < 0.7);
+}
+function surfaceAt(x) {
+  const Kc = K();
+  for (const [px, py] of [[Kc.p, Kc.yp], [Kc.q, Kc.yq]]) if (py > 0.05 && Math.abs(x - px) < 0.6) return py;
+  return 0;
+}
+
+/* ---------- Gambar ---------- */
+const hash = (a, b) => { let h = (a*374761393 + b*668265263) | 0; h = (h ^ (h >>> 13))*1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0)/4294967295; };
+function drawBg() {
+  const En = E();
+  const g = ctx.createLinearGradient(0, 0, 0, groundY);
+  g.addColorStop(0, En.sky[0]); g.addColorStop(1, En.sky[1]);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, Wpx, Hpx);
+  if (En.key === 'dukun') { // bintang & bulan
+    ctx.fillStyle = 'rgba(255,255,255,.7)';
+    for (let i = 0; i < 40; i++) { const x = hash(i, 1)*Wpx, y = hash(i, 2)*groundY*0.6; const s = hash(i, 3) < 0.2 ? 3 : 2; if ((S.t*2 + i) % 7 > 0.4) ctx.fillRect(x, y, s, s); }
+    const mx = Wpx*0.86, my = U*1.6, mr = U*0.6;
+    ctx.fillStyle = '#efe6c8'; ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = En.sky[0]; ctx.beginPath(); ctx.arc(mx + mr*0.45, my - mr*0.25, mr*0.85, 0, Math.PI*2); ctx.fill();
+  }
+  // pepohonan berlapis
+  for (let layer = 0; layer < 2; layer++) {
+    ctx.fillStyle = layer ? En.hill : shade(En.hill, 0.25);
+    const base = groundY - (layer ? U*0.2 : U*1.2);
+    for (let i = -1; i < 30; i++) {
+      const w = U*(0.9 + hash(i, layer + 5)*0.8), x = i*U*0.85 + hash(i, layer)*U*0.4 - U;
+      const h = U*(1.6 + hash(i, layer + 9)*(layer ? 1.6 : 2.4));
+      for (let k = 0; k < 4; k++) { const ww = w*(1 - k*0.22); ctx.fillRect(x + (w - ww)/2, base - h + k*h*0.24, ww, h*0.3); }
+      ctx.fillRect(x + w*0.42, base - h*0.1, w*0.16, h*0.1 + U*1.4);
+    }
+  }
+  ctx.fillStyle = En.ground; ctx.fillRect(0, groundY, Wpx, Hpx - groundY);
+  ctx.fillStyle = shade(En.ground, -0.15); ctx.fillRect(0, groundY, Wpx, Math.max(3, U*0.12));
+  ctx.fillStyle = shade(En.ground, 0.3);
+  for (let i = 0; i < 60; i++) { const x = hash(i, 11)*Wpx, y = groundY + U*0.3 + hash(i, 12)*(Hpx - groundY); ctx.fillRect(x, y, U*0.16, U*0.08); }
+}
+function shade(hex, k) {
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const f = v => Math.round(k < 0 ? v*(1 + k) : v*(1 - k));
+  return `rgb(${f(r)},${f(g)},${f(b)})`;
+}
+function drawRocks() {
+  const Kc = K();
+  for (const [x, y] of [[Kc.p, Kc.yp], [Kc.q, Kc.yq]]) {
+    if (y < 0.05) continue;
+    const x0 = sx(x - 0.6), w = 1.2*U, top = sy(y), h = groundY - top;
+    ctx.fillStyle = '#6d6a7c'; ctx.fillRect(x0, top, w, h);
+    ctx.fillStyle = '#8f8ca0'; ctx.fillRect(x0, top, w, Math.max(3, U*0.16));
+    ctx.fillStyle = '#4c4a5a'; ctx.fillRect(x0 + w*0.7, top + U*0.2, w*0.3, h - U*0.2);
+    ctx.strokeStyle = '#1a1626'; ctx.lineWidth = 2; ctx.strokeRect(x0, top, w, h);
+  }
+}
+function drawAxes() {
+  const Kc = K();
+  const gx0 = -1, gx1 = 7.5, ymin = -0.6, ymax = 7;
+  ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(sx(gx0), sy(ymax), (gx1 - gx0)*U, (ymax - ymin)*U);
+  ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1; ctx.beginPath();
+  for (let x = Math.ceil(gx0); x <= gx1; x++) { ctx.moveTo(Math.round(sx(x)) + .5, sy(ymax)); ctx.lineTo(Math.round(sx(x)) + .5, sy(ymin)); }
+  for (let y = Math.ceil(ymin); y <= ymax; y++) { ctx.moveTo(sx(gx0), Math.round(sy(y)) + .5); ctx.lineTo(sx(gx1), Math.round(sy(y)) + .5); }
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(241,227,198,.85)'; ctx.fillStyle = 'rgba(241,227,198,.85)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(sx(gx0), sy(0)); ctx.lineTo(sx(gx1 + .2), sy(0)); ctx.moveTo(sx(0), sy(ymin)); ctx.lineTo(sx(0), sy(ymax + .2)); ctx.stroke();
+  const ah = U*0.22;
+  ctx.beginPath(); ctx.moveTo(sx(gx1 + .45), sy(0)); ctx.lineTo(sx(gx1 + .45) - ah, sy(0) - ah*0.6); ctx.lineTo(sx(gx1 + .45) - ah, sy(0) + ah*0.6); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(sx(0), sy(ymax + .45)); ctx.lineTo(sx(0) - ah*0.6, sy(ymax + .45) + ah); ctx.lineTo(sx(0) + ah*0.6, sy(ymax + .45) + ah); ctx.fill();
+  const fs = Math.max(10, Math.round(U*0.3));
+  ctx.font = `700 ${fs}px "JetBrains Mono", monospace`;
+  const lab = (t, x, y, al = 'center', bl = 'top') => { ctx.textAlign = al; ctx.textBaseline = bl; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(15,29,33,.8)'; ctx.strokeText(t, x, y); ctx.fillStyle = '#f1e3c6'; ctx.fillText(t, x, y); };
+  for (let x = Math.ceil(gx0); x <= gx1; x++) if (x) lab(String(x), sx(x), sy(0) + 4);
+  for (let y = 1; y <= ymax; y++) lab(String(y), sx(0) - 5, sy(y), 'right', 'middle');
+  lab('x', sx(gx1 + .45), sy(0) + 6); lab('y', sx(0) + 8, sy(ymax + .45), 'left', 'middle');
+
+  // lintasan siswa
+  const show = ['plan', 'qteJump', 'jump'].includes(S.mode);
+  const g = S.mode === 'jump' ? S.jump && S.jump.f : S.guess && S.guess.f;
+  if (show && g) {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(sx(gx0), sy(ymax + .5), (gx1 - gx0 + 1)*U, (ymax - ymin + .5)*U); ctx.clip();
+    const path = () => { ctx.beginPath(); let first = true; for (let x = gx0; x <= gx1 + 1e-6; x += 0.04) { const v = g(x); if (!Number.isFinite(v)) { first = true; continue; } const py = sy(Math.max(-30, Math.min(30, v))); first ? ctx.moveTo(sx(x), py) : ctx.lineTo(sx(x), py); first = false; } };
+    path(); ctx.strokeStyle = '#0f1d21'; ctx.lineWidth = 6; ctx.stroke();
+    path(); ctx.strokeStyle = S.jump && S.jump.hit ? '#ff8f7c' : '#e8c040'; ctx.lineWidth = 3.5; ctx.setLineDash([9, 6]); ctx.lineDashOffset = -S.t*20; ctx.stroke();
+    ctx.restore();
+  }
+}
+function drawClues() {
+  const Kc = K(), fs = Math.max(10, Math.round(U*0.3));
+  if (['plan', 'qteJump', 'jump', 'move'].includes(S.mode)) {
+    for (const [x, y] of Kc.clues) {
+      const px = sx(x), py = sy(y);
+      const pulse = 1 + Math.sin(S.t*4)*0.12;
+      ctx.fillStyle = '#e8c040'; ctx.strokeStyle = '#0f1d21'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(px, py, Math.max(4, U*0.15)*pulse, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+      const t = pt(x, y);
+      ctx.font = `700 ${fs}px "JetBrains Mono", monospace`;
+      const tw = ctx.measureText(t).width + 10;
+      let bx = px + 8, by = py - fs - 14;
+      if (by < 4) by = py + 10;
+      if (bx + tw > Wpx - 4) bx = px - tw - 8;
+      ctx.fillStyle = '#0f1d21'; ctx.fillRect(bx, by, tw, fs + 8);
+      ctx.fillStyle = '#f1e3c6'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, bx + 5, by + (fs + 8)/2 + 1);
+    }
+  }
+}
+function sprite(anim, frame, x, y, scale, flip = false, alpha = 1) {
+  const row = IDX[anim]; if (!row) return;
+  const f = frame % row[1];
+  ctx.save(); ctx.globalAlpha = alpha; ctx.imageSmoothingEnabled = false;
+  ctx.translate(x, y); if (flip) ctx.scale(-1, 1);
+  ctx.drawImage(img, f*32, row[0]*32, 32, 32, -16*scale, -32*scale, 32*scale, 32*scale);
+  ctx.restore();
+}
+function drawPlayer() {
+  const pl = S.pl, scale = U*2/32;
+  let x = sx(pl.x) + 2*scale, y = sy(pl.y) + scale;
+  if (pl.flash > 0) x += Math.sin(S.t*70)*3;
+  const blink = pl.flash > 0 && Math.floor(S.t*20) % 2;
+  sprite(pl.anim, pl.frame, x, y, scale, pl.face < 0, blink ? 0.45 : 1);
+}
+function drawGoblin() {
+  const gb = S.gb, scale = U*2.3/32;
+  if (gb.dead > 1.4) return;
+  let x = sx(GX), y = sy(0) + scale;
+  if (gb.shake > 0) x += Math.sin(S.t*80)*3;
+  const anim = E().key + '_' + (gb.dead ? 'kena' : gb.anim);
+  const alpha = gb.dead ? Math.max(0, 1 - gb.dead/1.4) : 1;
+  if (gb.dead) x += gb.dead*U*1.5;
+  sprite(anim, gb.frame, x, y, scale, false, alpha);
+  if (gb.flash > 0) { ctx.save(); ctx.globalAlpha = gb.flash; ctx.globalCompositeOperation = 'lighter'; sprite(anim, gb.frame, x, y, scale, false, 0.6); ctx.restore(); }
+}
+function drawProjs() {
+  for (const p of S.projs) {
+    if (p.t < p.delay) continue;
+    const x = sx(p.x), y = sy(p.y);
+    if (p.type === 'arrow') {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(-p.vy, p.vx) - Math.PI);
+      const sc = U*1.1/16; ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, 0, IDX.proyektil_panah[0]*32 + 12, 32, 8, -16*sc, -4*sc, 32*sc, 8*sc);
+      ctx.restore();
+    } else if (p.type === 'orb') {
+      const f = Math.floor(S.t*8) % 2;
+      const sc = U*0.9/14;
+      ctx.save(); ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, f*32, IDX.proyektil_bola_arwah[0]*32, 32, 32, x - 16*sc, y - 16*sc, 32*sc, 32*sc);
+      ctx.restore();
+      ctx.fillStyle = 'rgba(236,170,255,.35)';
+      for (let k = 1; k < 4; k++) ctx.fillRect(x - p.vx/Math.hypot(p.vx, p.vy)*k*U*0.3 - 2, y + p.vy/Math.hypot(p.vx, p.vy)*k*U*0.3 - 2, 4, 4);
+    } else if (p.type === 'wave') {
+      const f = Math.floor(S.t*10) % 2;
+      const sc = U*1.0/16;
+      ctx.save(); ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, f*32, IDX.proyektil_gelombang_rune[0]*32, 32, 32, x - 16*sc, sy(0) - 24*sc, 32*sc, 32*sc);
+      ctx.restore();
+    }
+  }
+}
+function drawQte() {
+  if (S.mode !== 'qteJump' || !S.qte) return;
+  const Q = S.qte, pl = S.pl;
+  const cx = sx(pl.x), cy = sy(pl.y + 0.8);
+  const R0 = U*0.95;
+  const u = Math.max(0, 1 - Q.t/Q.dur);
+  const r = R0 + u*U*2.6 - Math.max(0, Q.t - Q.dur)*U*1.2;
+  ctx.lineWidth = 4; ctx.strokeStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(cx, cy, R0, 0, Math.PI*2); ctx.stroke();
+  ctx.strokeStyle = '#0f1d21'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(cx, cy, Math.max(4, r), 0, Math.PI*2); ctx.stroke();
+  ctx.strokeStyle = '#e8c040'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(cx, cy, Math.max(4, r), 0, Math.PI*2); ctx.stroke();
+  ctx.font = `700 ${Math.round(U*0.42)}px "Pixelify Sans", monospace`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 4; ctx.strokeStyle = '#0f1d21';
+  ctx.strokeText('SPASI!', cx, cy - R0 - U*0.9); ctx.fillStyle = '#e8c040'; ctx.fillText('SPASI!', cx, cy - R0 - U*0.9);
+}
+function drawFx() {
+  for (const s of S.sparks) { ctx.fillStyle = s.c; ctx.globalAlpha = 1 - s.t/0.7; const z = Math.max(2, U*0.1); ctx.fillRect(sx(s.x), sy(s.y), z, z); }
+  ctx.globalAlpha = 1;
+  for (const f of S.floats) {
+    ctx.globalAlpha = Math.max(0, 1 - f.t/1.4);
+    ctx.font = `700 ${Math.round(U*0.5)}px "Pixelify Sans", monospace`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 4; ctx.strokeStyle = '#0f1d21';
+    const x = sx(f.wx), y = sy(f.wy) - f.t*U*0.8;
+    ctx.strokeText(f.text, x, y); ctx.fillStyle = f.good ? '#e8c040' : '#ffffff'; ctx.fillText(f.text, x, y);
+    ctx.globalAlpha = 1;
+  }
+}
+function frame() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawBg(); drawRocks(); drawAxes(); drawGoblin(); drawPlayer(); drawClues(); drawProjs(); drawQte(); drawFx();
+}
+let lastT = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastT)/1000); lastT = now;
+  if (img.complete && img.naturalWidth) { update(dt); frame(); }
+  requestAnimationFrame(loop);
+}
+img.onload = () => {
+  S.pl.x = K().p; S.pl.y = K().yp; renderHud();
+  overlay(`<p class="eyebrow">Hutan Perbatasan</p>
+    <div class="portrait"><img alt="" src="${spriteURL('petualang_tebas', 1)}"><div><h2>Dua goblin menghadang!</h2><p>Goblin Pemanah dan Goblin Dukun menembakkan proyektil. Satu-satunya cara menghindar adalah melompat mengikuti parabola yang tepat.</p></div></div>
+    <div><button class="btn" id="startBtn">Mulai</button></div>`);
+  $('startBtn').addEventListener('click', () => { ui.overlay.hidden = true; introEnemy(); });
+};
+window.__game = { S, ENEMIES, K };
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
