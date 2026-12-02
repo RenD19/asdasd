@@ -27,6 +27,10 @@ Di layar pembuka pemain memilih karakter (pilihan tersimpan di perangkat, `local
 | Pemanah Rimba | Busur (jauh) | menembak dari tempat, panah terbang di lintasan parabola: 5 per jawaban benar, +1 detik per soal, kombo +4 |
 | Penyihir Muda | Tongkat sihir (jauh) | bola sihir melengkung tinggi: 4 per jawaban benar, kombo 4/4 +10 |
 
+**Serangan meleset.** Jika soal QTE salah atau waktunya habis, petualang tetap menebas (atau panah/bola sihir tetap terbang), tetapi musuh menghindar: sprite-nya bergeser sedikit menjauh lalu kembali, dan muncul tulisan "Meleset"/"Waktu habis".
+
+**Menghadap kiri.** Semua animasi protagonis (termasuk terowongan) dicerminkan saat `S.pl.face = -1`, dan proyektil busur/tongkat diarahkan ke posisi musuh yang sebenarnya, kiri maupun kanan. Berkas sprite cermin ada di folder proyek `karakter-petualang/karakter/<id>/frame_32px_kiri` dan `lembar_karakter_kiri.png`.
+
 Tiap kelas punya versi perempuan dengan senjata yang sama: **Petualang Wanita** (pedang, rambut panjang berpita), **Pemanah Wanita** (busur, rambut kepang), dan **Penyihir Wanita** (tongkat, rambut panjang bertopi).
 
 **Busur dan tongkat sihir terkunci** sampai Raja Kobold dikalahkan (Level 2 selesai, `localStorage['permainan.selesai.level2']`). Sebelum itu kartu karakternya tampil abu-abu dengan gembok, dan hanya karakter pedang yang bisa dipilih. Saat Level 2 selesai pertama kali, muncul pemberitahuan senjata baru terbuka. Kunci diatur per senjata lewat `kunci: { level, label, pesan }` di `karakter.js`. Mode pratinjau guru (`?pratinjau=1`) membuka semua karakter.
@@ -47,6 +51,7 @@ Buka `index.html?pratinjau=1` (atau tautan kecil **Pratinjau musuh** di bawah la
 - **Pilih musuh** di daftar atas; pilihan "Level N ›" memuat level lain.
 - **Tab Serangan**: tiap serangan (termasuk serangan amukan) punya tombol **Benar** (jawaban diisi otomatis, petualang melompat/menggali tepat) dan dua lintasan salah: **Tinggi/Rendah** untuk lompatan, **Dangkal/Dalam** untuk terowongan. Lintasan salah memakai titik pijak dan mendarat yang sama, jadi umpan balik yang tampil sama dengan yang dilihat siswa.
 - **Tab Fase & animasi**: kartu pengenalan, ritual pemulihan (dipatahkan atau musuh pulih), ultimate, amukan (buang senjata + terjangan), Amukan Terakhir, terjangan saja, serta setiap baris animasi sprite (diulang terus).
+- **Tab Protagonis**: pilih salah satu dari 6 karakter (semua terbuka di pratinjau; label menandai yang masih terkunci di game), putar tiap animasinya berulang (diam, jalan, lompat, serang, kena, gali, masuk/keluar tanah, terowongan), centang **Cermin (hadap kiri)** untuk melihat versi menghadap kiri, dan picu serangan balik QTE: **Semua benar** (serangan mengenai musuh) atau **Semua salah** (serangan tetap dilancarkan, musuh menghindar).
 - **Pilihan**: *QTE otomatis* (tekan tepat waktu; matikan untuk mencoba telat/terlalu cepat sendiri), *Lanjut tebas* (setelah lompatan benar lanjut ke QTE tebas), *Kebal* (nyawa petualang tidak habis), dan *Soal* (soal tebas/lempar batu dijawab benar, salah, atau manual).
 
 Mode pratinjau tidak menyimpan kemajuan level. Daftar level yang bisa dipilih ada di `PV_LEVELS` dalam `index.html` (sumber: template di folder proyek).
