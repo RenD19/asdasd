@@ -67,7 +67,7 @@ MUSUH.push({
   nyawa: 100,                     // nyawa musuh (bawaan 90)
   kerusakan: 30,                  // nyawa petualang yang hilang saat terkena (bawaan 25)
   waktuSoal: 6.5,                 // detik per soal QTE bilangan negatif (bawaan 8)
-  proyektil: 'panah',             // 'panah' | 'bola' | 'gelombang' | 'api' | 'baut' | 'baut-raja' | 'cakar' | 'cakar-raja'
+  proyektil: 'panah',             // 'panah' | 'bola' | 'gelombang' | 'api' | 'baut' | 'baut-raja' | 'cakar' | 'cakar-raja' | 'sonar' | 'batu' | 'bulu' | 'bulu-emas' | 'angin'
   titikTembak: [-0.7, 1.05],      // asal proyektil relatif ke kaki musuh
   warnaPercikan: '#ffd0c0',
   sprite: 'pemanah',              // sprite bawaan 'pemanah' / 'dukun' / 'kepala', atau gambar sendiri:
@@ -103,6 +103,22 @@ MUSUH.push({
 ## Level 2: Sarang Kobold
 
 `musuh-level2.js` berisi Prajurit Kobold (cakar), Pemanah Kobold (busur silang), dan bos Raja Kobold (keduanya, hujan baut, Lolongan Kawanan). Sprite: `sprite/kobold-*.png`, dibuat dari skrip di folder proyek `musuh-kobold/`.
+
+## Level 3: Puncak Griffin (musuh terbang)
+
+`musuh-level3.js` berisi **Kelelawar Gua**, **Gargoyle Penjaga Tebing**, dan bos **Griffin Raja Langit** dengan latar pendakian gunung. Sprite: `sprite/kelelawar.png`, `sprite/gargoyle.png`, `sprite/griffin.png`, dibuat dari skrip di folder proyek `musuh-terbang/` (`terbang.py` + `export.py`).
+
+Ide utamanya: musuh berada **di atas**, jadi proyektilnya datang miring dari atas. Lompatan yang terlalu tinggi tersambar, sehingga siswa harus mencari parabola yang puncaknya pas.
+
+- **Kelelawar Gua** (`terbang: { tinggi: 2.6, ayun: 0.25 }`): sonar dari atas memaksa lompatan rendah; satu serangan mendarat di pijakan lereng (5, 2). Nyawa ≤ 40%: **Tukikan** (QTE hindar sebelum tiap serangan).
+- **Gargoyle Penjaga Tebing** (`terbang: { tinggi: 2.5, tebing: true }`): berjaga di tugu batu, melempar bongkah batu. **Longsoran tebing** (`gali.gaya: 'longsor'`) dihindari dengan menggali. Saat diserang ia **membatu** (ritual pemulihan +10).
+- **Griffin Raja Langit** (bos): fase 1 bertengger di batu puncak (hujan bulu, hembusan sayap = angin rendah di tanah + bulu tinggi, topan puncak = gali, merapikan bulu = pemulihan). Nyawa ≤ 50%: **Mengudara** (`amukan.terbang: { tinggi: 3.4 }`), menukik sebelum tiap serangan dan petualang mendarat di titik tolak baru, kadang di lereng (1, 1) atau tebing (0, 2). Nyawa habis: **Tukikan Terakhir** (5 tukikan beruntun + bulu emas raksasa).
+
+**Kolom baru (bisa dipakai di level mana pun):**
+- `terbang: { tinggi, ayun, tebing }`: musuh melayang setinggi `tinggi` (titik tembaknya ikut naik) dengan bayangan di tanah, atau berdiri di tugu batu bila `tebing: true`. Saat ditebas senjata jarak dekat, musuh turun ke tanah lalu naik lagi; panah dan sihir melengkung ke ketinggiannya.
+- `amukan.terbang`, `amukan.kataTerjang: 'menukik'` (terjangan menjadi tukikan dari udara), `amukan.lemparSenjata: false`, `sekarat.proyektil` (gambar serangan raksasa terakhir).
+- Proyektil `'sonar'`, `'batu'`, `'bulu'`, `'bulu-emas'`, dan `'angin'` (merayap di tanah seperti `'gelombang'`, dilompati).
+- `gali.gaya: 'longsor'` (longsoran batu) dan `'angin'` (topan), `latar.gunung: true` dan `latar.salju` (warna salju puncak).
 
 **Teks per level.** Berkas `musuh-levelN.js` boleh mengisi `window.TEKS_LEVEL = { judul: ['Sarang', 'Kobold'], warnaJudul, lokasi, selesai, caraBertarung: ['...', null, null] }`. Yang tidak diisi (atau `null`) memakai teks Level 1.
 

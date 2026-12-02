@@ -153,10 +153,10 @@ const LEVELS = [
   },
   {
     id: "level3", label: "Level 3",
-    judul: "Segera hadir",
-    tautan: null,
-    deskripsi: "Nantikan tantangan berikutnya.",
-    ikon: "bintang"
+    judul: "Puncak Griffin",
+    tautan: "serangan-goblin/index.html?level=3",
+    deskripsi: "Daki gunung melawan kelelawar dan gargoyle yang menyerang dari atas, lalu taklukkan Griffin di puncak.",
+    topik: "Fungsi kuadrat", info: ["Bos", "Terbang"], ikon: "griffin"
   }
 ];
 
@@ -194,6 +194,12 @@ function drawIcon(kind) {
     const rows = ["...KK.....KK....","..KcK....KCQK...","..KcCK..KCCQK...","..KcCCKKKCCCK...",".KcCCCCCCCCCCK..",".KcCCCCCCKyKCKKK",".KcCCCCCCKKKCQQK",".KccCCCCCCCQQQKK","..KccCCCCCQQKKK.","...KKccCCQQWK...",".....KKKKKKK...."];
     const col = { K: "#1a1626", C: "#c67a42", c: "#8e522e", Q: "#eec48c", y: "#ffc83c", W: "#ffffff" };
     rows.forEach((r, y) => [...r].forEach((ch, x) => { if (col[ch]) px(x, y + 3, col[ch]); }));
+  } else if (kind === "griffin") {
+    g.fillStyle = "#1c2a4a"; g.fillRect(0, 0, 16, 16);
+    g.fillStyle = "#3a4260"; for (let x = 0; x < 16; x++) { const h = 9 - Math.abs(x - 5) * 1.4; if (h > 0) g.fillRect(x, 16 - h, 1, h); }
+    const rows = ["......KK........",".....KrrK.......","....KryWWKK.....","...KrWWWWWWK....","...KWWWWWKEWK...","..KWWWWWWKKWKKK.","..KWWWWWWWWYYYYK","..KwWWWWWWKYYYYK","..KwwWWWWWWKKYK.","...KwwWWWWWWKK..","....KKwwWWWWK...","......KKKKKK...."];
+    const col = { K: "#1a1626", W: "#f6f2e8", w: "#c4bcb0", Y: "#fac436", y: "#fac436", r: "#ce4034", E: "#1a1626" };
+    rows.forEach((r, y) => [...r].forEach((ch, x) => { if (col[ch]) px(x, y + 2, col[ch]); }));
   } else {
     g.fillStyle = "#17292e"; g.fillRect(0, 0, 16, 16);
     [[7,3],[8,3],[7,4],[8,4],[3,7],[4,7],[5,7],[6,7],[7,7],[8,7],[9,7],[10,7],[11,7],[12,7],[5,8],[6,8],[7,8],[8,8],[9,8],[10,8],[6,9],[7,9],[8,9],[9,9],[5,10],[6,10],[9,10],[10,10],[4,11],[5,11],[10,11],[11,11],[6,5],[7,5],[8,5],[9,5],[6,6],[7,6],[8,6],[9,6]]
