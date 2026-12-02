@@ -17,6 +17,17 @@ Ada 3 petunjuk bertingkat per serangan, mode santai (waktu QTE lebih panjang), d
 
 Sprite (goblin, proyektil, aksi lompat/tebas petualang) dibuat dari skrip Python di folder proyek `musuh-goblin/` dan disematkan sebagai atlas base64 di `index.html`.
 
+## Mode pratinjau (untuk guru)
+
+Buka `index.html?pratinjau=1` (atau tautan kecil **Pratinjau musuh** di bawah layar pilihan level) untuk memeriksa aksi tiap musuh tanpa bermain dari awal. Gabungkan dengan level: `?level=2&pratinjau=1`, dan pilih musuh langsung dengan `&musuh=<id>` (misalnya `&musuh=kobold-raja`).
+
+- **Pilih musuh** di daftar atas; pilihan "Level N ›" memuat level lain.
+- **Tab Serangan**: tiap serangan (termasuk serangan amukan) punya tombol **Benar** (jawaban diisi otomatis, petualang melompat/menggali tepat) dan dua lintasan salah: **Tinggi/Rendah** untuk lompatan, **Dangkal/Dalam** untuk terowongan. Lintasan salah memakai titik tolak dan mendarat yang sama, jadi umpan balik yang tampil sama dengan yang dilihat siswa.
+- **Tab Fase & animasi**: kartu pengenalan, ritual pemulihan (dipatahkan atau musuh pulih), ultimate, amukan (buang senjata + terjangan), Amukan Terakhir, terjangan saja, serta setiap baris animasi sprite (diulang terus).
+- **Pilihan**: *QTE otomatis* (tekan tepat waktu; matikan untuk mencoba telat/terlalu cepat sendiri), *Lanjut tebas* (setelah lompatan benar lanjut ke QTE tebas), *Kebal* (nyawa petualang tidak habis), dan *Soal* (soal tebas/lempar batu dijawab benar, salah, atau manual).
+
+Mode pratinjau tidak menyimpan kemajuan level. Daftar level yang bisa dipilih ada di `PV_LEVELS` dalam `index.html` (sumber: template di folder proyek).
+
 ## Level lain dengan mesin yang sama
 
 `index.html` memilih berkas musuh dari parameter URL: tanpa parameter (atau `?level=1`) memuat `musuh.js`, `?level=2` memuat `musuh-level2.js`, dan seterusnya. Formatnya sama persis dengan `musuh.js`. Saat musuh terakhir kalah, game menyimpan `permainan.selesai.level<N>` di localStorage agar layar pilihan level menandainya selesai. Daftarkan levelnya di `LEVELS` pada `index.html` root dengan tautan `serangan-goblin/index.html?level=N`.
