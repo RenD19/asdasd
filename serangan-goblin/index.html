@@ -422,7 +422,7 @@ function resize() {
 }
 new ResizeObserver(resize).observe(cv);
 resize();
-const sx = wx => originX + wx*U;
+const sx = wx => originX + (wx + S.scrollX)*U;   // scrollX: geseran kamera saat pindah arena
 const sy = wy => groundY - wy*U;
 const GX = 8.7;                       // posisi goblin
 const BODY_H = 1.8, BODY_W = 0.32;    // kotak tubuh petualang (dari kaki sampai ujung rambut)
@@ -436,6 +436,7 @@ const S = {
   gb: { anim: 'idle', frame: 0, ft: 0, flash: 0, dead: 0, shake: 0, off: 0, offT: 0, ease: 10, hop: 0 },
   guess: null, jump: null, projs: [], floats: [], sparks: [], qte: null, atk: null, mv: null,
   bonus: 0, relaxed: false,
+  scrollX: 0, camW: 0, pan: null, axA: 1, oldRocks: [],
 };
 const ui = {
   overlay: $('overlay'), ovCard: $('ovCard'), toast: $('toast'), qteSeq: $('qteSeq'),
@@ -467,7 +468,7 @@ function overlay(html) { ui.ovCard.innerHTML = html; ui.overlay.hidden = false; 
 
 /* ---------- Alur ---------- */
 function introEnemy() {
-  S.mode = 'introEnemy'; S.ehp = E().hp; S.a = 0; S.gb.dead = 0; S.gb.anim = 'idle'; S.gb.off = S.gb.offT = 0;
+  S.mode = 'introEnemy'; S.ehp = E().hp; S.a = 0; S.gb.dead = 0; S.gb.anim = 'idle'; S.gb.off = S.gb.offT = 0; S.oldRocks = []; S.scrollX = 0;
   S.pl.x = K().p; S.pl.y = K().yp; S.projs = [];
   renderHud();
   overlay(`<p class="eyebrow">Musuh ${S.e + 1} dari ${ENEMIES.length}</p>
@@ -765,9 +766,8 @@ function finishAttack() {
   setTimeout(() => {
     ui.qteSeq.hidden = true;
     if (S.ehp <= 0) return enemyDown();
-    S.gb.offT = 0; S.gb.ease = 2.2;    // goblin berjalan kembali ke posisinya
     S.a++;
-    moveTo(K(), enterPlan);
+    panTo(K(), enterPlan);
   }, 900);
 }
 document.addEventListener('keydown', e => {
@@ -775,6 +775,21 @@ document.addEventListener('keydown', e => {
   if (S.mode === 'qteAtk' && /^[1-4]$/.test(e.key)) { e.preventDefault(); pickOpt(+e.key - 1); }
 });
 $('optGrid').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) pickOpt(+b.dataset.k); });
+
+/* Setelah giliran menyerang: goblin mundur, kamera bergeser ke kanan, dan petualang terus
+   melangkah maju sampai tiba di titik tolak serangan berikutnya (tanpa berjalan balik). */
+function panTo(Kn, then) {
+  const pl = S.pl, gb = S.gb, walk = 1.2;
+  const prev = E().attacks[(S.a - 1) % E().attacks.length];
+  const shift = pl.x + walk - Kn.p;              // titik tolak baru ada sejauh ini di depan kamera lama
+  S.oldRocks = S.oldRocks.map(([x, y]) => [x - shift, y]).concat([[prev.p - shift, prev.yp], [prev.q - shift, prev.yq]]).filter(([x, y]) => y > 0.05 && x > XMIN - 3);
+  pl.x -= shift; S.scrollX = shift; S.camW += shift;
+  gb.off -= shift; gb.offT = 0; gb.ease = 2.6;   // goblin berjalan mundur ke posisi barunya
+  S.floats.forEach(f => f.wx -= shift); S.sparks.forEach(sp => sp.x -= shift);
+  S.pan = { t: 0, dur: 1.8, shift, x0: pl.x, walk, yp: Kn.yp, then };
+  S.mode = 'pan'; pl.face = 1;
+  wait('Goblin mundur, petualang terus maju…');
+}
 
 function enemyDown() {
   S.mode = 'enemyDown'; S.gb.dead = 0.001;
@@ -850,6 +865,19 @@ function update(dt) {
     pl.anim = Math.abs(M.y1 - M.y0) > 0.05 ? 'petualang_lompat' : 'petualang_jalan';
     pl.face = M.x1 >= M.x0 ? 1 : -1;
     if (u >= 1) { pl.anim = 'petualang_idle'; pl.face = 1; const f = M.then; S.mv = null; S.mode = 'idle'; f(); }
+  }
+  S.axA = 1;
+  if (S.mode === 'pan') {
+    const P = S.pan; P.t += dt;
+    const u = Math.min(1, P.t/P.dur), e = u*u*(3 - 2*u);
+    S.scrollX = P.shift*(1 - e); S.axA = Math.max(0, (u - 0.5)*2);
+    pl.x = P.x0 + P.walk*e;
+    if (P.yp > 0.05 && u > 0.6) { const v = (u - 0.6)/0.4; pl.y = P.yp*v + Math.sin(v*Math.PI)*0.9; pl.anim = 'petualang_lompat'; pl.frame = v < 0.5 ? 1 : 2; }
+    else { pl.y = 0; pl.anim = 'petualang_jalan'; }
+    if (u >= 1) {
+      S.scrollX = 0; pl.x = P.x0 + P.walk; pl.y = P.yp; pl.anim = 'petualang_idle'; pl.frame = 0;
+      const f = P.then; S.pan = null; S.mode = 'idle'; f();
+    }
   }
   if (S.mode === 'qteJump') {
     S.qte.t += dt;
@@ -953,11 +981,13 @@ function drawBg() {
     ctx.fillStyle = En.sky[0]; ctx.beginPath(); ctx.arc(mx + mr*0.45, my - mr*0.25, mr*0.85, 0, Math.PI*2); ctx.fill();
   }
   // pepohonan berlapis
+  const cam = S.camW - S.scrollX;   // posisi kamera di dunia (bertambah tiap pindah arena)
   for (let layer = 0; layer < 2; layer++) {
     ctx.fillStyle = layer ? En.hill : shade(En.hill, 0.25);
     const base = groundY - (layer ? U*0.2 : U*1.2);
-    for (let i = -1; i < 30; i++) {
-      const w = U*(0.9 + hash(i, layer + 5)*0.8), x = i*U*0.85 + hash(i, layer)*U*0.4 - U;
+    const step = U*0.85, off = cam*U*(layer ? 0.6 : 0.3), i0 = Math.floor(off/step) - 2;
+    for (let i = i0; i < i0 + Math.ceil(Wpx/step) + 4; i++) {
+      const w = U*(0.9 + hash(i, layer + 5)*0.8), x = i*step + hash(i, layer)*U*0.4 - U - off;
       const h = U*(1.6 + hash(i, layer + 9)*(layer ? 1.6 : 2.4));
       for (let k = 0; k < 4; k++) { const ww = w*(1 - k*0.22); ctx.fillRect(x + (w - ww)/2, base - h + k*h*0.24, ww, h*0.3); }
       ctx.fillRect(x + w*0.42, base - h*0.1, w*0.16, h*0.1 + U*1.4);
@@ -966,7 +996,12 @@ function drawBg() {
   ctx.fillStyle = En.ground; ctx.fillRect(0, groundY, Wpx, Hpx - groundY);
   ctx.fillStyle = shade(En.ground, -0.15); ctx.fillRect(0, groundY, Wpx, Math.max(3, U*0.12));
   ctx.fillStyle = shade(En.ground, 0.3);
-  for (let i = 0; i < 60; i++) { const x = hash(i, 11)*Wpx, y = groundY + U*0.3 + hash(i, 12)*(Hpx - groundY); ctx.fillRect(x, y, U*0.16, U*0.08); }
+  const cell = U*0.9, goff = cam*U, c0 = Math.floor(goff/cell) - 1;
+  for (let i = c0; i < c0 + Math.ceil(Wpx/cell) + 2; i++) for (let r = 0; r < 3; r++) {
+    if (hash(i, r + 20) > 0.55) continue;
+    const x = i*cell + hash(i, r + 11)*cell - goff, y = groundY + U*0.3 + hash(i, r + 12)*(Hpx - groundY - U*0.4);
+    ctx.fillRect(x, y, U*0.16, U*0.08);
+  }
 }
 function shade(hex, k) {
   const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
@@ -975,8 +1010,8 @@ function shade(hex, k) {
 }
 function drawRocks() {
   const Kc = K();
-  for (const [x, y] of [[Kc.p, Kc.yp], [Kc.q, Kc.yq]]) {
-    if (y < 0.05) continue;
+  for (const [x, y] of [[Kc.p, Kc.yp], [Kc.q, Kc.yq], ...S.oldRocks]) {
+    if (y < 0.05 || sx(x + 0.6) < 0) continue;
     const x0 = sx(x - 0.6), w = 1.2*U, top = sy(y), h = groundY - top;
     ctx.fillStyle = '#6d6a7c'; ctx.fillRect(x0, top, w, h);
     ctx.fillStyle = '#8f8ca0'; ctx.fillRect(x0, top, w, Math.max(3, U*0.16));
@@ -1018,7 +1053,7 @@ function drawAxes() {
 }
 function drawClues() {
   const Kc = K(), fs = Math.max(10, Math.round(U*0.3));
-  if (['plan', 'qteJump', 'jump', 'move'].includes(S.mode)) {
+  if (['plan', 'qteJump', 'jump', 'move', 'pan'].includes(S.mode)) {
     for (const [x, y] of Kc.clues) {
       const px = sx(x), py = sy(y);
       const pulse = 1 + Math.sin(S.t*4)*0.12;
@@ -1118,7 +1153,11 @@ function drawFx() {
 }
 function frame() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawBg(); drawRocks(); drawAxes(); drawGoblin(); drawPlayer(); drawClues(); drawProjs(); drawQte(); drawFx();
+  drawBg(); drawRocks();
+  ctx.globalAlpha = S.axA; drawAxes(); ctx.globalAlpha = 1;
+  drawGoblin(); drawPlayer();
+  ctx.globalAlpha = S.axA; drawClues(); ctx.globalAlpha = 1;
+  drawProjs(); drawQte(); drawFx();
 }
 let lastT = performance.now();
 function loop(now) {
