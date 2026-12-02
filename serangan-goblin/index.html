@@ -25,11 +25,13 @@ body { font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
 header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .brand { font-family: var(--f-display); font-weight: 700; font-size: 26px; margin: 0; line-height: 1.1; }
 .brand span { color: var(--goblin); }
-.back { color: var(--muted); font-family: var(--f-display); text-decoration: none; font-size: 15px; }
-.back:hover { color: var(--sand); }
+.back { font-family: var(--f-display); font-weight: 700; font-size: 16px; color: var(--sand); text-decoration: none; background: var(--panel-2); border: 2px solid var(--line); padding: 8px 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.back:hover { border-color: var(--gold); }
+.brand small { font-size: 14px; font-weight: 500; color: var(--teal); margin-left: 4px; letter-spacing: 1px; text-transform: uppercase; }
 .opts { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
 .opts label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
-.opts input { accent-color: var(--gold); width: 16px; height: 16px; }
+.opts input { accent-color: var(--gold); width: 22px; height: 22px; }
+.opts label { min-height: 44px; }
 
 .stage-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 62vh; min-height: 240px; border: 3px solid #000; outline: 3px solid var(--line); background: #22343a; overflow: hidden; touch-action: manipulation; }
 canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
@@ -93,15 +95,13 @@ button { font: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
 .panel { background: var(--panel); border: 3px solid #000; outline: 3px solid var(--line); padding: 16px 18px; }
-.puzzle { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 18px 28px; }
-@media (max-width: 760px) { .puzzle { grid-template-columns: minmax(0, 1fr); } }
 .eyebrow { font-family: var(--f-display); font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--teal); margin: 0 0 2px; }
 .h3 { font-family: var(--f-display); font-size: 22px; margin: 0 0 8px; line-height: 1.2; }
 .form-tag { display: inline-block; font-family: var(--f-math); font-weight: 700; font-size: 15px; background: var(--ink); border: 2px solid var(--line); padding: 3px 10px; margin-bottom: 10px; }
 .clues { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
 .clues li { display: flex; gap: 10px; align-items: baseline; }
 .clues .dot { width: 10px; height: 10px; background: var(--gold); border: 2px solid #000; flex: none; transform: translateY(1px); }
-.clues .coord { font-family: var(--f-math); font-weight: 700; }
+.clues .coord { font-family: var(--f-math); font-weight: 700; white-space: nowrap; }
 .clues .what { color: var(--muted); }
 .hints { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .hints li { background: var(--panel-2); border-left: 4px solid var(--gold); padding: 6px 10px; font-size: 14px; }
@@ -113,7 +113,7 @@ label.field-label { display: block; font-family: var(--f-display); font-size: 16
 #fx:focus { outline: none; }
 .fx-row:focus-within { box-shadow: 0 0 0 3px var(--gold); }
 .keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.key { font-family: var(--f-math); font-weight: 700; font-size: 15px; min-width: 40px; padding: 5px 8px; background: var(--panel-2); color: var(--sand); border: 2px solid var(--line); }
+.key { font-family: var(--f-math); font-weight: 700; font-size: 16px; min-width: 0; min-height: 42px; padding: 4px 2px; background: var(--panel-2); color: var(--sand); border: 2px solid var(--line); }
 .key:hover { border-color: var(--muted); }
 .parse { font-size: 14px; min-height: 22px; margin: 8px 0 10px; color: var(--muted); }
 .parse.ok { color: var(--ok); } .parse.bad { color: #ffb09f; }
@@ -134,7 +134,6 @@ label.field-label { display: block; font-family: var(--f-display); font-size: 16
 .arrows [data-k="ArrowDown"] { grid-column: 2; grid-row: 2; }
 .arrows [data-k="ArrowRight"] { grid-column: 3; grid-row: 2; }
 .intro-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 6px; }
-@media (max-width: 680px) { .intro-grid { grid-template-columns: minmax(0, 1fr); } }
 .intro-grid div { border: 2px solid var(--line); padding: 10px 12px; background: var(--panel-2); }
 .intro-grid h4 { font-family: var(--f-display); font-size: 16px; margin: 0 0 4px; }
 .intro-grid p { margin: 0; font-size: 14px; color: var(--muted); }
@@ -145,20 +144,76 @@ table.jt { border-collapse: collapse; width: 100%; font-size: 14px; }
 .jt th, .jt td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .jt th { font-family: var(--f-display); font-weight: 500; color: var(--muted); }
 .jt td.fx { font-family: var(--f-math); font-weight: 700; white-space: nowrap; }
-footer { color: var(--muted); font-size: 13px; }
 .data-warn { background: #3a2220; border: 3px solid #000; outline: 3px solid var(--scarf); padding: 10px 14px; font-size: 14px; }
 .data-warn b { font-family: var(--f-display); color: #ffb09f; }
 .data-warn ul { margin: 4px 0 0; padding-left: 20px; }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } .bar i { transition: none; } }
+
+/* ===== Satu layar tanpa scroll (iPad & Mac) =====
+   .app mengisi tinggi layar. Arena mengambil sisa ruang; panel memakai tinggi seperlunya.
+   Lanskap: panel aksi (input, QTE, pilihan) di kolom kanan, info serangan dan petunjuk di bawah arena.
+   Potret: arena di atas, panel di bawahnya. */
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
+.app { box-sizing: border-box; height: 100vh; height: 100dvh; max-width: 1400px; margin: 0 auto;
+  padding: max(10px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px));
+  display: grid; gap: 10px 14px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  grid-template-rows: auto auto minmax(150px, 1fr) auto auto;
+  grid-template-areas: "head head" "warn warn" "stage stage" "a b" "c b"; }
+header { grid-area: head; gap: 6px 16px; justify-content: flex-start; }
+header .opts { margin-left: auto; }
+.stage-wrap { grid-area: stage; width: auto; aspect-ratio: auto; max-height: none; min-height: 0; min-width: 0; }
+.data-warn { grid-area: warn; max-height: 22vh; overflow: auto; }
+.puzzle { display: contents; }
+.pz-a { grid-area: a; } .pz-b { grid-area: b; } .pz-c { grid-area: c; }
+.side-panel { grid-column: 1 / -1; grid-row: 4 / span 2; }
+.panel { padding: 12px 14px; min-height: 0; overflow: auto; }
+.card { box-sizing: border-box; }
+.stage-wrap .card { max-height: 100%; overflow: auto; }
+#pzHints:empty::before { content: "Butuh bantuan? Tekan Petunjuk. Ada 3 petunjuk bertingkat untuk setiap serangan."; color: var(--muted); font-size: 14px; }
+.keys { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; }
+.field-sub { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+.parse { margin: 6px 0 4px; }
+.stage-legend { position: absolute; left: 8px; bottom: 8px; margin: 0; display: none; gap: 4px 12px; background: rgba(15,29,33,.82); border: 2px solid #000; padding: 3px 8px; font-size: 12px; color: var(--sand); pointer-events: none; max-width: calc(100% - 16px); }
+.app:has(#panelPlan:not([hidden])) .stage-legend { display: flex; }
+.qte-panel { align-content: center; }
+#jumpBtn { min-height: 88px; min-width: 220px; font-size: 30px; }
+.opts-grid .btn { min-height: 56px; }
+@media (orientation: landscape) and (min-width: 900px) {
+  .app { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr) clamp(330px, 32vw, 420px);
+    grid-template-rows: auto auto minmax(160px, 1fr) auto;
+    grid-template-areas: "head head head" "warn warn warn" "stage stage b" "a c b"; }
+  .side-panel { grid-column: 3; grid-row: 3 / span 2; }
+  .intro-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .ult-grid { grid-template-columns: minmax(0, 1fr); }
+  .opts-grid { width: 100%; }
+  .pz-a, .pz-c { max-height: 34vh; }
+  .stage-legend { left: auto; right: 8px; }
+}
+@media (max-width: 640px) {
+  html, body { overflow: auto; height: auto; } .app { height: auto; min-height: 100dvh; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "warn" "stage" "a" "b" "c"; grid-template-rows: auto auto auto auto auto auto; }
+  .side-panel { grid-row: auto; }
+  .stage-wrap { aspect-ratio: 4 / 3; }
+  .intro-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-height: 760px) and (orientation: landscape) {
+  .brand { font-size: 20px; } .back, .opts label { min-height: 38px; } .back { padding: 4px 10px; }
+  .h3 { font-size: 19px; margin-bottom: 4px; } .form-tag { margin-bottom: 6px; font-size: 14px; }
+  .clues { gap: 2px; } .hints li { padding: 4px 8px; font-size: 13.5px; }
+  .keys { margin-top: 6px; } .key { min-height: 38px; }
+  .intro-grid div { padding: 8px 10px; } .intro-grid p { font-size: 13px; }
+  .card { padding: 14px 16px; gap: 8px; } .card h2 { font-size: 22px; }
+}
+.modal .card { max-height: calc(100dvh - 32px); }
+.jt th, .jt td { padding: 4px 8px; }
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div>
-      <a class="back" href="../index.html">← Menu utama</a>
-      <h1 class="brand">Serangan <span>Goblin</span></h1>
-    </div>
+    <a class="back" href="../index.html" aria-label="Kembali ke pilihan level">◀ Level</a>
+    <h1 class="brand">Serangan <span>Goblin</span> <small id="levelBadge">Level 1</small></h1>
     <div class="opts">
       <label><input type="checkbox" id="relaxed"> Mode santai (waktu QTE lebih panjang)</label>
     </div>
@@ -172,30 +227,32 @@ footer { color: var(--muted); font-size: 13px; }
     <div class="overlay" id="overlay">
       <div class="card" id="ovCard"></div>
     </div>
+    <div class="legend stage-legend" aria-hidden="true"><span><i></i><em id="legendTxt" style="font-style:normal">lintasan lompatanmu</em></span><span><b></b>titik aman</span></div>
     <div class="toast" id="toast" hidden></div>
   </div>
 
   <div class="data-warn" id="dataWarn" hidden></div>
-  <section class="panel" id="panelIntro">
+  <section class="panel side-panel" id="panelIntro">
     <p class="eyebrow">Cara bertarung</p>
     <div class="intro-grid">
       <div><h4>1 · Hitung lompatan</h4><p>Goblin bersiap menembak. Titik-titik aman sudah ditandai. Tulis fungsi kuadrat yang melewati semua titik itu.</p></div>
-      <div><h4>2 · QTE lompat</h4><p>Tekan <b>Spasi</b> atau tombol LOMPAT tepat saat lingkaran emas menyentuh lingkaran putih.</p></div>
+      <div><h4>2 · QTE lompat</h4><p>Ketuk tombol <b>LOMPAT</b> (atau arena) tepat saat lingkaran emas menyentuh lingkaran putih.</p></div>
       <div><h4>3 · QTE tebas</h4><p>Lolos dari serangan? Balas! Jawab 4 soal bilangan negatif secepatnya. Tiap jawaban benar adalah satu tebasan.</p></div>
     </div>
   </section>
 
-  <section class="panel puzzle" id="panelPlan" hidden>
-    <div>
+  <!-- Panel rencana: tiga bagian; tata letaknya diatur grid .app (lihat CSS "Satu layar"). -->
+  <section class="puzzle" id="panelPlan" hidden>
+    <div class="panel pz-a">
       <p class="eyebrow" id="pzEyebrow">Serangan 1</p>
       <h3 class="h3" id="pzTitle">Hujan panah!</h3>
       <div class="form-tag" id="pzForm">y = a(x − h)² + k</div>
       <ul class="clues" id="pzClues"></ul>
-      <ul class="hints" id="pzHints"></ul>
     </div>
-    <div>
+    <div class="panel pz-c"><ul class="hints" id="pzHints"></ul></div>
+    <div class="panel pz-b">
       <label class="field-label" for="fx" id="fxLabel">Fungsi lintasan lompatanmu</label>
-      <div class="fx-row"><span class="prefix">y =</span><input id="fx" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="misal -(x-2)^2+4"></div>
+      <div class="fx-row"><span class="prefix">y =</span><input id="fx" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="misal -(x-2)^2+4"></div>
       <div class="keys" id="keys">
         <button class="key" type="button" data-k="x">x</button>
         <button class="key" type="button" data-k="^2">x²</button>
@@ -207,29 +264,29 @@ footer { color: var(--muted); font-size: 13px; }
         <button class="key" type="button" data-k="/">/</button>
       </div>
       <div class="parse" id="parse" aria-live="polite">Lintasanmu tergambar langsung di arena saat kamu mengetik.</div>
+      <p class="field-sub">Pecahan: <b>0,5</b> atau <b>1/2</b>. Pangkat: <b>^2</b> atau tombol x².</p>
       <div class="actions">
         <button class="btn" id="readyBtn" disabled>Siap melompat!</button>
         <button class="btn ghost" id="hintBtn">Petunjuk (3)</button>
       </div>
-      <div class="legend"><span><i></i><em id="legendTxt" style="font-style:normal">lintasan lompatanmu</em></span><span><b></b>titik aman</span></div>
       <div class="feedback" id="feedback" hidden aria-live="polite"></div>
     </div>
   </section>
 
-  <section class="panel qte-panel" id="panelJump" hidden>
+  <section class="panel side-panel qte-panel" id="panelJump" hidden>
     <p class="eyebrow" id="jumpEyebrow">QTE · Lompat</p>
-    <p>Tekan <b>Spasi</b>, <b>Enter</b>, atau tombol di bawah tepat saat lingkaran emas menyentuh lingkaran putih di sekitar petualang.</p>
+    <p>Ketuk tombol di bawah (atau arena) tepat saat lingkaran emas menyentuh lingkaran putih di sekitar petualang. Di Mac, Spasi juga bisa.</p>
     <button class="btn gold big" id="jumpBtn">LOMPAT!</button>
   </section>
 
-  <section class="panel qte-panel" id="panelAtk" hidden>
+  <section class="panel side-panel qte-panel" id="panelAtk" hidden>
     <p class="eyebrow" id="atkEyebrow">QTE · Tebas · soal 1 dari 4</p>
     <p class="qbox" style="box-shadow:none;border:0;padding:0;background:none"><span class="qtext" id="atkQ">−7 + 3 = ?</span></p>
     <div class="opts-grid" id="optGrid"></div>
-    <p class="qwhy" id="qWhy" aria-live="polite">Jawab sebelum garis waktu habis. Tombol 1–4 di papan ketik juga bisa.</p>
+    <p class="qwhy" id="qWhy" aria-live="polite">Ketuk jawabanmu sebelum garis waktu habis.</p>
   </section>
 
-  <section class="panel" id="panelUlt" hidden>
+  <section class="panel side-panel" id="panelUlt" hidden>
     <p class="eyebrow" style="color:#ff9a5a">Ultimate musuh</p>
     <h3 class="h3" id="ultTitle">Inferno sedang dirapal!</h3>
     <p id="ultText" style="margin:0"></p>
@@ -240,9 +297,8 @@ footer { color: var(--muted); font-size: 13px; }
     </div>
   </section>
 
-  <section class="panel" id="panelWait" hidden><p id="waitText" style="margin:0">…</p></section>
+  <section class="panel side-panel" id="panelWait" hidden><p id="waitText" style="margin:0">…</p></section>
 
-  <footer>Ketik pecahan dengan koma atau garis miring, misalnya <b>0,5</b> atau <b>1/2</b>. Pangkat ditulis <b>^2</b>. Koordinat berdesimal ditulis dengan titik koma, misalnya (0; 2,5).</footer>
 </div>
 
 <div class="modal" id="doneModal" role="dialog" aria-modal="true" aria-labelledby="doneTitle" hidden>
@@ -254,13 +310,22 @@ footer { color: var(--muted); font-size: 13px; }
     <div class="actions">
       <button class="btn" id="copyBtn">Salin catatan</button>
       <button class="btn ghost" id="againBtn">Main lagi</button>
-      <a class="btn ghost" href="../index.html" style="text-decoration:none">Menu utama</a>
+      <a class="btn ghost" href="../index.html" style="text-decoration:none">Pilihan level</a>
     </div>
     <textarea id="copyFallback" hidden readonly style="width:100%;min-height:120px;font-family:var(--f-math)"></textarea>
   </div>
 </div>
 
-<script src="musuh.js"></script>
+<!-- muat-musuh: ?level=N memuat musuh-levelN.js; tanpa parameter (atau level=1) memuat musuh.js -->
+<script>
+(function () {
+  var m = /[?&]level=(\d+)/.exec(location.search), n = m ? parseInt(m[1], 10) : 1;
+  window.LEVEL = n >= 1 ? n : 1;
+  var b = document.getElementById('levelBadge'); if (b) b.textContent = 'Level ' + window.LEVEL;
+  document.write('<script src="' + (window.LEVEL > 1 ? 'musuh-level' + window.LEVEL + '.js' : 'musuh.js') + '"><\/script>');
+})();
+</script>
+<!-- /muat-musuh -->
 <script>
 (() => {
 'use strict';
@@ -960,7 +1025,7 @@ function nextQ() {
   const A = S.atk;
   A.i++; A.t = 0; A.picked = null;
   if (A.i >= A.qs.length) return finishAttack();
-  $('qWhy').textContent = 'Jawab sebelum garis waktu habis. Tombol 1–4 di papan ketik juga bisa.';
+  $('qWhy').textContent = 'Ketuk jawabanmu sebelum garis waktu habis.';
   renderQ();
 }
 function finishAttack() {
@@ -1086,7 +1151,7 @@ function enemyDown() {
   toast(`${E().name} kalah!`);
   setTimeout(() => {
     const last = S.e === ENEMIES.length - 1;
-    if (last) try { localStorage.setItem('permainan.selesai.level1', '1'); } catch (e) { /* penyimpanan bisa diblokir; game tetap jalan */ }
+    if (last) try { localStorage.setItem('permainan.selesai.level' + (window.LEVEL || 1), '1'); } catch (e) { /* penyimpanan bisa diblokir; game tetap jalan */ }
     overlay(`<p class="eyebrow">Menang!</p><h2>${E().name} kabur ke hutan</h2>
       <p>${last ? 'Semua musuh sudah dikalahkan. Lihat catatan pertarunganmu.' : 'Tapi ada musuh lain yang menunggu di balik pepohonan…'}</p>
       <div><button class="btn" id="nextBtn">${last ? 'Lihat catatan' : 'Lanjut'}</button></div>`);

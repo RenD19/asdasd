@@ -17,6 +17,10 @@ Ada 3 petunjuk bertingkat per serangan, mode santai (waktu QTE lebih panjang), d
 
 Sprite (goblin, proyektil, aksi lompat/tebas petualang) dibuat dari skrip Python di folder proyek `musuh-goblin/` dan disematkan sebagai atlas base64 di `index.html`.
 
+## Level lain dengan mesin yang sama
+
+`index.html` memilih berkas musuh dari parameter URL: tanpa parameter (atau `?level=1`) memuat `musuh.js`, `?level=2` memuat `musuh-level2.js`, dan seterusnya. Formatnya sama persis dengan `musuh.js`. Saat musuh terakhir kalah, game menyimpan `permainan.selesai.level<N>` di localStorage agar layar pilihan level menandainya selesai. Daftarkan levelnya di `LEVELS` pada `index.html` root dengan tautan `serangan-goblin/index.html?level=N`.
+
 ## Menambah musuh baru
 
 Semua musuh ada di **`musuh.js`**. Untuk menambah musuh, salin satu blok `MUSUH.push({...})`, ubah isinya, lalu buka `index.html`. Berkas lain tidak perlu disentuh.
