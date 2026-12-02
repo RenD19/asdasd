@@ -484,6 +484,12 @@ function pilihKarakter(id, simpan = false) {
   HERO = KAR_LIST.find(k => k.id === id && !kunciKarakter(k)) || KAR_LIST.find(k => !kunciKarakter(k)) || KAR_LIST[0];
   SENJ = { ...SENJATA_DASAR, ...SENJATA[HERO.senjata || 'pedang'] };
   if (simpan) try { localStorage.setItem('permainan.karakter', HERO.id); } catch (e) { /* penyimpanan diblokir */ }
+  const c3 = document.getElementById('cara3'); if (!c3) return;
+  const H = SENJ.hindar;
+  c3.previousElementSibling.textContent = SENJ.jarak === 'jauh' ? `3 · QTE ${SENJ.kataSerang.toLowerCase()} + hindar` : '3 · QTE tebas';
+  c3.innerHTML = SENJ.jarak === 'jauh' && H
+    ? `Lolos dari serangan? Balas dari jauh! Jawab 4 soal hitung cepat bilangan bulat (tambah, kurang, kali, bagi). Tiap jawaban benar satu ${SENJ.kataSerang === 'Sihir' ? 'bola sihir' : 'anak panah'}. Lalu musuh membalas: jawab ${H.soal} soal lagi untuk <b>menghindar</b>. Salah atau telat berarti terkena.`
+    : 'Lolos dari serangan? Balas! Jawab 4 soal hitung cepat bilangan bulat (tambah, kurang, kali, bagi) secepatnya. Tiap jawaban benar adalah satu tebasan.';
 }
 pilihKarakter((/[?&]karakter=([^&]+)/.exec(location.search) || [])[1] || (() => { try { return localStorage.getItem('permainan.karakter'); } catch (e) { return null; } })());
 const jauh = () => SENJ.jarak === 'jauh';
@@ -978,7 +984,7 @@ function introLine(En) {
   if (En.attacks.some(k => k.ambush)) t += ' Terowongan yang tepat membuatmu muncul dari tanah dan langsung menyerang.';
   return t;
 }
-function resetBoss() { S.channel = null; S.ultDone = false; S.forced = false; S.stun = false; S.inferno = null; S.thrown = []; S.shots = []; S.frenzy = false; S.xbow = null; S.dodgeBonus = 0; S.lungeT = null; S.throes = null; S.giant = null; S.throesDone = false; setMirror(false); }
+function resetBoss() { S.channel = null; S.ultDone = false; S.forced = false; S.stun = false; S.inferno = null; S.thrown = []; S.shots = []; S.frenzy = false; S.xbow = null; S.dodgeBonus = 0; S.lungeT = null; S.throes = null; S.giant = null; S.throesDone = false; S.hop = null; setMirror(false); }
 /* Kamera cermin untuk serangan arah kiri: layar = camM·u + camT (u = posisi layar biasa).
    camM = −1 berarti dunia dicerminkan; label sumbu x menampilkan −x. */
 function setMirror(m) { S.mirror = m; S.camM = m ? -1 : 1; S.camT = m ? Wpx : 0; }
@@ -1272,6 +1278,9 @@ function beginSeq(kind = 'slash') {
   if (kind === 'rock') {
     qs = makeQuestions(En.ult.n, SOAL_BATU);
     lim = En.ult.t*(S.relaxed ? 1.8 : 1);
+  } else if (kind === 'dodge') {   // senjata jauh: hindari serangan balik musuh (soal hitung cepat yang sama)
+    qs = makeQuestions(SENJ.hindar.soal, soalQte());
+    lim = (Math.max(3, En.qTime) + (SENJ.tambahanWaktu || 0))*(S.relaxed ? 1.75 : 1);
   } else {
     qs = makeQuestions(4, soalQte());
     lim = (Math.max(3, En.qTime - (S.frenzy ? En.frenzy.qCut : 0)) + (SENJ.tambahanWaktu || 0))*(S.relaxed ? 1.75 : 1);
@@ -1280,7 +1289,8 @@ function beginSeq(kind = 'slash') {
     mult: kind === 'slash' && S.forced ? En.ult.mult : 1,
     regen: kind === 'slash' && En.regen && !S.stun && !S.channel && !S.frenzy ? En.regen : null };
   if (S.atk.regen) { S.gb.anim = 'channel'; toast(`${En.name} merapal ritual pemulihan! Patahkan ${S.atk.regen.need} segelnya.`); }
-  ui.qteSeq.hidden = false; ui.qteSeq.classList.toggle('atas', kind === 'slash' && jauh());
+  if (kind === 'dodge') bidik();
+  ui.qteSeq.hidden = false; ui.qteSeq.classList.toggle('atas', kind !== 'rock' && jauh());
   showPanel('atk');
   renderQ();
 }
@@ -1290,7 +1300,7 @@ function renderQ() {
   const hits = A.res.filter(Boolean).length;
   const seals = A.regen ? `<div class="seals">${Array.from({ length: A.regen.need }, (_, i) => `<i class="${i < hits ? 'broken' : ''}"></i>`).join('')}<span>${hits >= A.regen.need ? 'Ritual patah!' : 'segel pemulihan'}</span></div>` : '';
   ui.qteSeq.innerHTML = `<div class="qbox">${seals}<div class="pips">${pips}</div><div class="qtext">${q.text}</div><div class="timer"><i id="qtimer" style="width:${A.picked === null ? 100 : 0}%"></i></div></div>`;
-  const name = A.kind === 'rock' ? 'Lempar batu' : A.mult > 1 ? `${SENJ.kataSerang} ×${A.mult}` : SENJ.kataSerang;
+  const name = A.kind === 'rock' ? 'Lempar batu' : A.kind === 'dodge' ? 'Hindar serangan balik' : A.mult > 1 ? `${SENJ.kataSerang} ×${A.mult}` : SENJ.kataSerang;
   $('atkEyebrow').textContent = `QTE · ${name} · soal ${Math.min(A.i + 1, A.qs.length)} dari ${A.qs.length}`;
   $('atkQ').textContent = q.text;
   $('optGrid').innerHTML = q.opts.map((v, k) => {
@@ -1310,6 +1320,13 @@ function resolveKey(hit) {
   const A = S.atk, q = A.qs[A.i], gb = S.gb;
   if (A.picked === null) A.picked = -1;
   A.res.push(hit);
+  if (A.kind === 'dodge') {
+    tembakBalik(hit);
+    $('qWhy').textContent = hit ? 'Benar! Kamu melompat menghindar.' : `${A.picked === -1 ? 'Waktu habis' : 'Salah'}, kamu terkena. Jawabannya ${neg(q.ans)}. ${q.why}`;
+    renderQ();
+    A.pause = hit ? 0.9 : 3.2;
+    return;
+  }
   if (hit && A.kind === 'rock') {
     S.pl.anim = 'petualang_tebas'; S.pl.frame = 0; S.pl.ft = 0;
     S.thrown.push({ x0: S.pl.x + 0.3, y0: S.pl.y + 1.3, x1: GX + gb.off - 0.2, y1: 2.6*E().scale, t: 0, dur: 0.45 });
@@ -1344,14 +1361,17 @@ function menghindar(lama) { S.gb.dodge = { t: 0, lama: Math.max(0.35, lama) }; }
 function nextQ() {
   const A = S.atk;
   A.i++; A.t = 0; A.picked = null;
-  if (A.i >= A.qs.length) return finishAttack();
-  $('qWhy').textContent = 'Ketuk jawabanmu sebelum garis waktu habis.';
+  if (A.i >= A.qs.length || (A.kind === 'dodge' && S.hp <= 0)) return finishAttack();
+  if (A.kind === 'dodge') bidik();
+  $('qWhy').textContent = A.kind === 'dodge' ? 'Musuh membidik! Jawab benar untuk menghindar.' : 'Ketuk jawabanmu sebelum garis waktu habis.';
   renderQ();
 }
 function finishAttack() {
   const A = S.atk, Kc = K(), En = E();
   const hits = A.res.filter(Boolean).length;
   if (A.kind === 'rock') return finishRock(hits);
+  if (A.kind === 'dodge') return finishDodge(hits);
+  const pusing = S.stun;
   Kc.slashHits = Math.max(Kc.slashHits ?? 0, hits);
   S.qRight = (S.qRight || 0) + hits; S.qTotal = (S.qTotal || 0) + A.qs.length;
   // serangan balik: 6 dasar, +4 kombo 4/4, +4 lompatan sempurna
@@ -1377,10 +1397,64 @@ function finishAttack() {
     ui.qteSeq.hidden = true;
     if (S.ehp <= 0) return downOrThroes();
     if (S.forced) { S.forced = false; return inferno(nextAttack); }
-    if (En.frenzy && !S.frenzy && S.ehp <= En.frenzy.at*En.hp) return startFrenzy();
-    if (En.ult && !S.ultDone && S.ehp <= En.ult.at*En.hp) return startChannel();
-    nextAttack();
+    // senjata jauh: musuh membalas dan petualang harus menghindar. Tidak saat musuh pusing
+    // (lempar batu berhasil) atau sedang mengamuk (terjangan amukan sudah menjadi serangan baliknya).
+    if (jauh() && SENJ.hindar && !pusing && !S.frenzy) return startDodge();
+    lanjutGiliran();
   }, 900);
+}
+function lanjutGiliran() {
+  const En = E();
+  if (En.frenzy && !S.frenzy && S.ehp <= En.frenzy.at*En.hp) return startFrenzy();
+  if (En.ult && !S.ultDone && S.ehp <= En.ult.at*En.hp) return startChannel();
+  nextAttack();
+}
+
+/* Serangan balik musuh untuk senjata jauh (karakter.js: senjata.hindar). Musuh membidik dan
+   menembakkan proyektilnya sendiri satu per soal. Jawaban benar = petualang melompat dan
+   proyektil lewat di bawah kakinya; salah atau waktu habis = terkena. */
+const kerusakanBalik = () => Math.max(4, Math.round(E().dmg*(SENJ.hindar.kerusakan ?? 0.25)));
+function startDodge() {
+  const En = E();
+  S.mode = 'dodgeIntro'; bidik();
+  wait(`${En.name} membalas!`);
+  toast(`${En.name} membalas! Jawab ${SENJ.hindar.soal} soal cepat untuk menghindar (terkena −${kerusakanBalik()} tiap salah).`, 1500);
+  setTimeout(() => { if (S.mode === 'dodgeIntro') beginSeq('dodge'); }, 1500);
+}
+function bidik() {
+  const gb = S.gb;
+  gb.anim = K().anim; gb.frame = 0; gb.ft = 0; gb.hold = true;
+}
+function tembakBalik(hit) {
+  const gb = S.gb, En = E(), Kc = K(), pl = S.pl;
+  gb.hold = false; if (isAtk(gb.anim)) { gb.frame = 2; gb.ft = 0; }
+  const ti = 0.45, from = [En.muzzle[0] + gb.off, En.muzzle[1] + (gb.fly || 0)];
+  const p = aimSpec(Kc.aimType, from, pl.x, pl.y + 0.75, ti);
+  if (hit) {
+    S.hop = { t: 0, dur: 0.62, x0: pl.x, y0: pl.y };
+    S.floats.push({ wx: pl.x, wy: pl.y + 2.6, text: 'Menghindar!', t: 0, good: true });
+  } else {
+    const dmg = kerusakanBalik(), teks = S.atk.picked === -1 ? 'Waktu habis!' : 'Salah hitung!';
+    p.hitAt = ti; p.onHit = () => hitPlayer(dmg, `${teks} Serangan ${En.name} mengenaimu.`);
+  }
+  S.projs.push(p);
+}
+function finishDodge(hits) {
+  const A = S.atk, n = A.qs.length;
+  S.qRight = (S.qRight || 0) + hits; S.qTotal = (S.qTotal || 0) + n;
+  S.hindar = { benar: (S.hindar?.benar || 0) + hits, total: (S.hindar?.total || 0) + n };
+  if (hits === n && S.hp > 0) {
+    const b = SENJ.hindar.bonus || 0;
+    S.dodgeBonus += b;
+    S.floats.push({ wx: S.pl.x, wy: S.pl.y + 3.2, text: b ? `Hindaran sempurna! +${b} serangan berikutnya` : 'Hindaran sempurna!', t: 0, good: true });
+  }
+  S.gb.hold = false;
+  S.mode = 'atkEnd';
+  setTimeout(() => {
+    ui.qteSeq.hidden = true;
+    if (S.hp <= 0) return defeat();
+    lanjutGiliran();
+  }, 800);
 }
 function nextAttack() { S.a++; if (S.frenzy) return lunge(); panTo(K(), enterPlan); }
 /* Data terbang yang berlaku sekarang (fase amukan boleh punya ketinggian sendiri). */
@@ -1624,7 +1698,7 @@ function openDone() {
   S.mode = 'done';
   const R = rows();
   const first = R.filter(({ Kc }) => Kc.attempts === 1).length;
-  $('doneSummary').textContent = `Kamu menemukan ${R.length} lintasan aman. ${first} di antaranya tepat pada percobaan pertama. Soal hitung cepat: ${S.qRight || 0} dari ${S.qTotal || 0} benar.` + (S.throesLog ? ` ${S.throesLog.name}: ${S.throesLog.dodged} dari ${S.throesLog.n} terjangan terhindar.` : '');
+  $('doneSummary').textContent = `Kamu menemukan ${R.length} lintasan aman. ${first} di antaranya tepat pada percobaan pertama. Soal hitung cepat: ${S.qRight || 0} dari ${S.qTotal || 0} benar.` + (S.hindar ? ` Serangan balik terhindar: ${S.hindar.benar} dari ${S.hindar.total}.` : '') + (S.throesLog ? ` ${S.throesLog.name}: ${S.throesLog.dodged} dari ${S.throesLog.n} terjangan terhindar.` : '');
   $('doneTable').innerHTML = '<thead><tr><th>Serangan</th><th>Bentuk</th><th>Lintasanmu</th><th>Percobaan</th><th>Petunjuk</th><th>Lompat</th><th>Soal benar</th></tr></thead><tbody>' +
     R.map(({ En, Kc, i }) => `<tr><td>${En.name} ${Kc.label}</td><td>${FORMS[Kc.kind].name}</td><td class="fx">y = ${escapeHtml(Kc.answer)}</td><td>${Kc.attempts}</td><td>${Kc.hintsUsed}</td><td>${GRADE_TXT[Kc.jumpGrade] || '-'}</td><td>${Kc.slashHits ?? '-'}/4</td></tr>`).join('') + '</tbody>';
   $('doneModal').hidden = false;
@@ -1642,7 +1716,7 @@ $('copyBtn').addEventListener('click', () => {
 $('againBtn').addEventListener('click', () => {
   ENEMIES.forEach(En => [...En.attacks, ...(En.frenzy ? En.frenzy.attacks : [])].forEach(Kc => { Kc.attempts = 0; Kc.hintsUsed = 0; Kc.answer = null; Kc.jumpGrade = null; Kc.slashHits = null; }));
   $('doneModal').hidden = true; $('copyBtn').textContent = 'Salin catatan'; $('copyFallback').hidden = true;
-  S.e = 0; S.hp = 100; S.qRight = 0; S.qTotal = 0; introEnemy();
+  S.e = 0; S.hp = 100; S.qRight = 0; S.qTotal = 0; S.hindar = null; introEnemy();
 });
 
 /* ---------- Update ---------- */
@@ -1760,11 +1834,19 @@ function update(dt) {
     const chase = GX + S.gb.offT - 1.7;
     if (A.kind === 'slash' && !jauh() && Math.abs(chase - S.pl.x) > 0.01) S.pl.x += (chase - S.pl.x)*Math.min(1, dt*5);
   }
+  // lompatan menghindar serangan balik (senjata jauh)
+  if (S.hop) {
+    const H = S.hop; H.t += dt; const u = Math.min(1, H.t/H.dur);
+    pl.x = H.x0 - 0.35*Math.sin(u*Math.PI); pl.y = H.y0 + 1.7*Math.sin(u*Math.PI);
+    pl.anim = 'petualang_lompat'; pl.frame = u < 0.1 ? 0 : u < 0.5 ? 1 : 2; pl.face = 1;
+    if (u >= 1) { pl.x = H.x0; pl.y = H.y0; pl.anim = 'petualang_idle'; pl.frame = 0; S.hop = null; }
+  }
   // proyektil
   for (const p of S.projs) {
     p.t += dt;
     if (p.t < p.delay) continue;
     p.x += p.vx*dt; p.y += p.vy*dt;
+    if (p.onHit && p.t >= p.hitAt) { p.gone = true; const f = p.onHit; p.onHit = null; f(); }
   }
   S.projs = S.projs.filter(p => !p.gone && p.x > XMIN - 2 && p.x < XMAX + 2 && p.y > YMIN - 2 && p.y < YMAX + 3);
   // animasi
@@ -2531,7 +2613,7 @@ if (PRATINJAU) {
     pvReset(S.e); S.pl.x = K().q; S.pl.y = 0; renderHud();
     pvSetAns(benar ? 'benar' : 'salah');
     startAttack();
-    $('pvKey').textContent = `${HERO.nama} · ${SENJ.nama}: ${benar ? 'semua soal benar, serangan mengenai musuh' : 'semua soal salah, serangan tetap dilancarkan tapi musuh menghindar'}.`;
+    $('pvKey').textContent = `${HERO.nama} · ${SENJ.nama}: ${benar ? 'semua soal benar, serangan mengenai musuh' : 'semua soal salah, serangan tetap dilancarkan tapi musuh menghindar'}${jauh() && SENJ.hindar ? (benar ? ', lalu menghindari serangan balik' : ', lalu terkena serangan balik') : ''}.`;
   }
   function buildHero() {
     const kartu = KAR_LIST.map(k => `<button class="pv-hero" data-hero="${escapeHtml(k.id)}" aria-pressed="${k === HERO}"><img alt="" src="${spriteURL(k.sprite + '_idle', 0, 1)}"><span>${escapeHtml(k.nama || k.id)}<small>${escapeHtml(SENJATA[k.senjata || 'pedang'].nama || '')}${kunciKarakterAsli(k) ? ' · terkunci di game' : ''}</small></span></button>`).join('');
