@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="bersama/papan-pintar.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Petualangan Matematika</title>
 <meta name="description" content="Pilih level: kumpulan game pendidikan matematika berbahasa Indonesia tentang fungsi kuadrat.">
@@ -53,7 +54,7 @@ body { font-family: var(--f-body); font-size: 16px; line-height: 1.45; -webkit-t
 .levels li + li::before { content: ""; position: absolute; left: -18px; width: 18px; top: 50px; border-top: 4px dotted var(--line); }
 .levels li.done + li::before { border-top-color: var(--gold); }
 .lvl { flex: 1; min-width: 0; display: grid; grid-template-rows: auto auto 1fr auto; gap: 6px; padding: 12px; background: var(--panel-2); border: 3px solid var(--line); color: inherit; text-decoration: none; outline: none; position: relative; -webkit-tap-highlight-color: transparent; }
-a.lvl:hover, a.lvl:focus-visible, a.lvl.sel { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 9%, var(--panel-2)); }
+a.lvl:hover, a.lvl:focus-visible, a.lvl.sel { border-color: var(--gold); background: #2b3a2f; background: color-mix(in srgb, var(--gold) 9%, var(--panel-2)); }
 a.lvl:active { transform: translateY(2px); }
 .lvl .top { display: flex; align-items: center; gap: 10px; }
 .icon { width: 56px; height: 56px; border: 2px solid #000; image-rendering: pixelated; display: block; flex: none; }
@@ -117,7 +118,7 @@ a.lvl.sel .cursor, a.lvl:focus-visible .cursor { visibility: visible; animation:
 
   <div class="bottom">
     <span>Kemajuan tersimpan di perangkat ini.</span>
-    <span><a class="linkbtn" href="serangan-goblin/index.html?pratinjau=1" title="Untuk guru: picu tiap serangan, animasi, dan fase musuh">Pratinjau musuh</a> · <button class="linkbtn" id="resetBtn" type="button">Hapus kemajuan</button></span>
+    <span><a class="linkbtn" href="serangan-goblin/index.html?pratinjau=1" title="Untuk guru: picu tiap serangan, animasi, dan fase musuh">Pratinjau musuh</a> · <button class="linkbtn" id="resetBtn" type="button">Hapus kemajuan</button> · <span id="papanSetelan"></span></span>
   </div>
 </main>
 

@@ -13,6 +13,16 @@ Kumpulan game pendidikan matematika berbahasa Indonesia tentang fungsi kuadrat. 
 
 Semua layar dirancang muat satu layar tanpa scroll di iPad (tegak dan mendatar, Safari) dan Mac. Semua kontrol bisa diketuk; tombol papan ketik (Enter, Spasi) hanya jalan pintas tambahan di Mac. Game baru sebaiknya mengikuti pola yang sama: `.app` setinggi `100dvh`, arena mengisi sisa ruang, panel aksi di kolom kanan saat mendatar.
 
+## Smartboard kelas (panel interaktif Android)
+
+`bersama/papan-pintar.js` dimuat di `<head>` setiap halaman (`../bersama/papan-pintar.js` dari folder game). Di panel sentuh Android yang besar, misalnya Smartboard Merah Putih Hisense 75" (4K, Android 13), mode papan pintar aktif otomatis:
+
+- Lebar tata letak dipatok ke 1366 px CSS (pilihan: Normal 1600, Besar 1366, Sangat besar 1280), jadi tulisan dan tombol tidak mengecil di layar 4K. Cubit-zoom tak sengaja dimatikan.
+- Deretan tombol rumus (`#keys`) mendapat angka 0–9, ⌫, dan ⌨. Kolom `#fx`/`#fx0` tidak memunculkan papan ketik Android yang menutupi setengah layar; ⌨ membukanya bila perlu.
+- Menu tekan-tahan (salin/pilih teks) dimatikan di luar kolom isian.
+
+Di semua layar sentuh, tombol berwaktu (`#jumpBtn` atau elemen ber-`data-tekan-cepat`) bereaksi saat jari menyentuh, bukan saat diangkat. Mode bisa diatur lewat tautan **Papan pintar** di bawah layar pilihan level, atau URL `?papan=1`, `?papan=0`, `?papan=auto`, `?lebar=1280`. iPad dan Mac tidak terpengaruh. Game baru: muat skrip ini di `<head>` dan beri kolom rumus `data-papan-rumus` bila id-nya bukan `fx`.
+
 ## Kemajuan
 
 Saat level selesai, game menyimpan `localStorage['permainan.selesai.<id>']` (misalnya `tutorial`, `level1`). Layar pilihan level menandai level itu ✓ Selesai. Kemajuan tersimpan per perangkat dan bisa dihapus lewat tautan "Hapus kemajuan" di bawah layar level.
