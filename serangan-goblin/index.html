@@ -213,14 +213,14 @@ header .opts { margin-left: auto; }
 <div class="app">
   <header>
     <a class="back" href="../index.html" aria-label="Kembali ke pilihan level">◀ Level</a>
-    <h1 class="brand">Serangan <span>Goblin</span> <small id="levelBadge">Level 1</small></h1>
+    <h1 class="brand"><span id="brand1" style="color:inherit">Serangan</span> <span id="brand2">Goblin</span> <small id="levelBadge">Level 1</small></h1>
     <div class="opts">
       <label><input type="checkbox" id="relaxed"> Mode santai (waktu QTE lebih panjang)</label>
     </div>
   </header>
 
   <div class="stage-wrap" id="stageWrap">
-    <canvas id="cv" aria-label="Arena pertarungan: petualang di kiri, goblin di kanan, dengan sumbu koordinat"></canvas>
+    <canvas id="cv" aria-label="Arena pertarungan: petualang di kiri, musuh di kanan, dengan sumbu koordinat"></canvas>
     <div class="hud left"><span class="name">Petualang</span><div class="bar"><i id="hpP" style="width:100%"></i></div><span class="num" id="hpPn">100 / 100</span></div>
     <div class="hud right"><span class="name" id="enName">Goblin Pemanah</span><div class="bar"><i id="hpE" style="width:100%"></i></div><span class="num" id="hpEn"></span></div>
     <div class="qte-seq" id="qteSeq" hidden></div>
@@ -235,9 +235,9 @@ header .opts { margin-left: auto; }
   <section class="panel side-panel" id="panelIntro">
     <p class="eyebrow">Cara bertarung</p>
     <div class="intro-grid">
-      <div><h4>1 · Hitung lompatan</h4><p>Goblin bersiap menembak. Titik-titik aman sudah ditandai. Tulis fungsi kuadrat yang melewati semua titik itu.</p></div>
-      <div><h4>2 · QTE lompat</h4><p>Ketuk tombol <b>LOMPAT</b> (atau arena) tepat saat lingkaran emas menyentuh lingkaran putih.</p></div>
-      <div><h4>3 · QTE tebas</h4><p>Lolos dari serangan? Balas! Jawab 4 soal bilangan negatif secepatnya. Tiap jawaban benar adalah satu tebasan.</p></div>
+      <div><h4>1 · Hitung lompatan</h4><p id="cara1">Goblin bersiap menembak. Titik-titik aman sudah ditandai. Tulis fungsi kuadrat yang melewati semua titik itu.</p></div>
+      <div><h4>2 · QTE lompat</h4><p id="cara2">Ketuk tombol <b>LOMPAT</b> (atau arena) tepat saat lingkaran emas menyentuh lingkaran putih.</p></div>
+      <div><h4>3 · QTE tebas</h4><p id="cara3">Lolos dari serangan? Balas! Jawab 4 soal bilangan negatif secepatnya. Tiap jawaban benar adalah satu tebasan.</p></div>
     </div>
   </section>
 
@@ -303,7 +303,7 @@ header .opts { margin-left: auto; }
 
 <div class="modal" id="doneModal" role="dialog" aria-modal="true" aria-labelledby="doneTitle" hidden>
   <div class="card">
-    <p class="eyebrow">Hutan aman kembali</p>
+    <p class="eyebrow" id="doneEyebrow">Hutan aman kembali</p>
     <h2 id="doneTitle">Catatan Pertarungan</h2>
     <p id="doneSummary"></p>
     <div class="jtable-wrap"><table class="jt" id="doneTable"></table></div>
@@ -1753,12 +1753,21 @@ function loop(now) {
   if (img.complete && img.naturalWidth) { update(dt); frame(); }
   requestAnimationFrame(loop);
 }
+/* Teks per level: musuh-levelN.js boleh mengisi window.TEKS_LEVEL; yang kosong memakai teks Level 1. */
+const TEKS = { judul: ['Serangan', 'Goblin'], lokasi: 'Hutan Perbatasan', selesai: 'Hutan aman kembali', ...(window.TEKS_LEVEL || {}) };
+(function applyTeks() {
+  $('brand1').textContent = TEKS.judul[0]; $('brand2').textContent = TEKS.judul[1];
+  if (TEKS.warnaJudul) $('brand2').style.color = TEKS.warnaJudul;
+  document.title = TEKS.judul.join(' ') + (window.LEVEL > 1 ? ' · Level ' + window.LEVEL : '');
+  $('doneEyebrow').textContent = TEKS.selesai;
+  (TEKS.caraBertarung || []).forEach((t, i) => { const el = $('cara' + (i + 1)); if (el && t) el.innerHTML = t; });
+})();
 img.onload = () => {
   ENEMIES.forEach(enemySprite);
   renderWarn();
   if (!ENEMIES.length) { overlay('<h2>Belum ada musuh</h2><p>Tambahkan musuh di musuh.js. Lihat kotak peringatan di bawah arena.</p>'); return; }
   S.pl.x = K().p; S.pl.y = K().yp; renderHud();
-  overlay(`<p class="eyebrow">Hutan Perbatasan</p>
+  overlay(`<p class="eyebrow">${escapeHtml(TEKS.lokasi)}</p>
     <div class="portrait"><img alt="" src="${spriteURL('petualang_tebas', 1)}"><div><h2>${ENEMIES.length} musuh menghadang!</h2><p>${ENEMIES.map(e => e.name).join(', ').replace(/, ([^,]*)$/, ' dan $1')} menghadang. ${ENEMIES.some(e => e.attacks.some(k => k.dig)) ? 'Hindari serangan mereka dengan melompat atau menggali terowongan' : 'Satu-satunya cara menghindar adalah melompat'} mengikuti parabola yang tepat.</p></div></div>
     <div><button class="btn" id="startBtn">Mulai</button></div>`);
   $('startBtn').addEventListener('click', () => { ui.overlay.hidden = true; introEnemy(); });

@@ -66,4 +66,6 @@ MUSUH.push({
 
 `musuh-level2.js` berisi Prajurit Kobold (cakar), Pemanah Kobold (busur silang), dan bos Raja Kobold (keduanya, hujan baut, Lolongan Kawanan). Sprite: `sprite/kobold-*.png`, dibuat dari skrip di folder proyek `musuh-kobold/`.
 
+**Teks per level.** Berkas `musuh-levelN.js` boleh mengisi `window.TEKS_LEVEL = { judul: ['Sarang', 'Kobold'], warnaJudul, lokasi, selesai, caraBertarung: ['...', null, null] }`. Yang tidak diisi (atau `null`) memakai teks Level 1.
+
 **Sprite sendiri.** Gambar PNG, satu baris per animasi (diam, serang, kena, dan opsional `merapal`), kotak 32×32, menghadap **kiri**. Contohnya `sprite/goblin-pemburu.png`. Musuh contoh "Goblin Pemburu" sudah ada di akhir `musuh.js` dengan `aktif: false`; ganti menjadi `true` untuk mencobanya. Catatan: kalau `index.html` dibuka langsung dari berkas lokal, sebagian browser menolak gambar potret di kartu pengenalan, tetapi sprite di arena tetap tampil.

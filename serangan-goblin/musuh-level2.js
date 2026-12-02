@@ -11,6 +11,19 @@
    ===================================================================== */
 window.MUSUH = [];
 
+/* Teks khusus Level 2 (judul, lokasi, panduan "Cara bertarung"). Yang tidak diisi memakai teks Level 1. */
+window.TEKS_LEVEL = {
+  judul: ['Sarang', 'Kobold'],
+  warnaJudul: '#e0a060',
+  lokasi: 'Gua Sarang Kobold',
+  selesai: 'Sarang kobold takluk',
+  caraBertarung: [
+    'Kobold bersiap menyerang. Cakar menyapu rendah, baut terbang setinggi kepala. Tulis fungsi kuadrat yang melewati semua titik aman.',
+    null,
+    null,
+  ],
+};
+
 MUSUH.push({
   id: 'kobold-prajurit',
   nama: 'Prajurit Kobold',
