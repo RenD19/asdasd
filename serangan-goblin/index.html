@@ -305,6 +305,89 @@ body.pratinjau .pz-b .feedback { flex: 1 1 100%; margin-top: 0; }
   body.pratinjau .pv-panel, body.pratinjau .side-panel, body.pratinjau .pz-b { max-height: none; }
   .pv-atks { grid-template-columns: minmax(0, 1fr); }
 }
+/* Layar sempit: toast satu baris di bawah HUD. (Aturan .toast bawaan di atas memberi top 48px
+   sementara aturan ≤600 px memberi bottom 8px, sehingga toast dulu meregang menutupi arena.) */
+@media (max-width: 600px) { .stage-wrap .toast { top: 34px; bottom: auto; } }
+/* ===== Pratinjau di ponsel (misalnya vivo Y21: 360×800 CSS px, Chrome Android) =====
+   Satu layar tanpa gulir halaman, jadi arena tetap terlihat saat tombol pratinjau diketuk;
+   panel pratinjau dan panel game menggulir sendiri. Hanya berlaku di layar ≤640 px atau
+   lanskap pendek (≤500 px), jadi mode papan pintar (viewport ≥1280 px) tidak terkena. */
+@media (max-width: 640px), (orientation: landscape) and (max-height: 500px) {
+  html.pratinjau, html.pratinjau body { height: 100%; overflow: hidden; }
+  body.pratinjau .app { height: 100vh; height: 100dvh; min-height: 0; gap: 6px 8px;
+    padding: max(6px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(6px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
+  /* Kepala ringkas: ◀ Level · LEVEL N · PRATINJAU · Santai (nama musuh sudah ada di panel). */
+  body.pratinjau button, body.pratinjau select, body.pratinjau label { -webkit-tap-highlight-color: transparent; }
+  body.pratinjau header { flex-wrap: nowrap; gap: 8px; min-width: 0; }
+  body.pratinjau .back { min-height: 38px; padding: 2px 10px; font-size: 14px; flex: none; }
+  body.pratinjau .brand { flex: 1 1 auto; min-width: 0; font-size: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.pratinjau .brand small { font-size: 11.5px; margin: 0; letter-spacing: .5px; }
+  body.pratinjau .pv-top .eyebrow { display: none; }
+  body.pratinjau .pv-top { gap: 0 12px; }
+  body.pratinjau .opts { flex: none; font-size: 13px; }
+  body.pratinjau .opts label { min-height: 38px; }
+  body.pratinjau .opt-ket { display: none; }
+  /* Panel game (rencana, QTE, ultimate, pesan) satu area "b" dan tinggi dibatasi. */
+  body.pratinjau .side-panel, body.pratinjau .pz-b { grid-area: b; padding: 8px 10px; overflow: auto; overscroll-behavior: contain; }
+  body.pratinjau #panelWait { font-size: 14px; padding: 6px 10px; }
+  body.pratinjau .qte-panel { gap: 6px; }
+  body.pratinjau .qte-panel > p:not(.eyebrow):not(.qbox) { display: none; }
+  body.pratinjau .qbox .qtext { font-size: 20px; }
+  body.pratinjau #jumpBtn { min-height: 52px; min-width: 0; width: min(100%, 320px); font-size: 24px; padding: 6px 12px; }
+  body.pratinjau .opts-grid { width: 100%; gap: 6px; }
+  body.pratinjau .opts-grid .btn { min-height: 44px; padding: 4px 8px; font-size: 19px; }
+  body.pratinjau .ult-grid { grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  body.pratinjau .ult-grid .btn { padding: 8px 10px; font-size: 15px; }
+  body.pratinjau .ult-grid .btn span { font-size: 12.5px; }
+  body.pratinjau .pz-b .fx-row { flex-basis: 200px; }
+  body.pratinjau .pz-b .btn { font-size: 15px; padding: 6px 12px; min-height: 44px; }
+  body.pratinjau #panelUlt .h3 { font-size: 16px; margin-bottom: 2px; }
+  body.pratinjau #ultText { font-size: 13.5px; line-height: 1.35; }
+  body.pratinjau .feedback { padding: 6px 8px; font-size: 14px; }
+  /* Panel pratinjau: menggulir sendiri, kontrol setinggi ≥40 px untuk jari. */
+  body.pratinjau .pv-panel { grid-area: pv; max-height: none; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 8px 10px; gap: 6px; }
+  body.pratinjau .pv-top label { min-height: 40px; }
+  body.pratinjau .pv-top input { width: 22px; height: 22px; }
+  body.pratinjau .pv-top select, body.pratinjau .pv-sel { min-height: 40px; }
+  body.pratinjau .pv-tabs { position: sticky; top: -8px; z-index: 1; background: var(--panel); }
+  body.pratinjau .pv-tab { flex: 1 1 auto; min-height: 42px; padding: 4px 6px; white-space: nowrap; }
+  body.pratinjau .pv-atks { grid-template-columns: minmax(0, 1fr); }
+  body.pratinjau .pv-atk { flex-wrap: wrap; padding: 4px 4px 4px 8px; }
+  body.pratinjau .pv-atk .t { flex: 1 1 150px; }
+  body.pratinjau .pv-atk .t b, body.pratinjau .pv-atk .t small { white-space: normal; }
+  body.pratinjau .pv-atk .b { flex: 1 1 auto; justify-content: flex-end; }
+  body.pratinjau .pv-atk .b .pv-btn { flex: 1 1 0; max-width: 92px; }
+  body.pratinjau .pv-btn { min-height: 40px; padding: 2px 10px; }
+  body.pratinjau .pv-chips { gap: 6px; }
+  body.pratinjau .pv-hero { min-height: 48px; }
+  body.pratinjau .pv-key { font-size: 12.5px; }
+  body.pratinjau .stage-wrap .card { padding: 10px 12px; gap: 6px; }
+  body.pratinjau .stage-wrap .card h2 { font-size: 19px; }
+  body.pratinjau .stage-wrap .card .portrait img { width: 56px; height: 56px; }
+}
+/* Potret ponsel: kepala, arena 4:3, panel game, lalu panel pratinjau mengisi sisa layar. */
+@media (max-width: 640px) {
+  body.pratinjau .app { grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, auto) minmax(150px, 1fr);
+    grid-template-areas: "head" "warn" "stage" "b" "pv"; }
+  body.pratinjau .stage-wrap { aspect-ratio: 4 / 3; max-height: 40dvh; min-height: 180px; }
+  body.pratinjau .side-panel, body.pratinjau .pz-b { max-height: 30dvh; }
+  body.pratinjau .data-warn { max-height: 14dvh; }
+}
+/* Lanskap ponsel: arena setinggi layar di kiri; kolom kanan berisi kepala, panel game, panel pratinjau. */
+@media (orientation: landscape) and (max-height: 500px) {
+  body.pratinjau .app { grid-template-columns: minmax(0, 1fr) clamp(270px, 42vw, 400px);
+    grid-template-rows: auto auto minmax(0, auto) minmax(0, 1fr);
+    grid-template-areas: "stage head" "stage warn" "stage b" "stage pv"; }
+  body.pratinjau .stage-wrap { aspect-ratio: auto; max-height: none; min-height: 0; }
+  body.pratinjau .side-panel, body.pratinjau .pz-b { max-height: 52dvh; }
+  body.pratinjau .data-warn { max-height: 20dvh; }
+  body.pratinjau .opts-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  body.pratinjau .opts-grid .btn small { display: none; }
+  /* Pesan status hanya saat aksi berjalan; saat diam keterangan yang sama ada di bawah panel pratinjau. */
+  body.pratinjau .app:has(.pv-panel:not(.busy)) #panelWait { display: none; }
+  body.pratinjau .pv-top label { min-height: 36px; }
+}
 </style>
 </head>
 <body>
@@ -313,7 +396,7 @@ body.pratinjau .pz-b .feedback { flex: 1 1 100%; margin-top: 0; }
     <a class="back" href="../index.html" aria-label="Kembali ke pilihan level">◀ Level</a>
     <h1 class="brand"><span id="brand1" style="color:inherit">Serangan</span> <span id="brand2">Goblin</span> <small id="levelBadge">Level 1</small></h1>
     <div class="opts">
-      <label><input type="checkbox" id="relaxed"> Mode santai (waktu QTE lebih panjang)</label>
+      <label><input type="checkbox" id="relaxed"> Mode santai<span class="opt-ket"> (waktu QTE lebih panjang)</span></label>
     </div>
   </header>
 
@@ -869,6 +952,7 @@ for (const n of ['fillText', 'strokeText']) {
     o.call(this, t, 0, 0, ...r); this.restore();
   };
 }
+const SENTUH = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);   // layar sentuh: label QTE "KETUK!"
 const img = new Image(); img.src = ATLAS;
 let Wpx = 800, Hpx = 450, U = 40, groundY = 380, originX = 100, dpr = 1;
 const XMIN = -1.8, XMAX = 10.6, YMIN = -1.3, YMAX = 7.9;
@@ -2344,7 +2428,7 @@ function drawQte() {
   ctx.strokeStyle = '#e8c040'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(cx, cy, Math.max(4, r), 0, Math.PI*2); ctx.stroke();
   ctx.font = `700 ${Math.round(U*0.42)}px "Pixelify Sans", monospace`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 4; ctx.strokeStyle = '#0f1d21';
-  const lbl = S.mode === 'lunge' ? 'HINDAR!' : 'SPASI!';
+  const lbl = S.mode === 'lunge' ? 'HINDAR!' : SENTUH ? 'KETUK!' : 'SPASI!';
   ctx.strokeText(lbl, cx, cy - R0 - U*0.9); ctx.fillStyle = '#e8c040'; ctx.fillText(lbl, cx, cy - R0 - U*0.9);
 }
 function drawGiant() {
@@ -2656,7 +2740,7 @@ if (PRATINJAU) {
   }
 
   function pvInit() {
-    document.body.classList.add('pratinjau');
+    document.body.classList.add('pratinjau'); document.documentElement.classList.add('pratinjau');
     $('panelPv').hidden = false;
     $('levelBadge').textContent = `Level ${window.LEVEL || 1} · Pratinjau`;
     document.querySelector('.back').href = '../index.html';
