@@ -21,7 +21,7 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 - **Kelas jauh** (busur/tongkat, terbuka setelah Griffin): **QTE hindar** 3 soal → **tulis fungsi** lintasan proyektil dari tangan (x₀, y₀ + 1) ke sasaran (akar di kaki musuh darat, atau titik indikator musuh terbang) → QTE tembak. Saat bos memakai skill area, kelas jauh menggali seperti pedang lalu serangan kejutan (PR #28).
 - **QTE hitung cepat:** bilangan negatif, satu soal per operasi + − × :, angka naik per level (L1 × sampai 5, L2 sampai 9, L3 sampai 12). Sengaja bukan soal kuadrat.
 - **Dukungan:** 3 petunjuk bertahap per serangan (petunjuk 1 memuat kalimat ide kunci), kartu "Ide kunci level ini", umpan balik meleset (nilai fungsi di x sasaran, arah musuh menghindar), mode santai, pratinjau guru `?pratinjau=1`.
-- **Hukuman:** ritual pemulihan bos (pedang), bos reset penuh bila pemain tumbang. Evaluasi monster menilai ini terlalu menghukum siswa yang 2/4 benar (belum diubah).
+- **Hukuman:** ritual pemulihan bos (pedang) **bertingkat**: tiap jawaban benar mengurangi pemulihan (Kepala Goblin 0/1/2 benar = +12/+8/+4, 3 benar patah). **Checkpoint bos** tiap level di 50% (Raja Kobold dan Griffin: awal amukan/mengudara; Kepala Goblin: 50% nyawa); tumbang sebelum checkpoint tetap reset penuh, musuh biasa reset penuh.
 
 ## Dimensi yang dinilai
 
@@ -99,6 +99,23 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-03 · Ritual pemulihan bertingkat + checkpoint bos tiap level
+
+**Perubahan:** (1) ritual pemulihan bos tidak lagi "semua atau tidak sama sekali": pulih = jumlah × (3 − benar)/3, segel menampilkan "pulih +N". (2) Checkpoint bos: Raja Kobold dan Griffin di awal amukan/mengudara (50%), Kepala Goblin di 50% nyawa; penanda emas di bar nyawa, toast "Checkpoint!" saat tercapai, layar tumbang menyebut nyawa bos saat lanjut. Saran dari dok Evaluasi Skill Monster (prioritas 1). Bacaan checkpoint Kepala Goblin (tidak punya fase) = 50% nyawa.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Netral: soal fungsi dan QTE tidak berubah. | Tidak ada soal/lintasan yang diubah. | ✅ |
+| Beban kognitif | Sama: hanya satu angka baru di segel ("pulih +N"). | Teks segel muat di 360×670 dan 1366×768 (tangkapan layar). Apakah siswa membaca angkanya: belum diamati. | ⚠️ |
+| QTE | Setiap jawaban benar kini berarti (dulu benar ke-1 dan ke-2 tidak mengurangi pemulihan). | Diuji Kepala Goblin: 0/1/2/3 benar → pulih +12/+8/+4/0, angka segel turun tiap jawaban benar. | ✅ |
+| Motivasi/alur | Naik: siswa 2/4 maju ±14 bersih per giliran (dulu 6); Kepala Goblin dari ±25 giliran jadi ±11. Kesalahan setelah checkpoint hanya mengulang separuh bos. | Hitungan mesin (6/benar + 6 serangan balik − pulih, tanpa Inferno): 1/4 benar 0 → 4 bersih, 2/4 6 → 14, 3/4 tetap 24. Tumbang setelah checkpoint: Kepala Goblin lanjut 75/150, Raja Kobold 80/160 dan Griffin 90/180 di awal amukan/mengudara (playthrough otomatis). Rasa adil: belum diamati. | ⚠️ |
+| Siswa lemah vs kuat | Lemah terbantu paling besar (dulu 1/4 benar tidak pernah bisa mengalahkan bos). Kuat hampir tidak berubah (3/4 tetap mematahkan ritual). | Sesuai hitungan di atas. Data kelas belum ada. | ⏳ |
+| Perangkat | Tidak berubah selain teks segel dan penanda 3 px di bar nyawa. | Tangkapan layar 360×670 dan 1366×768: segel dan penanda terlihat, tidak ada error konsol. | ✅ |
+
+**Risiko yang perlu dipantau:** bos terasa terlalu mudah sehingga hitung cepat bilangan negatif tidak dilatih cukup lama; siswa sengaja tumbang setelah checkpoint untuk memulihkan nyawa penuh; checkpoint Kepala Goblin membuat Inferno muncul dua kali.
+**Cara mengukur berikutnya:** saat uji kelas, catat jumlah giliran sampai bos L1 kalah dan berapa siswa yang menyelesaikan bos dalam satu pertemuan (bandingkan dengan target ±10 giliran); hitung berapa kali siswa tumbang setelah checkpoint.
+**Pelajaran untuk kerangka:** hitungan kerusakan per giliran (benar 0–4) adalah ukuran cepat tanpa siswa untuk setiap perubahan hukuman; pakai lagi untuk perubahan nyawa bos.
+
 ### 2026-12-03 · PR #28 · Kelas jauh menggali saat skill area bos (retrospektif)
 
 **Perubahan:** saat bos memakai serangan area (`jenis: 'gali'`: Dukun, Kepala Goblin, Raja Kobold, Gargoyle, Griffin), pemanah/penyihir tidak lagi membidik, tetapi menggali terowongan seperti pedang (fungsi terowongan + QTE gali), lalu muncul dengan serangan kejutan dan menembak dengan 4 soal QTE serang.
@@ -122,4 +139,5 @@ Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset ·
 
 - Perubahan alur yang mengganti isi panel tetap perlu cek perangkat (vivo Y21 dan Smartboard). *(PR #28)*
 - Evaluasi monster (2026-12-02): lintasan kembar dan a ≈ −0,5 di semua musuh membuat matematika tidak naik level; selalu cek koefisien saat menambah soal.
-- Kesalahan yang mahal (reset bos penuh, ritual) paling berisiko bagi siswa lemah; setiap perubahan yang menambah hukuman perlu jalan keluar.
+- Kesalahan yang mahal (reset bos penuh, ritual) paling berisiko bagi siswa lemah; setiap perubahan yang menambah hukuman perlu jalan keluar. Ritual bertingkat dan checkpoint bos sudah diterapkan (2026-12-03).
+- Untuk perubahan hukuman/nyawa: hitung kerusakan bersih per giliran untuk 0–4 jawaban benar sebelum dan sesudah. *(ritual bertingkat)*

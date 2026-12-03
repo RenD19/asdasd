@@ -42,6 +42,9 @@ canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; 
 .bar { height: 12px; border: 2px solid #000; background: #3a1f22; box-shadow: 0 0 0 2px rgba(241,227,198,.35); }
 .bar i { display: block; height: 100%; background: var(--ok); transition: width .35s steps(8); }
 .hud.right .bar i { background: var(--scarf); margin-left: auto; }
+.bar { position: relative; }
+.bar .ckpt { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; background: #f1e3c6; box-shadow: 0 0 0 1px #000; pointer-events: none; }
+.bar .ckpt.on { background: #ffd34d; }
 .hud .num { font-family: var(--f-math); font-size: 12px; text-shadow: 1px 1px 0 #000; }
 @media (max-width: 600px) {
   .stage-wrap { aspect-ratio: 4 / 3; }
@@ -403,7 +406,7 @@ body.pratinjau .pz-b .feedback { flex: 1 1 100%; margin-top: 0; }
   <div class="stage-wrap" id="stageWrap">
     <canvas id="cv" aria-label="Arena pertarungan: petualang di kiri, musuh di kanan, dengan sumbu koordinat"></canvas>
     <div class="hud left"><span class="name">Petualang</span><div class="bar"><i id="hpP" style="width:100%"></i></div><span class="num" id="hpPn">100 / 100</span></div>
-    <div class="hud right"><span class="name" id="enName">Goblin Pemanah</span><div class="bar"><i id="hpE" style="width:100%"></i></div><span class="num" id="hpEn"></span></div>
+    <div class="hud right"><span class="name" id="enName">Goblin Pemanah</span><div class="bar"><i id="hpE" style="width:100%"></i><b class="ckpt" id="ckptE" hidden title="Checkpoint"></b></div><span class="num" id="hpEn"></span></div>
     <div class="qte-seq" id="qteSeq" hidden></div>
     <div class="overlay" id="overlay">
       <div class="card" id="ovCard"></div>
@@ -1020,7 +1023,18 @@ function renderHud() {
   $('enName').textContent = E().name;
   $('hpE').style.width = Math.max(0, S.ehp/E().hp*100) + '%';
   $('hpEn').textContent = S.throes ? `${E().throes.name}!` : `${Math.max(0, S.ehp)} / ${E().hp}`;
+  const cf = ckptFrac(E()), mk = $('ckptE');
+  if (mk) { mk.hidden = !cf; if (cf) { mk.style.left = (1 - cf)*100 + '%'; mk.classList.toggle('on', !!S.ckpt); } }
+  if (cf && !S.ckpt && S.ehp > 0 && S.ehp <= cf*E().hp) {
+    S.ckpt = true; if (mk) mk.classList.add('on');
+    if (!PRATINJAU_K) setTimeout(() => toast(`Checkpoint! Kalau tumbang, ${E().name} mulai lagi dari ${Math.round(cf*100)}% nyawa.`, 2800), 1200);
+  }
 }
+/* Checkpoint bos tiap level (evaluasi monster): bos dengan fase amukan/mengudara → ambang fase itu;
+   bos tanpa fase (Kepala Goblin, punya ultimate) → 50% nyawa. Musuh biasa tidak punya checkpoint. */
+function ckptFrac(En) { return En.frenzy ? En.frenzy.at : En.ult ? 0.5 : 0; }
+/* Ritual bertingkat: pulih sebanding segel yang belum patah, mis. Kepala Goblin (+12, 3 segel): 2 benar +4, 1 benar +8, 0 benar +12. */
+function healRitual(R, hits) { return hits >= R.need ? 0 : Math.round(R.amount*(R.need - hits)/R.need); }
 /* Sprite musuh: bawaan (baris di atlas) atau gambar sendiri dari musuh.js */
 const ANIM_KEY = { idle: 'diam', serang: 'serang', serang2: 'serang2', kena: 'kena', channel: 'merapal' };
 const FRENZY_KEY = { idle: 'diam', serang: 'serang', serang2: 'serang', kena: 'kena', channel: 'diam', terjang: 'terjang', buang: 'buang' };
@@ -1077,7 +1091,8 @@ function introLine(En) {
   let t = dig && jump ? `Serangan biasanya dihindari dengan melompat (parabola terbuka ke bawah). Serangan areanya ${area}, jadi kamu harus menggali terowongan (parabola terbuka ke atas).`
         : dig ? `Serangannya ${area}, jadi kamu harus menggali terowongan mengikuti parabola terbuka ke atas.`
         : 'Setiap serangannya hanya punya satu lintasan aman. Hitung parabolanya, lompat tepat waktu, lalu balas dengan tebasan.';
-  if (En.regen) t += ` Saat kamu menyerang, ia merapal ritual pemulihan (+${En.regen.amount} nyawa). Jawab benar minimal ${En.regen.need} soal untuk mematahkannya.`;
+  if (En.regen) t += ` Saat kamu menyerang, ia merapal ritual pemulihan (sampai +${En.regen.amount} nyawa). Setiap jawaban benar mematahkan satu segel dan mengurangi pemulihannya; patahkan ${En.regen.need} segel untuk menggagalkannya.`;
+  if (ckptFrac(En)) t += ` Ada checkpoint di ${Math.round(ckptFrac(En)*100)}% nyawanya: kalau kamu tumbang setelah itu, pertarungan berlanjut dari sana.`;
   if (En.ult) t += ` Hati-hati: saat nyawanya tinggal ${Math.round(En.ult.at*100)}%, ia merapal ${En.ult.name}.`;
   if (En.fly.h > 0.05) t += En.fly.cliff ? ' Ia berjaga di atas tebing, jadi serangannya datang miring dari atas.' : ' Ia terbang, jadi serangannya datang miring dari atas: jaga lompatanmu tetap rendah di bawah lintasan proyektil.';
   if (En.frenzy) t += ` Saat nyawanya tinggal ${Math.round(En.frenzy.at*100)}%, ia masuk mode ${En.frenzy.name.toLowerCase()} dan ${En.frenzy.verb} ke arahmu. Hindari dengan QTE; kamu akan mendarat di titik pijak baru.`;
@@ -1102,7 +1117,7 @@ function flipWorld() {
 }
 function introEnemy() {
   resetBoss();
-  S.mode = 'introEnemy'; S.ehp = E().hp; S.a = 0; S.gb.dead = 0; S.gb.anim = 'idle'; S.gb.off = S.gb.offT = 0; S.oldRocks = []; S.scrollX = 0;
+  S.mode = 'introEnemy'; S.ehp = E().hp; S.a = 0; S.ckpt = false; S.gb.dead = 0; S.gb.anim = 'idle'; S.gb.off = S.gb.offT = 0; S.oldRocks = []; S.scrollX = 0;
   S.pl.x = K().p; S.pl.y = K().yp; S.projs = [];
   renderHud();
   overlay(`<p class="eyebrow">Musuh ${S.e + 1} dari ${ENEMIES.length}</p>
@@ -1407,7 +1422,7 @@ function renderQ() {
   const A = S.atk, q = A.qs[Math.min(A.i, A.qs.length - 1)];
   const pips = A.qs.map((_, i) => `<i class="${i < A.res.length ? (A.res[i] ? 'hit' : 'miss') : i === A.i ? 'now' : ''}"></i>`).join('');
   const hits = A.res.filter(Boolean).length;
-  const seals = A.regen ? `<div class="seals">${Array.from({ length: A.regen.need }, (_, i) => `<i class="${i < hits ? 'broken' : ''}"></i>`).join('')}<span>${hits >= A.regen.need ? 'Ritual patah!' : 'segel pemulihan'}</span></div>` : '';
+  const seals = A.regen ? `<div class="seals">${Array.from({ length: A.regen.need }, (_, i) => `<i class="${i < hits ? 'broken' : ''}"></i>`).join('')}<span>${hits >= A.regen.need ? 'Ritual patah!' : `ritual · pulih +${healRitual(A.regen, hits)}`}</span></div>` : '';
   ui.qteSeq.innerHTML = `<div class="qbox">${seals}<div class="pips">${pips}</div><div class="qtext">${q.text}</div><div class="timer"><i id="qtimer" style="width:${A.picked === null ? 100 : 0}%"></i></div></div>`;
   const name = A.kind === 'rock' ? 'Lempar batu' : A.kind === 'dodge' ? 'Hindar serangan balik' : A.mult > 1 ? `${SENJ.kataSerang} ×${A.mult}` : SENJ.kataSerang;
   $('atkEyebrow').textContent = `QTE · ${name} · soal ${Math.min(A.i + 1, A.qs.length)} dari ${A.qs.length}`;
@@ -1491,10 +1506,10 @@ function finishAttack() {
   if (A.regen && S.ehp > 0) {
     if (hits >= A.regen.need) { S.floats.push({ wx: GX + S.gb.off, wy: 4.4, text: 'Ritual patah!', t: 0, good: true }); toast('Ritual pemulihan dipatahkan!'); }
     else {
-      const heal = Math.min(A.regen.amount, En.hp - S.ehp);
+      const heal = Math.min(healRitual(A.regen, hits), En.hp - S.ehp);
       S.ehp += heal; S.healFx = 1;
       S.floats.push({ wx: GX + S.gb.off, wy: 4.4, text: `+${heal}`, t: 0, heal: true });
-      toast(`Hanya ${hits} benar. ${En.name} memulihkan ${heal} nyawa.`);
+      toast(hits ? `${hits} segel patah. ${En.name} hanya memulihkan ${heal} nyawa.` : `Tidak ada segel patah. ${En.name} memulihkan ${heal} nyawa.`);
     }
   }
   if (S.gb.anim === 'channel' && !S.channel) S.gb.anim = 'idle';
@@ -1979,13 +1994,17 @@ function defeat() {
   overlay(`<p class="eyebrow">Petualang tumbang</p><h2>Istirahat sebentar, lalu coba lagi</h2>
     <p>Nyawamu pulih penuh dan ${E().name} kembali ke kekuatan awal. Lintasan yang sudah kamu temukan tetap tercatat.</p>
     <div><button class="btn" id="retryBtn">Coba lagi</button></div>`);
-  const inThroes = !!S.throes;
+  const inThroes = !!S.throes, En0 = E(), cf = S.ckpt ? ckptFrac(En0) : 0;
+  const ckptHp = cf ? Math.floor(cf*En0.hp) : 0, ckptFrenzy = !!(cf && En0.frenzy);
   if (inThroes) ui.ovCard.querySelector('p:not(.eyebrow)').textContent = `Nyawamu pulih penuh. Hanya ${E().throes.name} yang diulang; soal yang sudah kamu kerjakan tetap tercatat.`;
+  else if (cf) ui.ovCard.querySelector('p:not(.eyebrow)').textContent = `Checkpoint! Nyawamu pulih penuh dan ${En0.name} mulai lagi dari ${ckptHp} nyawa${ckptFrenzy ? ` di awal mode ${En0.frenzy.name.toLowerCase()}` : ''}, bukan dari awal. Lintasan yang sudah kamu temukan tetap tercatat.`;
   $('retryBtn').addEventListener('click', () => {
     if (inThroes) { ui.overlay.hidden = true; S.hp = 100; S.projs = []; S.pl.anim = 'petualang_idle'; renderHud(); return startThroes(true); }
-    ui.overlay.hidden = true; S.hp = 100; S.ehp = E().hp; S.projs = []; renderHud();
-    resetBoss(); S.gb.anim = 'idle'; S.gb.frame = 0;
-    S.pl.x = K().p; S.pl.y = K().yp; S.pl.anim = 'petualang_idle'; S.pl.dig = null;
+    ui.overlay.hidden = true; S.hp = 100; S.ehp = cf ? ckptHp : E().hp; S.projs = [];
+    resetBoss(); S.gb.anim = 'idle'; S.gb.frame = 0; S.gb.off = S.gb.offT = 0; S.scrollX = 0;
+    S.pl.x = K().p; S.pl.y = K().yp; S.pl.anim = 'petualang_idle'; S.pl.dig = null; S.pl.face = 1;
+    renderHud();
+    if (ckptFrenzy) return startFrenzy();   // checkpoint fase: amukan/mengudara diulang dari awal
     enterPlan();
   });
   $('retryBtn').focus();
@@ -2804,7 +2823,7 @@ if (PRATINJAU) {
 
   function pvReset(e, frenzy = false, a = 0) {
     ui.overlay.hidden = true; $('doneModal').hidden = true; ui.qteSeq.hidden = true;
-    resetBoss();
+    resetBoss(); S.ckpt = false;
     S.e = e; S.frenzy = frenzy && !!ENEMIES[e].frenzy; S.a = a;
     S.hp = 100; S.ehp = E().hp; S.bonus = 0; S.dodgeBonus = 0; S.healFx = 0;
     S.projs = []; S.floats = []; S.sparks = []; S.jump = null; S.atk = null; S.qte = null; S.mv = null; S.pan = null;

@@ -10,7 +10,8 @@ Pertarungan melawan **Goblin Pemanah**, **Goblin Dukun**, **Goblin Pemburu**, da
 
 - **Bola api** (serangan biasa): dihindari dengan melompat, parabola terbuka ke bawah.
 - **Badai Api** (serangan area): membakar seluruh permukaan sampai garis panas y = −1, jadi petualang harus **menggali terowongan** mengikuti parabola terbuka ke atas dari lubang masuk ke lubang keluar. Terowongan terlalu dangkal terbakar, terlalu dalam menabrak batu keras. Animasinya memakai aset gali petualang (masuk, merayap, keluar).
-- **Ritual pemulihan**: saat petualang menyerang, bos memulihkan 12 nyawa kecuali minimal 3 dari 4 soal dijawab benar (tiap jawaban benar mematahkan satu segel).
+- **Ritual pemulihan (bertingkat)**: saat petualang menyerang, bos merapal ritual dengan 3 segel. Tiap jawaban benar mematahkan satu segel dan mengurangi pemulihan: Kepala Goblin (+12) 0 benar +12, 1 benar +8, 2 benar +4, 3 benar ritual patah. Bos +10 memulihkan +10/+7/+3. Segel menampilkan "pulih +N" yang berkurang tiap jawaban benar.
+- **Checkpoint bos**: tiap bos level punya checkpoint (penanda emas di bar nyawa). Raja Kobold dan Griffin: di ambang amukan/mengudara (50%); tumbang setelahnya mengulang fase itu dari awal, bukan nyawa penuh. Kepala Goblin: di 50% nyawa (Inferno di 30% muncul lagi). Amukan Terakhir tetap punya checkpoint sendiri. Musuh biasa tidak punya checkpoint.
 - **Inferno** (ultimate, sekali saat nyawa ≤ 30%): bos merapal selama 15 detik. Pemain memilih **lempar batu** (3 soal kilat, angka kecil, 2,5 detik per soal; benar 2 membatalkan Inferno dan memberi serangan bonus) atau **paksa menyerang** (tebasan ×2, lalu tetap terkena Inferno −45 kecuali bos sudah kalah). Kartu pilihan menampilkan sisa nyawa dan peringatan bila Inferno akan menumbangkan.
 
 ### Satu ide kunci per level
@@ -126,7 +127,8 @@ MUSUH.push({
 
 **Fitur bos (opsional).** Lihat blok Kepala Goblin di `musuh.js`.
 - `jenis: 'gali'` pada serangan: dihindari dengan menggali. Parabola harus terbuka ke atas, lubang masuk dan keluar di y = 0, titik terdalam antara −1,4 dan −4,2, dan cukup lama berada di bawah garis panas. Batu keras di bawah lintasan dibuat otomatis. `kerusakan` per serangan boleh ditulis.
-- `regenerasi: { jumlah: 12, batasBenar: 3 }`: ritual pemulihan saat petualang menyerang.
+- `regenerasi: { jumlah: 12, batasBenar: 3 }`: ritual pemulihan saat petualang menyerang. Pulih = `jumlah × (batasBenar − benar) / batasBenar` (dibulatkan), 0 bila benar ≥ batasBenar.
+- Checkpoint otomatis: musuh dengan `amukan` → `amukan.ambangNyawa`; musuh dengan `ultimate` tanpa amukan → 50% nyawa (`ckptFrac()` di index.html).
 - `ultimate: { nama, ambangNyawa, kerusakan, waktuMemilih, soalBatu, batasBatu, waktuBatu, kaliSerang }`: rapalan besar saat nyawa turun ke ambang.
 - `skala: 1.3`: sprite musuh digambar lebih besar.
 - `gali: { nama, area, garis, gaya }`: teks dan efek serangan gali. Bawaannya badai api (`gaya: 'api'`); pilihan lain `'baut'` (hujan baut) dan `'cakar'` (gelombang cakar). Boleh ditulis per musuh atau per serangan.
