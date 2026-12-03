@@ -105,7 +105,7 @@ MUSUH.push({
    BOS: Kepala Goblin. Contoh fitur lanjutan:
    - jenis: 'gali'  → serangan area yang dihindari dengan menggali terowongan.
      Parabolanya terbuka ke atas (a positif), masuk dan keluar di y = 0.
-   - regenerasi     → ritual pemulihan saat petualang menyerang.
+   - regenerasi     → ritual pemulihan bertingkat saat petualang menyerang (tiap jawaban benar mengurangi pemulihan).
    - ultimate       → rapalan besar saat nyawanya tinggal sedikit.
    --------------------------------------------------------------------- */
 MUSUH.push({

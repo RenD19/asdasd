@@ -21,8 +21,8 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 - **Kelas jauh** (busur/tongkat, terbuka setelah Griffin): **QTE hindar** 3 soal → **tulis fungsi** lintasan proyektil dari tangan (x₀, y₀ + 1) ke sasaran (akar di kaki musuh darat, atau titik indikator musuh terbang) → QTE tembak. Saat bos memakai skill area, kelas jauh menggali seperti pedang lalu serangan kejutan (PR #28).
 - **QTE hitung cepat:** bilangan negatif, satu soal per operasi + − × :, angka naik per level (L1 × sampai 5, L2 sampai 9, L3 sampai 12). Sengaja bukan soal kuadrat.
 - **Dukungan:** 3 petunjuk bertahap per serangan (petunjuk 1 memuat kalimat ide kunci), kartu "Ide kunci level ini", umpan balik meleset (nilai fungsi di x sasaran, arah musuh menghindar), mode santai, pratinjau guru `?pratinjau=1`.
+- **Hukuman:** ritual pemulihan bos (pedang) **bertingkat**: tiap jawaban benar mengurangi pemulihan (Kepala Goblin 0/1/2 benar = +12/+8/+4, 3 benar patah). **Checkpoint bos** tiap level di 50% (Raja Kobold dan Griffin: awal amukan/mengudara; Kepala Goblin: 50% nyawa); tumbang sebelum checkpoint tetap reset penuh, musuh biasa reset penuh.
 - **Batas atas arena:** lompatan dengan puncak di atas y = 8 terbang keluar layar lalu kena damage jatuh (PR #30).
-- **Hukuman:** ritual pemulihan bos (pedang), bos reset penuh bila pemain tumbang. Evaluasi monster menilai ini terlalu menghukum siswa yang 2/4 benar (belum diubah).
 
 ## Dimensi yang dinilai
 
@@ -141,4 +141,5 @@ Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset ·
 - Aturan yang bergantung pada "tepi layar" harus memakai koordinat dunia tetap (misalnya batas y = 8), karena tepi atas arena berbeda per perangkat (≈7,9 di ponsel dan papan pintar). *(PR #30)*
 - Perubahan alur yang mengganti isi panel tetap perlu cek perangkat (vivo Y21 dan Smartboard). *(PR #28)*
 - Evaluasi monster (2026-12-02): lintasan kembar dan a ≈ −0,5 di semua musuh membuat matematika tidak naik level; selalu cek koefisien saat menambah soal.
-- Kesalahan yang mahal (reset bos penuh, ritual) paling berisiko bagi siswa lemah; setiap perubahan yang menambah hukuman perlu jalan keluar.
+- Kesalahan yang mahal (reset bos penuh, ritual) paling berisiko bagi siswa lemah; setiap perubahan yang menambah hukuman perlu jalan keluar. Ritual bertingkat dan checkpoint bos sudah diterapkan (2026-12-03).
+- Untuk perubahan hukuman/nyawa: hitung kerusakan bersih per giliran untuk 0–4 jawaban benar sebelum dan sesudah. *(ritual bertingkat)*
