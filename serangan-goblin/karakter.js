@@ -2,24 +2,29 @@
    Karakter pemain & senjata Serangan Goblin.
    Pemain memilih karakter di layar pembuka (tersimpan di perangkat), atau lewat ?karakter=<id>.
 
-   SENJATA: aturan serangan balik saat QTE (tiap jawaban benar = satu serangan).
+   SENJATA: aturan serangan tiap senjata.
      nama           teks di pemilih karakter
-     jarak          'dekat' → petualang menerjang lalu menebas; 'jauh' → menembak proyektil dari tempat
-     kerusakan      nyawa musuh yang hilang tiap jawaban benar (pedang 6)
+     jarak          'dekat' → petualang melompati serangan musuh dengan fungsi kuadrat, lalu menebas lewat
+                    4 soal QTE; 'jauh' → menghindari serangan musuh lewat QTE hitung cepat (hindar), lalu
+                    menyerang dengan menulis fungsi kuadrat lintasan proyektil (kena/meleset tergantung fungsi)
+     kerusakan      nyawa musuh yang hilang tiap jawaban benar QTE serang (pedang 6). Senjata jauh hanya
+                    memakai QTE serang untuk serangan bonus (musuh pusing) dan paksa menyerang (ultimate).
      kombo          kerusakan tambahan bila 4 dari 4 benar (pedang 4)
-     tambahanWaktu  detik tambahan per soal QTE
+     tembak         (senjata jauh) kerusakan tembakan yang lintasannya tepat; QTE tembak sempurna +4,
+                    terlalu cepat/telat ×0,6
+     tambahanWaktu  detik tambahan per soal QTE (termasuk soal hindar)
      kataSerang     nama aksi di judul QTE (mis. 'Tebas', 'Panah')
      kataKena       teks setelah jawaban benar
      warnaPercikan  warna percikan saat musuh terkena
      kunci          (opsional) { level: 'level2', label, pesan } → senjata terkunci sampai level itu selesai
-                    (localStorage 'permainan.selesai.level2'). Kartu karakternya tampil abu-abu dengan gembok.
+                    (localStorage 'permainan.selesai.level3'). Kartu karakternya tampil abu-abu dengan gembok.
      proyektil      (senjata jauh) { tinggi: puncak lengkung parabola di atas garis lurus (satuan grafik),
                      lama: detik terbang, jeda: detik sebelum lepas, putar: ikut arah lintasan, jejak: warna jejak }
-     hindar         (senjata jauh) serangan balik musuh setelah tiap giliran menyerang. Musuh menembakkan
-                    proyektilnya satu per soal; jawab soal hitung cepat (jenis yang sama dengan QTE serang)
-                    untuk menghindar. { soal: jumlah soal, kerusakan: bagian dari kerusakan musuh tiap soal
-                    salah/telat (0,25 → musuh 28 memberi −7), bonus: kerusakan tambahan di serangan balik
-                    berikutnya bila semua soal hindar benar }. Tidak berlaku saat musuh pusing atau mengamuk.
+     hindar         (senjata jauh) di awal tiap giliran (dan setelah tembakan meleset) musuh menyerang dan
+                    menembakkan proyektilnya satu per soal; jawab soal hitung cepat untuk menghindar.
+                    { soal: jumlah soal, kerusakan: bagian dari kerusakan serangan musuh tiap soal salah/telat
+                    (0,34 → serangan 30 memberi −10), bonus: kerusakan tambahan untuk tembakan berikutnya bila
+                    semua soal hindar benar }. Saat musuh mengamuk, terjangannya (QTE HINDAR) menggantikan ini.
 
    KARAKTER: { id, nama, senjata, sprite?, deskripsi? }
      Gambar karakter dirakit di folder proyek karakter-petualang/ (karakter_data.py: gaya rambut,
@@ -32,18 +37,18 @@ window.SENJATA = {
     kataSerang: 'Tebas', kataKena: 'Tebasan masuk',
   },
   busur: {
-    nama: 'Busur', jarak: 'jauh', kerusakan: 6, kombo: 4, tambahanWaktu: 1,
-    kunci: { level: 'level2', label: 'Kalahkan Raja Kobold', pesan: 'Kalahkan Raja Kobold di Level 2 untuk membuka busur dan tongkat sihir.' },
+    nama: 'Busur', jarak: 'jauh', kerusakan: 6, kombo: 4, tembak: 30, tambahanWaktu: 1,
+    kunci: { level: 'level3', label: 'Kalahkan Griffin', pesan: 'Kalahkan Griffin Raja Langit di Level 3 untuk membuka busur dan tongkat sihir.' },
     kataSerang: 'Panah', kataKena: 'Panah tepat sasaran', warnaPercikan: '#e8d8a8',
     proyektil: { tinggi: 1.1, lama: 0.45, jeda: 0.1, putar: true, jejak: 'rgba(255,240,200,.5)' },
-    hindar: { soal: 2, kerusakan: 0.25, bonus: 3 },
+    hindar: { soal: 3, kerusakan: 0.34, bonus: 4 },
   },
   tongkat: {
-    nama: 'Tongkat sihir', jarak: 'jauh', kerusakan: 5, kombo: 10, tambahanWaktu: 0,
-    kunci: { level: 'level2', label: 'Kalahkan Raja Kobold', pesan: 'Kalahkan Raja Kobold di Level 2 untuk membuka busur dan tongkat sihir.' },
+    nama: 'Tongkat sihir', jarak: 'jauh', kerusakan: 5, kombo: 10, tembak: 34, tambahanWaktu: 0,
+    kunci: { level: 'level3', label: 'Kalahkan Griffin', pesan: 'Kalahkan Griffin Raja Langit di Level 3 untuk membuka busur dan tongkat sihir.' },
     kataSerang: 'Sihir', kataKena: 'Bola sihir meledak', warnaPercikan: '#a8e8ff',
     proyektil: { tinggi: 2.4, lama: 0.6, jeda: 0.12, putar: false, jejak: 'rgba(120,210,255,.55)' },
-    hindar: { soal: 2, kerusakan: 0.25, bonus: 3 },
+    hindar: { soal: 3, kerusakan: 0.34, bonus: 4 },
   },
 };
 
