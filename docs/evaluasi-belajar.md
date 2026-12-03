@@ -20,6 +20,7 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 - **Kelas pedang** (awal): fungsi kuadrat untuk **menghindar** (lompat parabola melewati titik-titik, atau gali terowongan untuk serangan area), lalu **QTE tebas** 4 soal hitung cepat untuk menyerang.
 - **Kelas jauh** (busur/tongkat, terbuka setelah Griffin): **QTE hindar** 3 soal → **tulis fungsi** lintasan proyektil dari tangan (x₀, y₀ + 1) ke sasaran (akar di kaki musuh darat, atau titik indikator musuh terbang) → QTE tembak. Saat bos memakai skill area, kelas jauh menggali seperti pedang lalu serangan kejutan (PR #28).
 - **QTE hitung cepat:** bilangan negatif, satu soal per operasi + − × :, angka naik per level (L1 × sampai 5, L2 sampai 9, L3 sampai 12). Sengaja bukan soal kuadrat.
+- **Kesulitan** (PR #32): Mudah = slider per bentuk soal (L1 hanya a) dengan bantuan memudar ke mengetik; Normal = lintasan tergambar saat mengetik; Sulit = lintasan hanya tampil setelah melompat/menembak + jejak percobaan terakhir, petunjuk 1. Kunci guru `?kesulitan=`.
 - **Dukungan:** 3 petunjuk bertahap per serangan (petunjuk 1 memuat kalimat ide kunci), kartu "Ide kunci level ini", umpan balik meleset (nilai fungsi di x sasaran, arah musuh menghindar), mode santai, pratinjau guru `?pratinjau=1`.
 - **Hukuman:** ritual pemulihan bos (pedang) **bertingkat**: tiap jawaban benar mengurangi pemulihan (Kepala Goblin 0/1/2 benar = +12/+8/+4, 3 benar patah). **Checkpoint bos** tiap level di 50% (Raja Kobold dan Griffin: awal amukan/mengudara; Kepala Goblin: 50% nyawa); tumbang sebelum checkpoint tetap reset penuh, musuh biasa reset penuh.
 - **Batas atas arena:** lompatan dengan puncak di atas y = 8 terbang keluar layar lalu kena damage jatuh (PR #30).
@@ -100,6 +101,29 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-03 · PR #32 · Tingkat kesulitan Mudah / Normal / Sulit
+
+**Perubahan:** pilihan Kesulitan di kepala layar Serangan Goblin.
+- **Mudah:** tanpa mengetik. Slider untuk parameter bentuk soal (puncak a, h, k; akar a, x₁, x₂; umum a, b, c), tombol −/+, rumus tampil hidup. Level 1 hanya a. Bantuan memudar: setelah 2 serangan berhasil dengan slider, serangan berikutnya diketik sendiri (2 kali meleset → slider kembali). Musuh kalah tanpa petunjuk → tombol "Naik ke Normal".
+- **Normal:** tidak berubah.
+- **Sulit:** lintasan tidak digambar saat merencanakan dan saat QTE; tampil saat melompat/menembak, lalu jejak percobaan terakhir (merah) tetap terlihat sampai fungsinya diubah. Petunjuk hanya 1.
+- Kunci guru `?kesulitan=mudah|normal|sulit` (tersimpan di perangkat, `?kesulitan=bebas` membuka). Waktu QTE tetap lewat Mode santai.
+
+Briefing (desain) diposting di thread sebelum mengode; desain slider a, b, c dari pengguna diganti menjadi slider per bentuk ide kunci atas persetujuan pengguna.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Mudah: menguatkan bila slider mengikuti bentuk ide kunci (L1 a; L2 akar; L3 puncak), bukan a, b, c. Sulit: menguatkan, siswa wajib menghitung dari titik. | Slider mengikuti `Kc.kind`; L1 hanya a (letak tetap). Diuji: nilai benar tiap parameter selalu ada di daftar slider dan menghasilkan koefisien yang sama persis dengan soal (L1, L2, L3, kelas jauh terbang dan darat). Apakah siswa memakai ide kunci atau sekadar menggeser: belum diamati. | ⚠️ |
+| Beban kognitif | Mudah turun (tanpa sintaks). Sulit naik (membayangkan grafik). | Mudah: 3 slider + rumus hidup di satu panel. Sulit: catatan mode di atas kolom fungsi menjelaskan kenapa lintasan tidak tampil. | ⏳ |
+| QTE | Tidak berubah; waktu tetap lewat Mode santai. | Kode QTE tidak disentuh. | ✅ |
+| Motivasi/alur | Mudah memberi rasa berhasil cepat; Sulit berisiko frustrasi, dikurangi oleh lintasan setelah melompat dan jejak percobaan terakhir. | Jejak merah tampil setelah meleset dan hilang saat fungsi diubah (tangkapan layar 1366×768). Rasa adil: belum diamati. | ⏳ |
+| Siswa lemah vs kuat | Lemah: Mudah sebagai pintu masuk, risiko bersembunyi dikurangi bantuan memudar. Kuat: Sulit memberi tantangan. | Playthrough otomatis L1 Mudah: serangan 1–2 slider, serangan 3 wajib mengetik, serangan 4 slider kembali. | ⚠️ |
+| Perangkat | Slider di vivo Y21 sulit tepat tanpa −/+; Smartboard cocok untuk demo slider. | Tangkapan layar 360×670: slider + tombol −/+ 40 px muat; pilihan kesulitan satu baris dengan Mode santai (keterangan santai disembunyikan di ≤640 px). 1366×768 (lebar mode papan pintar): panel kanan muat tanpa gulir. Smartboard sungguhan belum dicoba. | ⚠️ |
+
+**Risiko yang perlu dipantau:** semua siswa memilih Mudah (guru bisa mengunci); slider a kelas jauh memuat pecahan seperti −5/32 yang mungkin membingungkan; Sulit membuat bos lebih lama karena lebih sering meleset (ritual/reset).
+**Cara mengukur berikutnya:** saat uji kelas, catat kesulitan yang dipilih tiap siswa, jumlah percobaan per serangan per kesulitan, berapa siswa menekan "Naik ke Normal", dan berapa giliran mengetik di Mudah yang berhasil pada percobaan pertama (catatan pertarungan kini menyebut jumlah lintasan slider/diketik/tanpa grafik).
+**Pelajaran untuk kerangka:** untuk fitur yang mengganti cara menjawab, uji bahwa jawaban benar *bisa dicapai* lewat kontrol baru di semua bentuk soal (pecahan, cermin kiri, kelas jauh), bukan hanya bahwa UI-nya tampil.
+
 ### 2026-12-03 · PR #30 · Damage jatuh untuk lompatan terlalu tinggi
 
 **Perubahan:** lompatan (kelas pedang, bukan gali, bukan tembakan kelas jauh) yang puncaknya di atas **y = 8** tidak lagi dihentikan panah susulan. Petualang terbang keluar layar mengikuti fungsinya (panah merah di tepi atas menunjukkan tingginya), jatuh bebas setelah melewati titik mendarat, lalu terkena damage jatuh sebesar damage serangan musuh itu. Kolom rumus memberi peringatan "puncaknya lebih tinggi dari batas arena y = 8" saat siswa mengetik. Umpan balik: "Jatuh keras!" + puncak lintasan siswa + puncak yang seharusnya. Batas y = 8 sengaja tetap (bukan tepi layar) supaya adil antarperangkat; garis "batas langit" hanya tergambar bila layar cukup tinggi untuk memperlihatkannya.
@@ -143,3 +167,4 @@ Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset ·
 - Evaluasi monster (2026-12-02): lintasan kembar dan a ≈ −0,5 di semua musuh membuat matematika tidak naik level; selalu cek koefisien saat menambah soal.
 - Kesalahan yang mahal (reset bos penuh, ritual) paling berisiko bagi siswa lemah; setiap perubahan yang menambah hukuman perlu jalan keluar. Ritual bertingkat dan checkpoint bos sudah diterapkan (2026-12-03).
 - Untuk perubahan hukuman/nyawa: hitung kerusakan bersih per giliran untuk 0–4 jawaban benar sebelum dan sesudah. *(ritual bertingkat)*
+- Untuk fitur yang mengganti cara menjawab (slider, pilihan): uji bahwa jawaban benar bisa dicapai lewat kontrol baru di semua bentuk soal (pecahan, cermin kiri, kelas jauh), bukan hanya bahwa UI-nya tampil. *(PR #32)*
