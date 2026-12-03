@@ -631,6 +631,21 @@ const FORMS = {
 const GX = 8.7;                       // posisi musuh
 const BODY_H = 1.8, BODY_W = 0.32;    // kotak tubuh petualang (dari kaki sampai ujung rambut)
 const JUMP_T = 1.35;                  // lama lompatan (detik)
+const BATAS_ATAS = 8;                 // puncak lompatan di atas y = 8 keluar arena (tepi atas layar ≈ 7,9 di ponsel & papan pintar): jatuh keras saat mendarat
+/* Titik tertinggi lintasan g (punya a, b, f) di antara x0 dan x1. */
+function puncakLintasan(g, x0, x1) {
+  const lo = Math.min(x0, x1), hi = Math.max(x0, x1), xs = [lo, hi], h = -g.b/(2*g.a);
+  if (h > lo && h < hi) xs.push(h);
+  let best = { x: lo, y: -Infinity };
+  for (const x of xs) { const y = g.f(x); if (y > best.y) best = { x, y }; }
+  return best;
+}
+/* Lompatan (bukan gali, bukan tembakan) yang puncaknya melewati batas atas arena. */
+function terlaluTinggi(Kc, g) {
+  if (!g || Kc.dig || jauhTembak()) return null;
+  const P = puncakLintasan(g, Kc.p, Kc.q);
+  return P.y > BATAS_ATAS + 1e-9 ? P : null;
+}
 const PROJ_SPEED = 10, WAVE_SPEED = 6.5;
 const PTYPE = { panah: 'arrow', bola: 'orb', gelombang: 'wave', api: 'fire', baut: 'bolt', 'baut-raja': 'bolt2', cakar: 'claw', 'cakar-raja': 'claw2',
                 sonar: 'sonar', batu: 'rock', bulu: 'feather', 'bulu-emas': 'feather2', angin: 'gust',
@@ -954,6 +969,15 @@ function feedbackFor(K, g) {
   return 'Lintasanmu hampir tepat, tapi belum persis. Periksa lagi koefisiennya.';
 }
 
+/* Lompatan keluar arena: sebut puncaknya (koordinat siswa), lalu umpan balik biasa sebagai arah perbaikan. */
+function feedbackTinggi(Kc, g) {
+  const W = Kc.w || Kc, gw = g.w || g, P = puncakLintasan(gw, W.p, W.q);
+  const di = P.x > Math.min(W.p, W.q) && P.x < Math.max(W.p, W.q) ? 'puncaknya di' : 'titik tertingginya di';
+  let saran = feedbackFor(W, gw);
+  if (/^Puncak lintasanmu ada di y/.test(saran)) saran = `Puncak lompatan seharusnya di y = ${fmt(W.k)}. Periksa nilai k, lalu hitung ulang a.`;
+  return `Lintasanmu terlalu tinggi: ${di} ${pt(P.x, Math.round(P.y*100)/100)}, padahal batas atas arena y = ${BATAS_ATAS}. Kamu terbang keluar layar lalu jatuh keras saat mendarat. ${saran}`;
+}
+
 /* ---------- Kanvas & aset ---------- */
 const cv = document.getElementById('cv');
 const ctx = cv.getContext('2d');
@@ -1171,6 +1195,7 @@ function onInput() {
     const gw = S.guess.w || S.guess;
     ui.parse.className = 'parse ok';
     ui.parse.textContent = `Terbaca sebagai fungsi kuadrat. Bentuk umumnya: ${poly(gw.a, gw.b, gw.c)}`;
+    if (terlaluTinggi(K(), S.guess)) ui.parse.textContent += `. Awas: puncaknya lebih tinggi dari batas arena y = ${BATAS_ATAS}.`;
     ui.ready.disabled = S.mode !== 'plan';
   } catch (e) {
     S.guess = null; ui.ready.disabled = true;
@@ -1237,6 +1262,8 @@ function launch(grade) {
     }
   }
   S.jump = { t: 0, ok, divX, f: g.f, src: ui.fx.value.trim(), grade, hit: false, hitT: 0, done: false, stay: divX === Kc.p, trail: [] };
+  // puncak di atas batas arena: petualang terbang keluar layar lalu jatuh keras (tanpa proyektil susulan)
+  if (!ok && !S.jump.stay && !Kc.dig) S.jump.tinggi = terlaluTinggi(Kc, g);
   S.mode = 'jump';
   S.gb.hold = false;
   S.pl.anim = Kc.dig ? 'petualang_masuk' : 'petualang_lompat'; S.pl.frame = 0;
@@ -1253,7 +1280,7 @@ function launch(grade) {
   const En = E();
   for (const h of Kc.hz) S.projs.push(hazardSpec(Kc, En, h));
   // proyektil susulan yang mengincar titik menyimpang
-  if (!ok) {
+  if (!ok && !S.jump.tinggi) {
     const x = divX, y = S.jump.stay ? Kc.yp : g.f(x);
     const ti = S.jump.stay ? 0.55 : tAtX(Kc, x);
     S.projs.push(aimSpec(Kc.aimType, Kc.muzzle || En.muzzle, x, Math.max(0.2, Math.min(7, y)) + 0.75, Math.max(0.35, ti), true));
@@ -1299,7 +1326,8 @@ function afterJump() {
       S.mode = 'plan'; S.jump = null; S.projs = [];
       showPanel('plan');
       ui.fb.className = 'feedback bad'; ui.fb.hidden = false;
-      ui.fb.innerHTML = `<span class="tag">Terkena! (percobaan ${Kc.attempts})</span>${feedbackFor(Kc.w || Kc, S.guess.w || S.guess)}`;
+      ui.fb.innerHTML = J.mendarat ? `<span class="tag">Jatuh keras! (percobaan ${Kc.attempts})</span>${feedbackTinggi(Kc, S.guess)}`
+        : `<span class="tag">Terkena! (percobaan ${Kc.attempts})</span>${feedbackFor(Kc.w || Kc, S.guess.w || S.guess)}`;
       ui.ready.disabled = !S.guess;
       if (matchMedia('(pointer: fine)').matches) ui.fx.focus({ preventScroll: true });
     }, 1300);
@@ -2102,7 +2130,7 @@ function update(dt) {
       if (J.stay) { pl.x = Kc.p; pl.y = Kc.yp; pl.anim = 'petualang_idle'; }
       else {
         const x = Kc.p + (Kc.q - Kc.p)*u;
-        pl.x = x; pl.y = Math.max(-1, Math.min(7.2, J.f(x)));
+        pl.x = x; pl.y = Math.max(-1, Math.min(J.tinggi ? 60 : 7.2, J.f(x)));
         pl.anim = 'petualang_lompat'; pl.frame = u < 0.08 ? 0 : (J.f(x + 0.02) > J.f(x) ? 1 : 2);
       }
       // tabrakan proyektil
@@ -2117,14 +2145,22 @@ function update(dt) {
         }
       }
       if (!J.hit && u >= 1 && !J.done && J.ok) { J.done = true; pl.anim = 'petualang_idle'; afterJump(); }
+      if (!J.hit && J.tinggi && u >= 1) { J.hit = true; J.keras = true; }   // lewat titik mendarat di udara: jatuh bebas
       if (!J.hit && !J.ok && J.t > JUMP_T + 1.2) { J.hit = true; hitPlayer(Kc.dmg); }
     } else {
       // jatuh setelah terkena
       if (!J.fell) {
-        J.fell = true; J.vy = 1.5; afterJump();
+        J.fell = true; J.vy = J.keras ? 0 : 1.5;
+        if (!J.keras) afterJump();
       }
       const floor = Math.max(0, surfaceAt(pl.x));
-      if (pl.y > floor) { J.vy -= 22*dt; pl.y = Math.max(floor, pl.y + J.vy*dt); pl.x -= 1.5*dt; }
+      if (pl.y > floor) { J.vy -= 22*dt; pl.y = Math.max(floor, pl.y + J.vy*dt); if (!J.keras) pl.x -= 1.5*dt; else { pl.anim = 'petualang_lompat'; pl.frame = 2; } }
+      else if (J.keras && !J.mendarat) {   // damage jatuh: terkena walau tidak tersentuh serangan musuh
+        J.mendarat = true;
+        hitPlayer(Kc.dmg, `Lompatanmu terlalu tinggi! Kamu jatuh keras saat mendarat.`);
+        for (let i = 0; i < 12; i++) S.sparks.push({ x: pl.x, y: pl.y + 0.1, vx: (Math.random() - 0.5)*7, vy: Math.random()*3, t: 0, c: '#b9a58a' });
+        afterJump();
+      }
     }
   }
   if (S.mode === 'qteAtk') {
@@ -2332,6 +2368,25 @@ function drawAxes() {
     path(); ctx.strokeStyle = '#0f1d21'; ctx.lineWidth = 6; ctx.stroke();
     path(); ctx.strokeStyle = S.jump && S.jump.hit ? '#ff8f7c' : '#e8c040'; ctx.lineWidth = 3.5; ctx.setLineDash([9, 6]); ctx.lineDashOffset = -S.t*20; ctx.stroke();
     ctx.restore();
+  }
+}
+/* Garis batas langit (y = BATAS_ATAS, hanya terlihat di layar yang lebih tinggi) dan penanda saat petualang di atas layar. */
+function drawLangit() {
+  const Kc = K(); if (Kc.dig) return;
+  const top = groundY/U - S.camY, J = S.mode === 'jump' ? S.jump : null;
+  const fs = Math.max(11, Math.round(U*0.32));
+  ctx.font = `700 ${fs}px "JetBrains Mono", monospace`;
+  const lab = (t, x, y, al, bl, c) => { ctx.textAlign = al; ctx.textBaseline = bl; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(15,29,33,.85)'; ctx.strokeText(t, x, y); ctx.fillStyle = c; ctx.fillText(t, x, y); };
+  if (top > BATAS_ATAS + 0.15 && ['plan', 'qteJump', 'jump'].includes(S.mode) && !jauhTembak()) {
+    ctx.save(); ctx.globalAlpha = S.axA*0.75; ctx.strokeStyle = '#ff8f7c'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);
+    ctx.beginPath(); ctx.moveTo(sx(-1), sy(BATAS_ATAS)); ctx.lineTo(sx(7.5), sy(BATAS_ATAS)); ctx.stroke(); ctx.setLineDash([]);
+    lab(`batas langit y = ${BATAS_ATAS}`, sx(-0.8), sy(BATAS_ATAS) - 3, 'left', 'bottom', '#ffb3a6'); ctx.restore();
+  }
+  if (J && J.tinggi && S.pl.y + 0.4 > top) {   // panah di tepi atas menunjuk posisi petualang
+    const x = sx(S.pl.x), s = Math.max(9, U*0.3);
+    ctx.fillStyle = '#ff8f7c'; ctx.strokeStyle = 'rgba(15,29,33,.85)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x, 4); ctx.lineTo(x - s*0.8, 4 + s); ctx.lineTo(x + s*0.8, 4 + s); ctx.closePath(); ctx.stroke(); ctx.fill();
+    lab(`y = ${fmt(Math.round(S.pl.y*10)/10)}`, x + s, 4 + s*0.2, 'left', 'top', '#ffd2c9');
   }
 }
 function drawDig() {
@@ -2732,7 +2787,7 @@ function frame() {
   ctx.setTransform(dpr*m, 0, 0, dpr, dpr*(S.camT || 0), 0);
   drawRocks(); drawDig();
   ctx.globalAlpha = S.axA; drawAxes(); ctx.globalAlpha = 1;
-  drawGoblin(); drawPlayer(); drawStorm();
+  drawGoblin(); drawPlayer(); drawLangit(); drawStorm();
   ctx.globalAlpha = S.axA; drawClues(); ctx.globalAlpha = 1;
   drawTanah(); drawProjs(); drawThrown(); drawShots(); drawShot(); drawXbow(); drawGiant(); drawQte(); drawInferno(); drawFx();
 }
