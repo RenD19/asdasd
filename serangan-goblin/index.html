@@ -577,7 +577,7 @@ function teksCara() {
   const H = SENJ.hindar || { soal: 3 };
   const J = [
     ['1 · QTE hindar', `Musuh menyerang lebih dulu. Jawab ${H.soal} soal hitung cepat bilangan bulat (tambah, kurang, kali, bagi). Tiap jawaban benar membuatmu melompat menghindar; salah atau telat berarti terkena.`],
-    ['2 · Bidik lintasan', `Musuh berdiri di titik terakhir. Tulis fungsi kuadrat lintasan ${proj}mu yang melewati semua titik. Lintasan salah membuat ${proj} meleset, lalu musuh menyerang lagi.`],
+    ['2 · Bidik lintasan', `Tulis fungsi kuadrat lintasan ${proj}mu. Musuh di darat: pijakannya harus menjadi akar fungsimu. Musuh terbang: lintasan harus melewati titik indikator di badannya. Meleset = musuh menghindar, lalu menyerang lagi.`],
     ['3 · QTE tembak', 'Ketuk tombol <b>TEMBAK</b> (atau arena) tepat saat lingkaran emas menyentuh lingkaran putih. Sempurna = kerusakan +4.'],
   ];
   for (let i = 1; i <= 3; i++) {
@@ -1081,7 +1081,7 @@ function introLine(En) {
   if (En.attacks.some(k => k.ambush)) t += ' Terowongan yang tepat membuatmu muncul dari tanah dan langsung menyerang.';
   return t;
 }
-function resetBoss() { S.channel = null; S.ultDone = false; S.forced = false; S.stun = false; S.inferno = null; S.thrown = []; S.shots = []; S.frenzy = false; S.xbow = null; S.dodgeBonus = 0; S.lungeT = null; S.throes = null; S.giant = null; S.throesDone = false; S.hop = null; S.needDodge = true; S.perch = null; S.missFb = null; S.shot = null; setMirror(false); }
+function resetBoss() { S.channel = null; S.ultDone = false; S.forced = false; S.stun = false; S.inferno = null; S.thrown = []; S.shots = []; S.frenzy = false; S.xbow = null; S.dodgeBonus = 0; S.lungeT = null; S.throes = null; S.giant = null; S.throesDone = false; S.hop = null; S.needDodge = true; S.perch = null; S.missFb = null; S.shot = null; S.target = null; setMirror(false); }
 /* Kamera cermin untuk serangan arah kiri: layar = camM·u + camT (u = posisi layar biasa).
    camM = −1 berarti dunia dicerminkan; label sumbu x menampilkan −x. */
 function setMirror(m) { S.mirror = m; S.camM = m ? -1 : 1; S.camT = m ? Wpx : 0; }
@@ -1121,16 +1121,17 @@ function enterPlan() {
   S.mode = 'plan'; S.guess = null; S.jump = null; S.projs = []; S.pl.face = 1;
   if (!!Kc.left !== !!S.mirror) setMirror(!!Kc.left);
   S.gb.anim = 'idle';
-  if (jauh()) {   // musuh maju dan berdiri di titik terakhir lintasan: itulah sasaran tembakan
-    S.perch = Kc.yq; S.gb.offT = Kc.q - GX; S.gb.ease = 2.6;
+  if (jauh()) {   // musuh maju ke titik sasaran: di tanah (akar) atau melayang (titik indikator)
+    const T = S.target = sasaran(Kc);
+    S.perch = T.fly ? T.y - BADAN*E().scale : 0; S.gb.offT = T.x - GX; S.gb.ease = 2.6;
     if (S.needDodge) { S.needDodge = false; return startDodge(); }
   }
   showPanel('plan');
   const round = S.a + 1;
-  $('pzEyebrow').textContent = `${E().name} · serangan ${round}${S.a >= E().attacks.length ? ' (ulangan)' : ''} · ${FORMS[Kc.kind].name}`;
+  $('pzEyebrow').textContent = `${E().name} · serangan ${round}${S.a >= E().attacks.length ? ' (ulangan)' : ''} · ${jauh() ? (S.target.fly ? 'Tembak ke titik' : 'Tembak ke akar') : FORMS[Kc.kind].name}`;
   $('pzTitle').textContent = Kc.title;
-  $('pzForm').textContent = FORMS[Kc.kind].form;
-  $('pzClues').innerHTML = (Kc.w || Kc).clues.map(([x, y, w]) => `<li title="${escapeHtml(w)}"><span class="dot"></span><span class="coord">${pt(x, y)}</span><span class="what">${escapeHtml(labelChip(w))}</span></li>`).join('');
+  $('pzForm').textContent = jauh() ? (S.target.fly ? FORMS.vertex.form : FORMS.roots.form) : FORMS[Kc.kind].form;
+  $('pzClues').innerHTML = jauh() ? `<li title="${S.target.fly ? 'posisi musuh' : 'pijakan musuh'}"><span class="dot"></span><span class="coord">${pt(S.target.rx, S.target.y)}</span><span class="what">${S.target.fly ? 'posisi musuh' : 'pijakan musuh'}</span></li>` : (Kc.w || Kc).clues.map(([x, y, w]) => `<li title="${escapeHtml(w)}"><span class="dot"></span><span class="coord">${pt(x, y)}</span><span class="what">${escapeHtml(labelChip(w))}</span></li>`).join('');
   renderHints();
   $('fxLabel').textContent = jauh() ? `Fungsi lintasan ${projKata()}mu` : Kc.dig ? 'Fungsi lintasan terowonganmu' : 'Fungsi lintasan lompatanmu';
   $('legendTxt').textContent = jauh() ? `lintasan ${projKata()}mu` : Kc.dig ? 'lintasan terowonganmu' : 'lintasan lompatanmu';
@@ -1140,7 +1141,7 @@ function enterPlan() {
   ui.fx.value = ''; ui.fb.hidden = true; ui.ready.disabled = true;
   ui.parse.className = 'parse'; ui.parse.textContent = 'Lintasanmu tergambar langsung di arena saat kamu mengetik.';
   if (matchMedia('(pointer: fine)').matches) setTimeout(() => ui.fx.focus({ preventScroll: true }), 250);
-  if (jauh()) return toast(Kc.dig ? `${E().name} di ${pt(Kc.q, Kc.yq)}. Kirim ${projKata()} lewat bawah tanah melewati semua titik.` : `${E().name} di ${pt(Kc.left ? -Kc.q : Kc.q, Kc.yq)}. Bidik: lintasan ${projKata()} melewati semua titik.`, 2800);
+  if (jauh()) return toast(S.target.fly ? `${E().name} melayang di ${pt(S.target.rx, S.target.y)}. Lintasan ${projKata()}mu harus melewati titik itu.` : `${E().name} berdiri di ${pt(S.target.rx, 0)}. Buat x = ${fmt(S.target.rx)} menjadi akar fungsi lintasan ${projKata()}mu.`, 2800);
   toast(Kc.dig ? `${E().name} memanggil ${Kc.gali.nama}! Gali terowongan di bawah ${Kc.gali.garis}.` : S.frenzy && Kc.left ? `${E().name} melompatimu dan kini ada di kiri! Lompat balik ke arah x negatif dari titik pijak barumu.` : S.frenzy ? `${cap(lungeWord())} terhindar! Lompat balik menyerang ${E().name} dari titik pijak barumu.` : `${E().name} membidik! Temukan lintasan yang melewati semua titik aman.`);
 }
 /* Label chip titik: "titik pijak …" → "pijakan …", awalan "titik " lain dibuang. Label lengkap tetap di title. */
@@ -1148,8 +1149,8 @@ function labelChip(w) {
   return String(w).replace(/^titik (pijak|tolak)\b/i, 'pijakan').replace(/^titik /i, '');
 }
 function renderHints() {
-  const Kc = K();
-  $('pzHints').innerHTML = Kc.hints.slice(0, Kc.hintsUsed).map((h, i) => `<li><b>Petunjuk ${i + 1}.</b> ${h}</li>`).join('');
+  const Kc = K(), H = jauh() && S.target ? petunjukJauh(S.target) : Kc.hints;
+  $('pzHints').innerHTML = H.slice(0, Kc.hintsUsed).map((h, i) => `<li><b>Petunjuk ${i + 1}.</b> ${h}</li>`).join('');
   const left = 3 - Kc.hintsUsed;
   ui.hint.textContent = left ? `Petunjuk (${left})` : 'Petunjuk habis';
   ui.hint.disabled = !left;
@@ -1570,27 +1571,53 @@ function backToPlan() {
   ui.ready.disabled = !S.guess;
   if (matchMedia('(pointer: fine)').matches) ui.fx.focus({ preventScroll: true });
 }
-const SHOT_PAD = 0.12;   // bagian awal/akhir tembakan: proyektil keluar dari tangan dan masuk ke badan musuh
+/* Sasaran tembakan kelas jauh. Musuh darat: berdiri di (q, 0); kena bila x = q akar fungsi pemain
+   (tinggi lintasan tidak dinilai). Musuh terbang: melayang dengan badan di titik indikator (q, k);
+   kena bila lintasan melewati titik itu. q = titik terakhir serangan (koordinat mesin), rx = x asli. */
+const BADAN = 1.0;   // jarak kaki ke tengah badan musuh (satuan grafik, dikali skala musuh)
+function sasaran(Kc = K()) {
+  const F = flyNow(), fly = F.h > 0.05;
+  const y = fly ? Math.min(6, Math.round(F.h*2)/2 + 1) : 0;
+  return { x: Kc.q, y, fly, rx: Kc.left ? -Kc.q : Kc.q, rp: Kc.left ? -Kc.p : Kc.p };
+}
+function petunjukJauh(T) {
+  const x = fmt(T.rx), y = fmt(T.y), f = factor(T.rx), fp = factor(T.rp);
+  return T.fly ? [
+    `Musuh melayang di ${pt(T.rx, T.y)}. Lintasanmu cukup melewati titik itu: saat x = ${x}, nilai y harus ${y}.`,
+    `Bentuk puncak y = a${f}² + ${y} selalu melewati ${pt(T.rx, T.y)}, karena saat x = ${x} bagian a${f}² bernilai 0.`,
+    `Contoh: y = −0,5${f}² + ${y}. Nilai a negatif membuat lintasan melengkung turun di kedua sisi musuh.`,
+  ] : [
+    `Musuh berdiri di ${pt(T.rx, 0)}. Panah mengenainya bila lintasan menyentuh tanah tepat di situ: x = ${x} harus menjadi akar.`,
+    `Bentuk akar y = a(x − x₁)(x − x₂) bernilai 0 di x₁ dan x₂. Isi salah satu akarnya dengan ${x}.`,
+    `Contoh: y = −0,5${fp}${f}. Lintasan ini berangkat dari tempatmu (x = ${fmt(T.rp)}) dan jatuh tepat di kaki musuh.`,
+  ];
+}
+function feedbackJauh(T, g) {
+  const gw = g.w || g, v = gw.f(T.rx);
+  if (T.fly) return `Saat x = ${fmt(T.rx)}, lintasanmu ada di y = ${fmt(v)}, ${v > T.y ? 'di atas' : 'di bawah'} musuh yang melayang di y = ${fmt(T.y)}. Lintasan harus melewati ${pt(T.rx, T.y)}.`;
+  const D = gw.b*gw.b - 4*gw.a*gw.c;
+  const akar = D < -1e-9 ? 'Fungsimu tidak memotong sumbu x sama sekali.'
+    : `Akar fungsimu: x = ${[...new Set([(-gw.b - Math.sqrt(Math.max(0, D)))/(2*gw.a), (-gw.b + Math.sqrt(Math.max(0, D)))/(2*gw.a)].map(r => fmt(r)))].join(' dan x = ')}.`;
+  return `Saat x = ${fmt(T.rx)}, nilai fungsimu ${fmt(v)}, bukan 0. ${akar} Musuh berdiri di ${pt(T.rx, 0)}, jadi x = ${fmt(T.rx)} harus menjadi akar.`;
+}
+/* Posisi proyektil: x bergerak rata dari titik pijak ke sasaran (meleset: terus melewatinya), y = fungsi
+   pemain, dengan awal yang dihaluskan dari tangan dan (kena di darat) akhir masuk ke badan musuh. */
+const SHOT_PAD = 0.2;
 function shotPos(SH, u) {
-  const x = SH.p + (SH.q - SH.p)*u;
-  let y = Math.max(-6, Math.min(YMAX + 1.5, SH.f(x)));
-  y += 1.05*Math.max(0, 1 - u/SHOT_PAD);
-  if (SH.ok) y += 0.9*E().scale*Math.max(0, (u - (1 - SHOT_PAD))/SHOT_PAD);
+  const x = SH.p + (SH.x1 - SH.p)*u;
+  let y = Math.max(-0.1, Math.min(YMAX + 1.5, SH.f(x)));   // proyektil tidak menembus tanah
+  y += SH.off0*Math.max(0, 1 - u/SHOT_PAD);
+  if (SH.ok && !SH.fly) y += BADAN*E().scale*Math.max(0, (u - (1 - SHOT_PAD/2))/(SHOT_PAD/2));
   return [x, y];
 }
 function launchShot(grade) {
-  const Kc = K(), g = S.guess;
+  const Kc = K(), g = S.guess, T = S.target || sasaran(Kc);
   S.qte.done = true;
-  const ok = close(g.a, Kc.A) && close(g.b, Kc.B) && close(g.c, Kc.C);
-  // lintasan salah tertangkis di titik pertama (dari titik pijak ke arah musuh) yang tidak dilewatinya
-  let divX = null;
-  if (!ok) {
-    const miss = Kc.clues.slice().sort((u, v) => u[0] - v[0]).find(([x, y]) => Math.abs(g.f(x) - y) > 0.05);
-    divX = miss ? miss[0] : Kc.q;
-  }
-  const P = SENJ.proyektil || {};
-  S.shot = { t: -(P.jeda ?? 0.1), dur: (Kc.q - Kc.p)*(SENJ.kataSerang === 'Sihir' ? 0.2 : 0.15) + 0.35, p: Kc.p, q: Kc.q, f: g.f, ok, divX, grade,
-             uDiv: divX === null ? 2 : (divX - Kc.p)/(Kc.q - Kc.p), src: ui.fx.value.trim(), trail: [], done: false };
+  const ok = Math.abs(g.f(T.x) - T.y) < 0.02;
+  const P = SENJ.proyektil || {}, span = T.x - Kc.p, x1 = ok ? T.x : T.x + 1.8;
+  S.shot = { t: -(P.jeda ?? 0.1), dur: (x1 - Kc.p)*(SENJ.kataSerang === 'Sihir' ? 0.2 : 0.15) + 0.35, p: Kc.p, x1, f: g.f, ok, fly: T.fly, grade,
+             uQ: span/(x1 - Kc.p), off0: Math.max(-6, Math.min(6, Kc.yp + 1.05 - Math.max(-0.1, Math.min(YMAX + 1.5, g.f(Kc.p))))),
+             src: ui.fx.value.trim(), trail: [], done: false };
   S.mode = 'shoot';
   S.pl.anim = 'petualang_tebas'; S.pl.frame = 0; S.pl.ft = 0; S.pl.face = 1;
   const label = { sempurna: 'SEMPURNA!', bagus: 'Bagus!', 'terlalu cepat': 'Terlalu cepat…', telat: 'Telat…' }[grade];
@@ -1600,11 +1627,11 @@ function launchShot(grade) {
 function updateShot(dt) {
   const SH = S.shot; if (!SH || SH.done) return;
   SH.t += dt; if (SH.t < 0) return;
-  const u = Math.min(1, SH.t/SH.dur, SH.ok ? 1 : SH.uDiv);
+  const u = Math.min(1, SH.t/SH.dur);
   SH.pos = shotPos(SH, u); SH.u = u;
-  SH.trail.push(SH.pos); if (SH.trail.length > 60) SH.trail.shift();
-  if (!SH.ok && u >= SH.uDiv) { SH.done = true; return shotMiss(); }
-  if (SH.ok && u >= 1) { SH.done = true; shotHit(); }
+  SH.trail.push(SH.pos); if (SH.trail.length > 70) SH.trail.shift();
+  if (!SH.ok && !SH.dodged && u >= SH.uQ*0.8) { SH.dodged = true; menghindar(0.9); }   // musuh bergeser menghindar
+  if (u >= 1) { SH.done = true; SH.ok ? shotHit() : shotMiss(); }
 }
 function shotHit() {
   const Kc = K(), SH = S.shot, gb = S.gb, lemah = SH.grade === 'telat' || SH.grade === 'terlalu cepat';
@@ -1616,7 +1643,7 @@ function shotHit() {
   S.floats.push({ wx: SH.pos[0], wy: SH.pos[1] + 1.2, text: `${lemah ? 'Kurang kuat ' : ''}−${dmg}`, t: 0, good: true });
   for (let i = 0; i < 12; i++) S.sparks.push({ x: SH.pos[0], y: SH.pos[1], vx: (Math.random() - 0.3)*6, vy: Math.random()*5, t: 0, c: SENJ.warnaPercikan || '#ffffff' });
   ui.fb.className = 'feedback good'; ui.fb.hidden = false;
-  ui.fb.innerHTML = `<span class="tag">Kena!</span>Lintasan y = ${escapeHtml(SH.src)} melewati semua titik dan mengenai ${E().name}.${lemah ? ' Tembakanmu goyah karena waktunya kurang pas.' : ''}`;
+  ui.fb.innerHTML = `<span class="tag">Kena!</span>Lintasan y = ${escapeHtml(SH.src)} ${SH.fly ? `melewati ${pt(S.target.rx, S.target.y)}` : `jatuh tepat di x = ${fmt(S.target.rx)}`} dan mengenai ${E().name}.${lemah ? ' Tembakanmu goyah karena waktunya kurang pas.' : ''}`;
   if (lemah) toast(`Lintasan tepat, tapi kamu menembak ${SH.grade}. Kerusakan berkurang.`);
   renderHud();
   setTimeout(() => {
@@ -1626,14 +1653,11 @@ function shotHit() {
   }, 1100);
 }
 function shotMiss() {
-  const Kc = K(), SH = S.shot;
-  const [x, y] = SH.pos;
-  for (let i = 0; i < 10; i++) S.sparks.push({ x, y, vx: (Math.random() - 0.5)*5, vy: Math.random()*4, t: 0, c: '#bec6d4' });
-  S.floats.push({ wx: x, wy: y + 1, text: SH.uDiv <= 0 ? 'Salah titik pijak!' : 'Meleset!', t: 0 });
-  if (SH.uDiv >= 1) menghindar(0.8);   // lewat di samping musuh
-  S.missFb = `<span class="tag">Meleset! (percobaan ${Kc.attempts})</span>${feedbackFor(Kc.w || Kc, S.guess.w || S.guess)}`;
-  toast(`${cap(projKata())}mu keluar dari jalur dan tertangkis. ${E().name} menyerang lagi!`, 2200);
-  setTimeout(() => { S.shot = null; startDodge(); }, 1300);
+  const Kc = K(), T = S.target;
+  S.floats.push({ wx: T.x, wy: T.y + 2.4, text: 'Meleset!', t: 0 });
+  S.missFb = `<span class="tag">Meleset! (percobaan ${Kc.attempts})</span>${feedbackJauh(T, S.guess)}`;
+  toast(`${E().name} menghindar! ${cap(projKata())}mu tidak ${T.fly ? 'melewati posisinya' : 'jatuh di pijakannya'}. Ia menyerang lagi!`, 2200);
+  setTimeout(() => { S.shot = null; startDodge(); }, 1100);
 }
 function drawShot() {
   const SH = S.shot; if (!SH || SH.t < 0 || !SH.pos) return;
@@ -1642,6 +1666,7 @@ function drawShot() {
   SH.trail.forEach(([x, y], k) => { if (k % 2) return; const z = Math.max(2, U*0.08); ctx.fillRect(sx(x) - z/2, sy(y) - z/2, z, z); });
   ctx.restore();
   if (SH.done && !SH.ok) return;
+  if (!SH.ok && SH.u >= 1) return;
   const [x, y] = SH.pos, prev = SH.trail[Math.max(0, SH.trail.length - 3)] || [x - 0.1, y];
   ctx.save(); ctx.translate(sx(x), sy(y));
   if (P.putar ?? true) ctx.rotate(-Math.atan2(y - prev[1], (x - prev[0])*S.camM || 1e-6) + (S.camM < 0 ? Math.PI : 0));
@@ -2182,7 +2207,7 @@ function shade(hex, k) {
 }
 function drawRocks() {
   const Kc = K();
-  for (const [x, y] of [[Kc.p, Kc.yp], [Kc.q, Kc.yq], ...S.oldRocks]) {
+  for (const [x, y] of [[Kc.p, Kc.yp], ...(jauh() ? [] : [[Kc.q, Kc.yq]]), ...S.oldRocks]) {
     if (y < 0.05 || sx(x + 0.6) < 0) continue;
     const x0 = sx(x - 0.6), w = 1.2*U, top = sy(y), h = sy(0) - top;
     ctx.fillStyle = '#6d6a7c'; ctx.fillRect(x0, top, w, h);
@@ -2371,7 +2396,7 @@ function drawInferno() {
 function drawClues() {
   const Kc = K(), fs = Math.max(10, Math.round(U*0.3));
   if (['plan', 'qteJump', 'jump', 'shoot', 'move', 'pan'].includes(S.mode)) {
-    for (const [x, y] of Kc.clues) {
+    for (const [x, y] of jauh() && S.target ? [[S.target.x, S.target.y]] : Kc.clues) {
       const px = sx(x), py = sy(y);
       const pulse = 1 + Math.sin(S.t*4)*0.12;
       ctx.fillStyle = '#e8c040'; ctx.strokeStyle = '#0f1d21'; ctx.lineWidth = 2.5;
@@ -2680,6 +2705,12 @@ if (PRATINJAU) {
   /* Lintasan salah: tambah/kurangi d·(x − p)(x − q). Titik pijak dan mendarat tetap,
      tapi lintasannya lebih tinggi/rendah (lompat) atau lebih dangkal/dalam (gali). */
   function answerFor(Kc, v) {
+    if (jauh()) {   // kelas jauh: akar di pijakan musuh (darat) atau puncak di titik musuh (terbang)
+      const T = sasaran(Kc), d = v === 'benar' ? 0 : v === 'naik' ? 1 : -1;
+      if (T.fly) return fxStr(-0.5, T.rx, -0.5*T.rx*T.rx + T.y + d);
+      const r = T.rx + d;
+      return fxStr(-0.5, 0.5*(T.rp + r), -0.5*T.rp*r);
+    }
     Kc = Kc.w || Kc;   // serangan arah kiri: jawaban dalam koordinat asli
     if (v === 'benar') return fxStr(Kc.A, Kc.B, Kc.C);
     const d = Math.abs(Kc.A)/2*(v === 'naik' ? -1 : 1);
