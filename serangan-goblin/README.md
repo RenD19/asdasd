@@ -74,6 +74,23 @@ Aturan senjata dan daftar karakter ada di `karakter.js` (seperti `musuh.js`): `k
 
 Tiap karakter menjadi baris atlas `<id>_<animasi>` (idle, jalan, lompat, serang, kena, gali, masuk, keluar, terowongan, proyektil). Langkah menambah karakter: isi blok di `karakter_data.py`, jalankan `musuh-goblin/export.py` lalu `musuh-goblin/game/build.py`, lalu tambahkan `{ id, nama, senjata }` di `karakter.js`. Id tidak boleh sama dengan nama sprite musuh (ekspor menolak jika bentrok).
 
+## Tingkat kesulitan
+
+Pilihan **Kesulitan** di kepala layar (tersimpan di perangkat, `localStorage 'permainan.kesulitan'`). Waktu QTE tetap diatur **Mode santai**, terpisah dari kesulitan.
+
+| Tingkat | Cara menulis fungsi | Lintasan di arena |
+|---|---|---|
+| **Mudah** | Tanpa mengetik: slider untuk parameter bentuk soal (bentuk puncak a, h, k; bentuk akar a, x₁, x₂; bentuk umum a, b, c), dengan tombol −/+ dan rumus yang tampil hidup. Di **Level 1 hanya a** yang bisa digeser (letak sudah tetap), sesuai ide kunci level itu. | Tergambar langsung |
+| **Normal** | Mengetik seperti biasa | Tergambar langsung |
+| **Sulit** | Mengetik, petunjuk hanya 1 | Tidak digambar saat merencanakan dan saat QTE; tampil saat melompat/menembak, lalu jejak percobaan terakhir (merah) tetap terlihat sampai fungsinya diubah |
+
+- **Bantuan memudar (Mudah):** setelah 2 serangan berhasil dengan slider, serangan berikutnya harus diketik sendiri (lintasan tetap tergambar). Dua kali meleset saat mengetik → slider kembali.
+- **Daftar nilai a** berisi kelipatan 0,25 ditambah satu nilai yang membuat lintasan melewati titik jangkar (titik pijak, atau tanganmu untuk kelas jauh) pada letak yang sedang dipilih, sehingga a seperti −2/5 tetap bisa dicapai.
+- **Kelas jauh:** slider bentuk puncak (musuh terbang) atau bentuk akar (musuh darat); lintasan harus melewati tangan dan sasaran seperti biasa.
+- **Naik tingkat:** musuh yang kalah di Mudah tanpa petunjuk memunculkan tombol "Naik ke Normal".
+- **Kunci guru:** buka `serangan-goblin/index.html?level=1&kesulitan=mudah` (atau `normal`/`sulit`). Kunci tersimpan di perangkat itu dan pilihan di kepala layar terkunci 🔒; `?kesulitan=bebas` membukanya.
+- **Catatan pertarungan** menyebut kesulitan dan berapa lintasan diselesaikan dengan slider, diketik sendiri, atau tanpa grafik.
+
 ## Mode pratinjau (untuk guru)
 
 Buka `index.html?pratinjau=1` (atau tautan kecil **Pratinjau musuh** di bawah layar pilihan level) untuk memeriksa aksi tiap musuh tanpa bermain dari awal. Gabungkan dengan level: `?level=2&pratinjau=1`, dan pilih musuh langsung dengan `&musuh=<id>` (misalnya `&musuh=kobold-raja`).

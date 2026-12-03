@@ -132,6 +132,21 @@ label.field-label { display: block; font-family: var(--f-display); font-size: 16
 .parse { font-size: 14px; min-height: 22px; margin: 8px 0 10px; color: var(--muted); }
 .parse.ok { color: var(--ok); } .parse.bad { color: #ffb09f; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+/* Tingkat kesulitan: pilihan di kepala, slider Mudah (parameter bentuk ide kunci level), catatan mode. */
+.kes-pilih select { font: inherit; font-size: 14px; background: var(--panel-2); color: var(--sand); border: 2px solid var(--line); min-height: 36px; padding: 2px 6px; }
+.kes-pilih select:disabled { opacity: .7; }
+.kes-note { font-size: 13px; line-height: 1.35; color: var(--muted); margin: 0 0 6px; }
+.kes-note b { color: var(--gold); }
+.sliders { display: grid; gap: 4px; }
+.sl-rumus { font-family: var(--f-math); font-weight: 700; font-size: 18px; color: var(--ink); background: var(--sand); border: 3px solid #000; padding: 6px 10px; overflow-wrap: anywhere; }
+.sl-row { display: grid; grid-template-columns: 30px 42px minmax(0, 1fr) 42px 58px; gap: 6px; align-items: center; }
+.sl-row .key { min-height: 40px; font-size: 20px; padding: 0; }
+.sl-nama { font-family: var(--f-math); font-weight: 700; font-size: 18px; color: var(--gold); text-align: center; }
+.sl-row input[type=range] { width: 100%; min-width: 0; height: 34px; margin: 0; accent-color: var(--gold); }
+.sl-nilai { font-family: var(--f-math); font-size: 16px; text-align: right; white-space: nowrap; }
+.sl-row.tetap { grid-template-columns: 30px minmax(0, 1fr); color: var(--muted); font-size: 14px; min-height: 30px; }
+.sl-row.tetap b { font-family: var(--f-math); color: var(--sand); }
+@media (max-width: 640px) { header .opt-ket { display: none; } .kes-pilih { gap: 4px !important; } .sl-row { grid-template-columns: 24px 40px minmax(0, 1fr) 40px 46px; gap: 4px; } }
 .feedback { margin-top: 12px; padding: 10px 12px; border: 2px solid var(--line); background: var(--ink); font-size: 15px; }
 .feedback.bad { border-color: var(--scarf); } .feedback.good { border-color: var(--ok); }
 .feedback .tag { font-family: var(--f-display); font-weight: 700; display: block; margin-bottom: 2px; }
@@ -400,6 +415,7 @@ body.pratinjau .pz-b .feedback { flex: 1 1 100%; margin-top: 0; }
     <h1 class="brand"><span id="brand1" style="color:inherit">Serangan</span> <span id="brand2">Goblin</span> <small id="levelBadge">Level 1</small></h1>
     <div class="opts">
       <label><input type="checkbox" id="relaxed"> Mode santai<span class="opt-ket"> (waktu QTE lebih panjang)</span></label>
+      <label class="kes-pilih">Kesulitan <select id="kesulitan" aria-label="Tingkat kesulitan"><option value="mudah">Mudah</option><option value="normal">Normal</option><option value="sulit">Sulit</option></select><span id="kesKunci" hidden title="Dikunci guru">🔒</span></label>
     </div>
   </header>
 
@@ -437,6 +453,9 @@ body.pratinjau .pz-b .feedback { flex: 1 1 100%; margin-top: 0; }
     <div class="panel pz-c"><ul class="hints" id="pzHints"></ul></div>
     <div class="panel pz-b">
       <label class="field-label" for="fx" id="fxLabel">Fungsi lintasan lompatanmu</label>
+      <p class="kes-note" id="kesNote" hidden></p>
+      <div class="sliders" id="sliderArea" hidden></div>
+      <div id="ketikArea">
       <div class="fx-row"><span class="prefix">y =</span><input id="fx" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="misal -(x-2)^2+4"></div>
       <div class="keys" id="keys">
         <button class="key" type="button" data-k="x">x</button>
@@ -448,8 +467,9 @@ body.pratinjau .pz-b .feedback { flex: 1 1 100%; margin-top: 0; }
         <button class="key" type="button" data-k=",">,</button>
         <button class="key" type="button" data-k="/">/</button>
       </div>
+      </div>
       <div class="parse" id="parse" aria-live="polite">Lintasanmu tergambar langsung di arena saat kamu mengetik.</div>
-      <p class="field-sub">Pecahan: <b>0,5</b> atau <b>1/2</b>. Pangkat: <b>^2</b> atau tombol x².</p>
+      <p class="field-sub" id="fieldSub">Pecahan: <b>0,5</b> atau <b>1/2</b>. Pangkat: <b>^2</b> atau tombol x².</p>
       <div class="actions">
         <button class="btn" id="readyBtn" disabled>Siap melompat!</button>
         <button class="btn ghost" id="hintBtn">Petunjuk (3)</button>
@@ -2378,14 +2398,13 @@ function drawAxes() {
   lab('x', sx(xa), sy(0) + 6); lab('y', sx(0) + 8, sy(ymax + .45), 'left', 'middle');
 
   // lintasan siswa
-  const show = ['plan', 'qteJump', 'jump'].includes(S.mode);
-  const g = S.mode === 'jump' ? S.jump && S.jump.f : S.guess && S.guess.f;
-  if (show && g) {
+  const LT = lintasanTampil(), g = LT && LT.f;   // tingkat Sulit: tidak digambar saat merencanakan
+  if (g) {
     ctx.save();
     ctx.beginPath(); ctx.rect(sx(gx0), sy(ymax + .5), (gx1 - gx0 + 1)*U, (ymax - ymin + .5)*U); ctx.clip();
     const path = () => { ctx.beginPath(); let first = true; for (let x = gx0; x <= gx1 + 1e-6; x += 0.04) { const v = g(x); if (!Number.isFinite(v)) { first = true; continue; } const py = sy(Math.max(-30, Math.min(30, v))); first ? ctx.moveTo(sx(x), py) : ctx.lineTo(sx(x), py); first = false; } };
     path(); ctx.strokeStyle = '#0f1d21'; ctx.lineWidth = 6; ctx.stroke();
-    path(); ctx.strokeStyle = S.jump && S.jump.hit ? '#ff8f7c' : '#e8c040'; ctx.lineWidth = 3.5; ctx.setLineDash([9, 6]); ctx.lineDashOffset = -S.t*20; ctx.stroke();
+    path(); ctx.strokeStyle = LT.warna; ctx.lineWidth = 3.5; ctx.setLineDash([9, 6]); ctx.lineDashOffset = -S.t*20; ctx.stroke();
     ctx.restore();
   }
 }
@@ -2845,6 +2864,220 @@ img.onload = () => {
     $('heroPortrait').src = spriteURL('petualang_tebas', 1);
   }));
   $('startBtn').addEventListener('click', () => { ui.overlay.hidden = true; introEnemy(); });
+};
+/* ---------- Tingkat kesulitan ----------
+   Mudah: tanpa mengetik. Slider untuk parameter bentuk ide kunci (bentuk puncak a, h, k; bentuk akar a, x₁, x₂;
+   bentuk umum a, b, c); di Level 1 hanya a yang bisa digeser. Tombol −/+ untuk ponsel, rumus tampil hidup.
+   Daftar nilai a selalu memuat a yang membuat lintasan melewati titik jangkar (titik pijak atau tangan),
+   sehingga pecahan seperti −2/5 tetap bisa dicapai. Bantuan memudar: setelah 2 serangan berhasil dengan
+   slider, serangan berikutnya diketik sendiri; 2 kali meleset saat mengetik → slider kembali.
+   Normal: seperti biasa (lintasan tergambar langsung saat mengetik).
+   Sulit: lintasan tidak digambar saat merencanakan dan saat QTE; tampil setelah melompat/menembak, lalu
+   jejak percobaan terakhir (merah) tetap terlihat sampai fungsinya diubah. Petunjuk hanya 1.
+   Kunci guru: ?kesulitan=mudah|normal|sulit menyimpan kunci di perangkat ini, ?kesulitan=bebas membukanya.
+   Waktu QTE tetap diatur Mode santai, terpisah dari kesulitan. */
+const KES_NAMA = { mudah: 'Mudah', normal: 'Normal', sulit: 'Sulit' };
+const KES = (() => {
+  const baca = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const tulis = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* penyimpanan diblokir */ } };
+  const m = /[?&]kesulitan=([a-z]+)/.exec(location.search), q = m && m[1];
+  if (q === 'bebas') tulis('permainan.kesulitan.kunci', null);
+  else if (KES_NAMA[q]) tulis('permainan.kesulitan.kunci', q);
+  const kunci = KES_NAMA[q] ? q : q === 'bebas' ? null : baca('permainan.kesulitan.kunci');
+  const pilih = baca('permainan.kesulitan');
+  return { nilai: KES_NAMA[kunci] ? kunci : KES_NAMA[pilih] ? pilih : 'normal', kunci: !!KES_NAMA[kunci], tulis,
+           lolos: 0, ketik: false, salahKetik: 0, jejak: null, sl: null, perluSiap: false };
+})();
+const kesSlider = () => KES.nilai === 'mudah' && !KES.ketik;
+const aksiKata = () => jauhTembak() ? 'menembak' : K().dig ? 'menggali' : 'melompat';
+/* Lintasan yang digambar di arena (lihat drawAxes): saat melompat selalu; saat merencanakan/QTE kecuali Sulit. */
+function lintasanTampil() {
+  if (S.mode === 'jump') return S.jump && S.jump.f ? { f: S.jump.f, warna: S.jump.hit ? '#ff8f7c' : '#e8c040' } : null;
+  if (S.mode !== 'plan' && S.mode !== 'qteJump') return null;
+  if (KES.nilai === 'sulit') return S.mode === 'plan' && KES.jejak ? { f: KES.jejak, warna: 'rgba(255,143,124,.7)' } : null;
+  return S.guess && S.guess.f ? { f: S.guess.f, warna: '#e8c040' } : null;
+}
+
+const KES_PARAM = { vertex: ['h', 'k', 'a'], roots: ['x1', 'x2', 'a'], general: ['c', 'b', 'a'] };   // a terakhir: atur letak dulu
+const KES_LABEL = { a: 'a', h: 'h', k: 'k', x1: 'x₁', x2: 'x₂', b: 'b', c: 'c' };
+const rentang = (a, b, d) => { const r = []; for (let v = a; v <= b + 1e-9; v += d) r.push(Math.round(v*1000)/1000); return r; };
+function pecahanV(v) {   // −0,4 → "−2/5" (penyebut sampai 64), selain itu desimal
+  for (let d = 1; d <= 64; d++) { const n = Math.round(v*d); if (Math.abs(n/d - v) < 1e-9) return d === 1 ? fmt(n) : `${n < 0 ? '−' : ''}${Math.abs(n)}/${d}`; }
+  return fmt(v);
+}
+const nilaiTeks = v => isInt(v*4) ? fmt(v) : pecahanV(v);
+const koefTeks = a => isInt(a*4) ? coefA(a) : `(${pecahanV(a)})`;
+/* Bentuk soal sekarang (koordinat asli): jenis, nilai benar tiap parameter, titik jangkar untuk a. */
+function kesBentuk() {
+  const Kc = K();
+  if (jauhTembak() && S.target) {
+    const T = S.target, C = contohJauh(T);
+    return T.fly ? { kind: 'vertex', benar: { h: T.rx, k: T.y, a: C.a.v }, jangkar: [[T.rp, T.hy]] }
+                 : { kind: 'roots', benar: { x1: T.rx, x2: C.r, a: C.a.v }, jangkar: [[T.rp, T.hy]] };
+  }
+  const W = Kc.w || Kc, benar = { a: W.A, b: W.B, c: W.C, h: -W.B/(2*W.A), k: W.C - W.B*W.B/(4*W.A) };
+  if (Kc.kind === 'roots') {
+    const D = Math.sqrt(Math.max(0, W.B*W.B - 4*W.A*W.C));
+    [benar.x1, benar.x2] = [(-W.B - D)/(2*W.A), (-W.B + D)/(2*W.A)].sort((u, v) => u - v);
+  }
+  return { kind: Kc.kind, benar, jangkar: W.clues.map(c => [c[0], c[1]]) };
+}
+function kesF(kind, v) {
+  if (kind === 'vertex') return x => v.a*(x - v.h)**2 + v.k;
+  if (kind === 'roots') return x => v.a*(x - v.x1)*(x - v.x2);
+  return x => v.a*x*x + v.b*x + v.c;
+}
+/* a yang membuat lintasan (dengan letak yang dipilih) melewati titik jangkar pertama yang bisa dipakai. */
+function aPas(sl) {
+  const f1 = kesF(sl.bentuk.kind, { ...sl.v, a: 1 }), f0 = kesF(sl.bentuk.kind, { ...sl.v, a: 0 });
+  for (const [x, y] of sl.bentuk.jangkar) {
+    const u = f1(x) - f0(x); if (Math.abs(u) < 1e-9) continue;
+    const a = Math.round((y - f0(x))/u*1e9)/1e9;
+    if (Math.abs(a) > 1e-9 && Math.abs(a) <= 8) return a;
+  }
+  return NaN;
+}
+function kesDaftar(p, sl) {
+  const L = p === 'a' ? rentang(-4, 4, 0.25).filter(v => v !== 0) : p === 'k' ? rentang(-6, 8, 0.25)
+          : p === 'b' || p === 'c' ? rentang(-10, 10, 0.25) : rentang(-10, 10, 0.5);
+  const v = p === 'a' ? aPas(sl) : sl.bentuk.benar[p];
+  if (Number.isFinite(v) && Math.abs(v) <= 12 && !L.some(u => Math.abs(u - v) < 1e-9)) L.push(v);
+  return L.sort((u, v) => u - v);
+}
+function kesRumus(sl) {
+  const v = sl.v, ca = koefTeks(v.a);
+  if (sl.bentuk.kind === 'vertex') return `${ca}${factor(v.h)}²${Math.abs(v.k) > 1e-9 ? ' ' + term(v.k) : ''}`;
+  if (sl.bentuk.kind === 'roots') return Math.abs(v.x1 - v.x2) < 1e-9 ? `${ca}${factor(v.x1)}²` : `${ca}${factor(v.x1)}${factor(v.x2)}`;
+  let s = `${ca}x²`;
+  if (Math.abs(v.b) > 1e-9) s += ` ${v.b < 0 ? '−' : '+'} ${close(Math.abs(v.b), 1, 1e-9) ? '' : fmt(Math.abs(v.b))}x`;
+  if (Math.abs(v.c) > 1e-9) s += ` ${term(v.c)}`;
+  return s;
+}
+function kesSiapkan() {
+  const bentuk = kesBentuk(), hanyaA = (window.LEVEL || 1) === 1, P = KES_PARAM[bentuk.kind], v = {};
+  for (const p of P) v[p] = p === 'a' ? 1 : hanyaA ? bentuk.benar[p] : 0;
+  KES.sl = { bentuk, P, v, tetap: hanyaA ? P.filter(p => p !== 'a') : [] };
+  const sl = KES.sl;
+  $('sliderArea').innerHTML = `<div class="sl-rumus" id="slRumus" aria-live="polite"></div>` + P.map(p => sl.tetap.includes(p)
+    ? `<div class="sl-row tetap"><span class="sl-nama">${KES_LABEL[p]}</span><span><b>${KES_LABEL[p]} = ${nilaiTeks(v[p])}</b> (tetap di Level 1)</span></div>`
+    : `<div class="sl-row" data-p="${p}"><span class="sl-nama">${KES_LABEL[p]}</span><button class="key" type="button" data-d="-1" aria-label="${KES_LABEL[p]} turun">−</button><input type="range" min="0" step="1" aria-label="Nilai ${KES_LABEL[p]}"><button class="key" type="button" data-d="1" aria-label="${KES_LABEL[p]} naik">+</button><output class="sl-nilai"></output></div>`).join('');
+  kesSegarkan();
+}
+function kesSegarkan() {   // slider, rumus, dan lintasan di arena
+  const sl = KES.sl; if (!sl) return;
+  for (const row of $('sliderArea').querySelectorAll('.sl-row[data-p]')) {   // a terakhir: daftarnya bergantung letak
+    const p = row.dataset.p, L = kesDaftar(p, sl), r = row.querySelector('input');
+    let i = L.findIndex(u => Math.abs(u - sl.v[p]) < 1e-9);
+    if (i < 0) { i = L.reduce((b, u, j) => Math.abs(u - sl.v[p]) < Math.abs(L[b] - sl.v[p]) ? j : b, 0); sl.v[p] = L[i]; }
+    row._L = L; r.max = L.length - 1; r.value = i;
+    row.querySelector('output').textContent = nilaiTeks(sl.v[p]);
+  }
+  const s = kesRumus(sl);
+  $('slRumus').textContent = 'y = ' + s;
+  ui.fx.value = s; onInput();
+}
+$('sliderArea').addEventListener('input', e => {
+  const row = e.target.closest('.sl-row[data-p]'); if (!row || !KES.sl) return;
+  KES.sl.v[row.dataset.p] = row._L[+e.target.value]; kesSegarkan();
+});
+$('sliderArea').addEventListener('click', e => {
+  const b = e.target.closest('button[data-d]'); if (!b || !KES.sl) return;
+  const row = b.closest('.sl-row'), L = row._L, i = Math.max(0, Math.min(L.length - 1, +row.querySelector('input').value + +b.dataset.d));
+  KES.sl.v[row.dataset.p] = L[i]; kesSegarkan();
+});
+/* Isi panel rencana sesuai kesulitan. Dipanggil setiap panel rencana tampil. */
+function kesTampilan() {
+  if (KES.perluSiap && kesSlider()) { KES.perluSiap = false; setTimeout(kesSiapkan, 0); }   // setelah umpan balik meleset dihitung
+  const slider = kesSlider(), sasaranTeks = jauhTembak() ? 'tanganmu dan musuh' : 'semua titik';
+  $('sliderArea').hidden = !slider; $('ketikArea').hidden = slider; $('fieldSub').hidden = slider;
+  const note = $('kesNote');
+  note.innerHTML = slider ? ((window.LEVEL || 1) === 1 && !jauhTembak()
+      ? `<b>Mudah</b> · Geser <b>a</b> sampai lintasan melewati ${sasaranTeks}. Tanda a menentukan arah buka, besarnya menentukan lebar.`
+      : `<b>Mudah</b> · Atur letaknya dulu, lalu geser <b>a</b> sampai lintasan melewati ${sasaranTeks}.`)
+    : KES.nilai === 'mudah' ? '<b>Giliran mengetik</b> · Dua serangan berhasil dengan slider. Sekarang tulis sendiri fungsinya; lintasan tetap tergambar.'
+    : KES.nilai === 'sulit' ? `<b>Sulit</b> · Lintasan baru terlihat setelah kamu ${aksiKata()}. Hitung dari titik-titiknya. Petunjuk hanya 1.`
+    : '';
+  note.hidden = !note.innerHTML;
+  if (KES.nilai === 'sulit' && !ui.fx.value.trim()) ui.parse.textContent = `Mode Sulit: lintasanmu tidak digambar sebelum kamu ${aksiKata()}.`;
+}
+function kesSetel(v, simpan = true) {
+  if (!KES_NAMA[v]) return;
+  const dariSlider = kesSlider();
+  KES.nilai = v; KES.ketik = false; KES.lolos = 0; KES.salahKetik = 0; KES.jejak = null;
+  if (simpan) KES.tulis('permainan.kesulitan', v);
+  $('kesulitan').value = v;
+  if (S.mode !== 'plan') { KES.perluSiap = true; return; }
+  if (kesSlider()) kesSiapkan();
+  else if (dariSlider) { ui.fx.value = ''; onInput(); }
+  kesTampilan(); renderHints();
+}
+$('kesulitan').value = KES.nilai;
+$('kesulitan').disabled = KES.kunci;
+$('kesKunci').hidden = !KES.kunci;
+if (KES.kunci) $('kesulitan').title = 'Dikunci guru';
+$('kesulitan').addEventListener('change', e => kesSetel(e.target.value));
+window.__kes = { KES, kesSetel };   // untuk uji otomatis
+/* Sulit: jejak percobaan terakhir hilang begitu fungsinya diubah; teks kosong tetap menyebut mode Sulit. */
+ui.fx.addEventListener('input', () => { KES.jejak = null; if (KES.nilai === 'sulit' && !ui.fx.value.trim()) kesTampilan(); });
+$('keys').addEventListener('click', () => { KES.jejak = null; });
+
+/* Hasil tiap serangan: hitung bantuan memudar di Mudah, catat cara menyelesaikan untuk catatan pertarungan. */
+function kesHasil(ok) {
+  const Kc = K();
+  if (ok) Kc.kes = KES.nilai === 'mudah' ? (KES.ketik ? 'mudah-ketik' : 'mudah-slider') : KES.nilai;
+  if (KES.nilai !== 'mudah') return;
+  if (KES.ketik) {
+    if (ok) { KES.ketik = false; KES.lolos = 0; KES.perluSiap = true; setTimeout(() => toast('Hebat! Kamu menulis fungsinya sendiri.', 2400), 900); }
+    else if (++KES.salahKetik >= 2) { KES.ketik = false; KES.lolos = 0; KES.perluSiap = true; setTimeout(() => toast('Slider dipakai lagi. Perhatikan rumus di atas slider; giliran mengetik akan datang lagi.', 3000), 1400); }
+  } else if (ok) KES.lolos++;
+}
+const _enterPlanKes = enterPlan, _showPanelKes = showPanel, _afterJumpKes = afterJump, _shotHitKes = shotHit, _shotMissKes = shotMiss,
+      _renderHintsKes = renderHints, _enemyDownKes = enemyDown, _openDoneKes = openDone;
+enterPlan = function () {
+  KES.jejak = null; KES.perluSiap = false;
+  if (KES.nilai === 'mudah' && !KES.ketik && KES.lolos >= 2) { KES.ketik = true; KES.salahKetik = 0; }
+  const r = _enterPlanKes.apply(this, arguments);
+  if (kesSlider()) kesSiapkan();
+  kesTampilan();
+  return r;
+};
+showPanel = function (which) { _showPanelKes(which); if (which === 'plan') kesTampilan(); };
+afterJump = function () {
+  const ok = !!(S.jump && S.jump.ok);
+  if (!ok && S.jump) KES.jejak = S.jump.f;
+  kesHasil(ok);
+  return _afterJumpKes.apply(this, arguments);
+};
+shotHit = function () { kesHasil(true); return _shotHitKes.apply(this, arguments); };
+shotMiss = function () { KES.jejak = S.guess && S.guess.f; kesHasil(false); return _shotMissKes.apply(this, arguments); };
+renderHints = function () {
+  const Kc = K(), max = KES.nilai === 'sulit' ? 1 : 3;
+  if (Kc.hintsUsed > max) Kc.hintsUsed = max;
+  _renderHintsKes.apply(this, arguments);
+  if (max < 3) { const left = max - Kc.hintsUsed; ui.hint.textContent = left ? `Petunjuk (${left})` : 'Petunjuk habis'; ui.hint.disabled = !left; }
+};
+/* Menang di Mudah tanpa petunjuk: tawarkan naik ke Normal (kecuali dikunci guru). */
+enemyDown = function () {
+  const En = E(), atk = [...En.attacks, ...((En.frenzy && En.frenzy.attacks) || [])];
+  const tawar = KES.nilai === 'mudah' && !KES.kunci && !PRATINJAU_K && atk.every(k => !k.hintsUsed) && atk.some(k => k.kes);
+  const r = _enemyDownKes.apply(this, arguments);
+  if (tawar) setTimeout(() => {
+    const nb = $('nextBtn'); if (!nb || ui.overlay.hidden) return;
+    const p = document.createElement('p'), b = document.createElement('button');
+    p.textContent = `${En.name} kalah tanpa petunjuk. Siap menulis fungsi sendiri di tingkat Normal?`;
+    b.className = 'btn ghost'; b.textContent = 'Naik ke Normal'; b.style.marginLeft = '10px';
+    nb.parentNode.before(p); nb.after(b);
+    b.addEventListener('click', () => { kesSetel('normal'); b.remove(); p.textContent = 'Tingkat Normal aktif. Lintasan tetap tergambar saat kamu mengetik.'; nb.focus(); });
+  }, 1500);
+  return r;
+};
+openDone = function () {
+  const r = _openDoneKes.apply(this, arguments), R = rows(), n = t => R.filter(({ Kc }) => Kc.kes === t).length;
+  let s = ` Kesulitan: ${KES_NAMA[KES.nilai]}${KES.kunci ? ' (dikunci guru)' : ''}.`;
+  if (n('mudah-slider') || n('mudah-ketik')) s += ` Dengan slider: ${n('mudah-slider')} lintasan, diketik sendiri: ${n('mudah-ketik')}.`;
+  if (n('sulit')) s += ` Tanpa grafik (Sulit): ${n('sulit')} lintasan.`;
+  $('doneSummary').textContent += s;
+  return r;
 };
 /* ---------- Mode pratinjau (?pratinjau=1) ----------
    Panel guru untuk memeriksa aksi tiap musuh tanpa bermain dari awal: pilih musuh, picu
