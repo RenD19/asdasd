@@ -9,6 +9,10 @@ Kumpulan game pendidikan matematika berbahasa Indonesia tentang fungsi kuadrat. 
 | Level 2 | Sarang Kobold | Fungsi kuadrat + bilangan negatif (QTE) | `serangan-goblin/index.html?level=2` |
 | Level 3 | Puncak Griffin (musuh terbang) | Fungsi kuadrat + bilangan negatif (QTE) | `serangan-goblin/index.html?level=3` |
 
+## Evaluasi belajar
+
+Sebelum dan sesudah setiap perubahan game, ikuti `docs/evaluasi-belajar.md`: briefing prediksi efek terhadap siswa sebelum mulai, lalu catat apakah prediksinya terbukti.
+
 ## iPad dan Mac
 
 Semua layar dirancang muat satu layar tanpa scroll di iPad (tegak dan mendatar, Safari) dan Mac. Semua kontrol bisa diketuk; tombol papan ketik (Enter, Spasi) hanya jalan pintas tambahan di Mac. Game baru sebaiknya mengikuti pola yang sama: `.app` setinggi `100dvh`, arena mengisi sisa ruang, panel aksi di kolom kanan saat mendatar.
