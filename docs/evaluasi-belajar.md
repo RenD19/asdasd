@@ -21,6 +21,7 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 - **Kelas jauh** (busur/tongkat, terbuka setelah Griffin): **QTE hindar** 3 soal → **tulis fungsi** lintasan proyektil dari tangan (x₀, y₀ + 1) ke sasaran (akar di kaki musuh darat, atau titik indikator musuh terbang) → QTE tembak. Saat bos memakai skill area, kelas jauh menggali seperti pedang lalu serangan kejutan (PR #28).
 - **QTE hitung cepat:** bilangan negatif, satu soal per operasi + − × :, angka naik per level (L1 × sampai 5, L2 sampai 9, L3 sampai 12). Sengaja bukan soal kuadrat.
 - **Dukungan:** 3 petunjuk bertahap per serangan (petunjuk 1 memuat kalimat ide kunci), kartu "Ide kunci level ini", umpan balik meleset (nilai fungsi di x sasaran, arah musuh menghindar), mode santai, pratinjau guru `?pratinjau=1`.
+- **Batas atas arena:** lompatan dengan puncak di atas y = 8 terbang keluar layar lalu kena damage jatuh (PR #30).
 - **Hukuman:** ritual pemulihan bos (pedang), bos reset penuh bila pemain tumbang. Evaluasi monster menilai ini terlalu menghukum siswa yang 2/4 benar (belum diubah).
 
 ## Dimensi yang dinilai
@@ -99,6 +100,23 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-03 · PR #30 · Damage jatuh untuk lompatan terlalu tinggi
+
+**Perubahan:** lompatan (kelas pedang, bukan gali, bukan tembakan kelas jauh) yang puncaknya di atas **y = 8** tidak lagi dihentikan panah susulan. Petualang terbang keluar layar mengikuti fungsinya (panah merah di tepi atas menunjukkan tingginya), jatuh bebas setelah melewati titik mendarat, lalu terkena damage jatuh sebesar damage serangan musuh itu. Kolom rumus memberi peringatan "puncaknya lebih tinggi dari batas arena y = 8" saat siswa mengetik. Umpan balik: "Jatuh keras!" + puncak lintasan siswa + puncak yang seharusnya. Batas y = 8 sengaja tetap (bukan tepi layar) supaya adil antarperangkat; garis "batas langit" hanya tergambar bila layar cukup tinggi untuk memperlihatkannya.
+
+| Dimensi | Prediksi (briefing sebelum kode) | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Menguatkan: L1 \|a\| terlalu besar = terlalu tinggi; L3 puncak (h, k) punya akibat langsung. Lintasan benar tidak pernah kena aturan. | Puncak lintasan aman semua musuh: L1 maks 5,5, L2 4,5, L3 4,5 (termasuk serangan amukan), jauh di bawah 8. Umpan balik menyebut puncak siswa dan puncak yang benar, misalnya (4, 27) vs y = 2,25. | ✅ (bagian kode); efek ke siswa ⏳ |
+| Beban kognitif | Naik sedikit: satu aturan baru, tetapi terlihat langsung. | Ditambah peringatan saat mengetik, jadi siswa tahu sebelum melompat. Angka 8 tidak terlihat di grid (grid sampai 7) di ponsel dan papan pintar; hanya disebut di teks. | ⚠️ |
+| QTE | Tidak berubah. | QTE lompat sama; nilai SEMPURNA tetap muncul walau lompatannya terlalu tinggi. | ✅ |
+| Motivasi/alur | Umpan balik lebih jelas, hukuman tidak bertambah. | Damage jatuh = damage serangan musuh (−25 Goblin Pemanah, −22 Kelelawar Gua), tidak dobel. Giliran salah lebih lama ≈0,5–1,5 dtk karena animasi jatuh (makin tinggi makin lama). | ✅ |
+| Siswa lemah vs kuat | Lemah terbantu karena penyebab disebut; kuat tidak berubah. | Belum ada data siswa. | ⏳ |
+| Perangkat | Tepi atas sudah diukur; panah penanda harus terbaca di ponsel. | Tepi atas: y ≈ 7,9 di 360×670, 740×300, 1366×768 (papan), 1280×700. Panah + label "y = 10,7" terbaca di 1366×768; di 360×670 label menempel ke bilah nyawa (masih terbaca, sempit). | ⚠️ |
+
+**Risiko yang perlu dipantau:** siswa sengaja melompat tinggi demi animasi terbang (hitung berapa yang mengulang lompatan tinggi > 1 kali); peringatan saat mengetik bisa membuat siswa mengoreksi tanpa menghitung puncak.
+**Cara mengukur berikutnya:** saat uji kelas, catat berapa siswa yang memperbaiki \|a\| atau k pada percobaan berikutnya setelah "Jatuh keras!"; uji label panah di vivo Y21 asli.
+**Pelajaran untuk kerangka:** ukur dulu batas tampilan di tiap perangkat sebelum membuat aturan "di luar layar"; aturan berbasis layar harus memakai angka dunia yang tetap supaya adil di ponsel dan papan pintar.
+
 ### 2026-12-03 · PR #28 · Kelas jauh menggali saat skill area bos (retrospektif)
 
 **Perubahan:** saat bos memakai serangan area (`jenis: 'gali'`: Dukun, Kepala Goblin, Raja Kobold, Gargoyle, Griffin), pemanah/penyihir tidak lagi membidik, tetapi menggali terowongan seperti pedang (fungsi terowongan + QTE gali), lalu muncul dengan serangan kejutan dan menembak dengan 4 soal QTE serang.
@@ -120,6 +138,7 @@ Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset ·
 
 ## Pelajaran yang sudah terkumpul
 
+- Aturan yang bergantung pada "tepi layar" harus memakai koordinat dunia tetap (misalnya batas y = 8), karena tepi atas arena berbeda per perangkat (≈7,9 di ponsel dan papan pintar). *(PR #30)*
 - Perubahan alur yang mengganti isi panel tetap perlu cek perangkat (vivo Y21 dan Smartboard). *(PR #28)*
 - Evaluasi monster (2026-12-02): lintasan kembar dan a ≈ −0,5 di semua musuh membuat matematika tidak naik level; selalu cek koefisien saat menambah soal.
 - Kesalahan yang mahal (reset bos penuh, ritual) paling berisiko bagi siswa lemah; setiap perubahan yang menambah hukuman perlu jalan keluar.
