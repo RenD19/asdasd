@@ -820,6 +820,7 @@ function normalizeEnemy(m, n) {
   if (fz) En.frenzy = { name: fz.nama || 'Amukan', at: fz.ambangNyawa || 0.5, dmg: fz.kerusakan || 15, dur: fz.waktuHindar || 1.0,
     qCut: fz.kurangiWaktuSoal ?? 1, spriteDef: fz.sprite || null, projType: PTYPE[fz.proyektil] || En.projType, attacks: [],
     msg: fz.pesan || `${En.name} mengamuk!`, throwWeapon: fz.lemparSenjata !== false, verb: fz.kataTerjang || 'menerjang',
+    kilat: fz.gaya === 'kilat',   // Terjangan Kilat: ancang-ancang "!", lari lurus dengan bayangan, debu tergelincir
     fly: fz.terbang ? parseFly(fz.terbang) : En.fly };
   const dt0 = m.sekarat;   // Amukan Terakhir: saat nyawa habis, terjangan beruntun sebelum benar-benar kalah
   if (dt0) En.throes = { name: dt0.nama || 'Amukan Terakhir', n: dt0.terjangan || 5, dur: dt0.waktuHindar || 1.0,
@@ -1841,12 +1842,25 @@ function startFrenzy() {
   toast(En.frenzy.msg, 3000);
   setTimeout(() => { S.xbow = null; S.a = -1; nextAttack(); }, 2600);
 }
+/* Terjangan Kilat (amukan.gaya 'kilat'): sepertiga awal waktu QTE dipakai untuk ancang-ancang
+   (merunduk, bergetar, tanda "!"), lalu musuh melesat lurus dengan kecepatan tetap dan bayangan
+   merah. Waktu QTE dan saat cakar tiba tidak berubah. */
+function kilatSpec(En) { return En.frenzy && En.frenzy.kilat && !(diveH().h0 != null) ? { kilat: true, w: 0.35 } : {}; }
+function lungePos(L, u) {
+  if (!L.kilat) return L.x0 + (L.x1 - L.x0)*u*u;
+  return L.x0 + (L.x1 - L.x0)*Math.max(0, (u - L.w)/(1 - L.w));
+}
+function kilatSkid() {
+  const L = S.lungeT; if (!L || !L.kilat) return;
+  const back = L.x1 < L.x0 ? 1 : -1, x = GX + S.gb.off;
+  for (let i = 0; i < 9; i++) S.sparks.push({ x: x + back*(0.2 + Math.random()*0.5), y: 0.05 + Math.random()*0.25, vx: back*(1 + Math.random()*3), vy: 1 + Math.random()*2.5, t: 0, c: i % 3 ? '#b9a58a' : '#e8dcc6' });
+}
 function lunge() {
   const En = E(), Kn = K();
   S.mode = 'lunge'; S.projs = [];
   const dur = En.frenzy.dur*(S.relaxed ? 1.5 : 1);
   S.qte = { t: 0, dur, perfect: S.relaxed ? 0.14 : 0.09, good: S.relaxed ? 0.3 : 0.2, done: false };
-  S.lungeT = { x0: S.gb.off, x1: S.pl.x + 0.9 - GX, ...diveH() };
+  S.lungeT = { x0: S.gb.off, x1: S.pl.x + 0.9 - GX, ...diveH(), ...kilatSpec(En) };
   S.gb.anim = 'terjang'; S.gb.frame = 0;
   $('jumpEyebrow').textContent = `QTE · Hindar ${En.frenzy.verb === 'menukik' ? 'tukikan' : 'terjangan'}`;
   $('jumpBtn').textContent = 'HINDAR!';
@@ -1862,6 +1876,7 @@ function pressDodge(auto = false) {
   const grade = auto ? 'telat' : Math.abs(e) <= S.qte.perfect ? 'sempurna' : Math.abs(e) <= S.qte.good ? 'bagus' : e < 0 ? 'terlalu cepat' : 'telat';
   const ok = grade === 'sempurna' || grade === 'bagus';
   S.dodgeBonus = grade === 'sempurna' ? 4 : 0;
+  kilatSkid();
   if (ok) S.floats.push({ wx: S.pl.x, wy: S.pl.y + 2.3, text: grade === 'sempurna' ? 'Hindaran sempurna!' : 'Menghindar!', t: 0, good: true });
   else hitPlayer(En.frenzy.dmg, `${grade === 'terlalu cepat' ? 'Terlalu cepat' : 'Telat'}! Cakar ${En.name} mengenaimu dan kamu terlempar.`);
   S.gb.offT = 0; S.gb.ease = 3.5; S.gb.anim = 'idle'; S.lungeT = null;
@@ -1901,7 +1916,7 @@ function throesLunge() {
   const dur = Math.max(0.45, T0.dur - T.i*T0.fast)*(S.relaxed ? 1.5 : 1);
   S.mode = 'lunge'; S.projs = [];
   S.qte = { t: 0, dur, perfect: S.relaxed ? 0.14 : 0.09, good: S.relaxed ? 0.3 : 0.2, done: false };
-  S.lungeT = { x0: S.gb.off, x1: S.pl.x + 3.4 - GX, ...diveH() };  // berhenti di tengah, lalu cakaran raksasa meluncur
+  S.lungeT = { x0: S.gb.off, x1: S.pl.x + 3.4 - GX, ...diveH(), ...kilatSpec(En) };  // berhenti di tengah, lalu cakaran raksasa meluncur
   S.giant = { rel: 0.5*dur, x0: null };
   S.gb.anim = 'terjang'; S.gb.frame = 0;
   $('jumpEyebrow').textContent = `QTE · ${T0.name} · ${T.i + 1} dari ${T.n}`;
@@ -1913,6 +1928,7 @@ function throesDodge(auto, e) {
   const En = E(), T = S.throes, T0 = En.throes;
   const grade = auto ? 'telat' : Math.abs(e) <= S.qte.perfect ? 'sempurna' : Math.abs(e) <= S.qte.good ? 'bagus' : e < 0 ? 'terlalu cepat' : 'telat';
   const ok = grade === 'sempurna' || grade === 'bagus';
+  kilatSkid();
   if (ok) { T.dodged++; if (grade === 'sempurna') T.perfect++; S.floats.push({ wx: S.pl.x, wy: S.pl.y + 2.4, text: grade === 'sempurna' ? 'Sempurna!' : 'Menghindar!', t: 0, good: true }); }
   else hitPlayer(T0.dmg, `${grade === 'terlalu cepat' ? 'Terlalu cepat' : 'Telat'}! Cakaran raksasa mengenaimu.`);
   S.gb.offT = 0; S.gb.ease = 5; S.gb.anim = 'idle'; S.lungeT = null;
@@ -2143,7 +2159,7 @@ function update(dt) {
   if (S.mode === 'lunge') {
     S.qte.t += dt;
     const L = S.lungeT, u = Math.min(1, S.qte.t/S.qte.dur);
-    if (L) { gb.offT = gb.off = L.x0 + (L.x1 - L.x0)*u*u; if (L.h0 != null) gb.fly = L.h0 + (L.h1 - L.h0)*u*u; }
+    if (L) { gb.offT = gb.off = lungePos(L, u); if (L.h0 != null) gb.fly = L.h0 + (L.h1 - L.h0)*u*u; }
     const G = S.giant;
     if (G && S.qte.t >= G.rel) {               // cakaran raksasa meluncur dari Raja ke petualang
       if (G.x0 === null) { G.x0 = GX + gb.off - 0.8; gb.anim = 'serang'; gb.frame = 1; }
@@ -2600,6 +2616,20 @@ function sprite(anim, frame, x, y, scale, flip = false, alpha = 1, sp = null) {
   ctx.drawImage(src, f*size, row[0]*size, size, size, -16*scale, -32*scale, 32*scale, 32*scale);
   ctx.restore();
 }
+/* Siluet sprite berwarna (bayangan Terjangan Kilat), disimpan per frame supaya ringan di ponsel. */
+const TINT = {};
+function drawTint(anim, frame, x, y, scale, sp, color, alpha) {
+  const row = sp && sp.rows[anim]; if (!row || !sp.img.complete || !sp.img.naturalWidth) return;
+  const f = frame % row[1], key = `${sp.img.src}|${row[0]}|${f}|${color}`;
+  let c = TINT[key];
+  if (!c) {
+    c = TINT[key] = document.createElement('canvas'); c.width = c.height = sp.size;
+    const g = c.getContext('2d'); g.drawImage(sp.img, f*sp.size, row[0]*sp.size, sp.size, sp.size, 0, 0, sp.size, sp.size);
+    g.globalCompositeOperation = 'source-atop'; g.fillStyle = color; g.fillRect(0, 0, sp.size, sp.size);
+  }
+  ctx.save(); ctx.globalAlpha = alpha; ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(c, x - 16*scale, y - 32*scale, 32*scale, 32*scale); ctx.restore();
+}
 function drawPlayer() {
   const pl = S.pl, scale = U*2/32;
   let x = sx(pl.x) + 2*scale*(pl.face < 0 ? -1 : 1), y = sy(pl.y) + scale;   // face −1: sprite dicerminkan (menghadap kiri)
@@ -2642,11 +2672,36 @@ function drawGoblin() {
     x += sx(GX + gb.off + jauhi*k*0.6) - sx(GX + gb.off); y -= k*U*(gb.dodge.arah < 0 ? 0.25 : 0.08);
   }
   if (gb.walking) y -= Math.abs(Math.sin(S.t*14))*U*0.08;               // langkah kembali
-  const anim = gb.dead ? 'kena' : gb.anim, sp = curSprite();
-  const alpha = gb.dead ? Math.max(0, 1 - gb.dead/1.4) : 1;
+  let anim = gb.dead ? 'kena' : gb.anim, frame = gb.frame, warnK = null;
+  const sp = curSprite(), alpha = gb.dead ? Math.max(0, 1 - gb.dead/1.4) : 1;
   if (gb.dead) x += gb.dead*U*1.5;
-  sprite(anim, gb.frame, x, y, scale, false, alpha, sp);
-  if (gb.flash > 0) { ctx.save(); ctx.globalAlpha = gb.flash; ctx.globalCompositeOperation = 'lighter'; sprite(anim, gb.frame, x, y, scale, false, 0.6, sp); ctx.restore(); }
+  const LK = S.mode === 'lunge' && S.lungeT && S.lungeT.kilat ? S.lungeT : null;
+  if (LK) {
+    const u = Math.min(1, S.qte.t/S.qte.dur);
+    if (u < LK.w) { anim = 'serang'; frame = 0; x += Math.sin(S.t*60)*U*0.05; warnK = u; }   // ancang-ancang
+    else if (!S.giant || S.giant.x0 === null) {
+      const v = (u - LK.w)/(1 - LK.w), dir = LK.x1 < LK.x0 ? -1 : 1;
+      for (let k = 3; k >= 1; k--) {                                    // bayangan merah tertinggal
+        const vk = v - 0.1*k; if (vk <= 0) continue;
+        const gx = sx(GX + LK.x0 + (LK.x1 - LK.x0)*vk);
+        drawTint(anim, frame, gx, y, scale, sp, k === 1 ? '#ff7846' : '#d8402f', 0.5 - 0.13*k);
+      }
+      ctx.save(); ctx.fillStyle = '#ff7846';                            // garis kecepatan
+      for (let j = 0; j < 4; j++) {
+        const len = 0.6 + 0.35*((j + Math.floor(S.t*12)) % 3), a = sx(GX + gb.off - dir*0.8), c = sx(GX + gb.off - dir*(0.8 + len));
+        ctx.fillRect(Math.min(a, c), y - scale*(5 + 6*j), Math.abs(a - c), Math.max(2, scale));
+      }
+      ctx.restore();
+    }
+  }
+  sprite(anim, frame, x, y, scale, false, alpha, sp);
+  if (warnK != null && Math.floor(S.qte.t*7) % 2 === 0) {  // tanda "!" berkedip
+    const bx = x, by = y - 32*scale - U*0.15, h = U*0.7, w = U*0.36;
+    ctx.save(); ctx.fillStyle = '#1a1626'; ctx.fillRect(bx - w/2 - 3, by - h - 3, w + 6, h + 6);
+    ctx.fillStyle = '#d8402f'; ctx.fillRect(bx - w/2, by - h, w, h*0.62); ctx.fillRect(bx - w/2, by - h*0.22, w, h*0.22);
+    ctx.restore();
+  }
+  if (gb.flash > 0) { ctx.save(); ctx.globalAlpha = gb.flash; ctx.globalCompositeOperation = 'lighter'; sprite(anim, frame, x, y, scale, false, 0.6, sp); ctx.restore(); }
   const top = y - 32*scale, cx = x;
   // ritual pemulihan: lingkaran rune hijau, satu segel padam tiap jawaban benar
   const A = S.atk;

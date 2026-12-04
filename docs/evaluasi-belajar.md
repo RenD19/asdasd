@@ -101,6 +101,22 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-04 · Terjangan Kilat Raja Kobold (animasi amukan)
+
+**Perubahan:** terjangan amukan dan Amukan Terakhir Raja Kobold memakai gaya `amukan.gaya: 'kilat'` (pilihan pengguna dari 3 GIF). Sepertiga awal waktu QTE (35%) dipakai untuk ancang-ancang: Raja merunduk, bergetar, dan tanda "!" merah berkedip di atas kepala. Setelah itu Raja melesat lurus dengan kecepatan tetap, diikuti 3 bayangan merah dan garis kecepatan. Saat petualang menghindar atau terkena, debu tergelincir muncul di kaki Raja. Waktu QTE (1,0 dtk, Amukan Terakhir 1,0 → 0,72 dtk) dan saat cakar tiba tidak berubah. Musuh terbang (tukikan) tidak memakai gaya ini.
+
+| Dimensi | Prediksi (briefing sebelum kode) | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Netral (hanya tampilan). | Soal, titik pijak baru, dan lompatan balik kuadran II tidak disentuh. | ✅ |
+| Beban kognitif | Sama, asal ada ancang-ancang yang jelas. | Ancang-ancang 0,35 dtk + "!" terlihat di 1366×768 dan 360×670 (tangkapan layar pratinjau). Efek tidak menutupi lingkaran QTE. | ✅ (tampilan); ⏳ siswa |
+| QTE | Waktu tetap; ancang-ancang membantu siswa lemah bersiap. | Waktu QTE dan saat tiba sama persis (gerak tetap berakhir di u = 1). Apakah siswa lebih sering tepat waktu: belum diukur. | ⏳ |
+| Motivasi/alur | Bos terasa lebih berbahaya. | Panjang giliran tidak bertambah. | ⏳ |
+| Siswa lemah vs kuat | Lemah: risiko kaget. Kuat: tidak berubah. | Tanda "!" muncul sebelum Raja bergerak, jadi ada aba-aba yang jelas. | ⏳ |
+| Perangkat | Bayangan perlu ringan di vivo Y21. | Siluet merah dibuat sekali per frame dan disimpan (tanpa `ctx.filter`). Tidak ada galat di 360×670 dan 1366×768. fps di vivo Y21 asli belum dicek. | ⚠️ |
+
+**Risiko yang perlu dipantau:** siswa menekan HINDAR saat "!" muncul (terlalu cepat), karena kini ada aba-aba visual sebelum gerak. Catat berapa "Terlalu cepat" dibanding sebelum perubahan.
+**Pelajaran untuk kerangka:** animasi baru yang menyentuh QTE sebaiknya mengubah *gerak* di dalam waktu QTE yang sama, bukan menambah waktu, supaya tingkat kesulitan tidak ikut berubah.
+
 ### 2026-12-03 · PR #32 · Tingkat kesulitan Mudah / Normal / Sulit
 
 **Perubahan:** pilihan Kesulitan di kepala layar Serangan Goblin.
