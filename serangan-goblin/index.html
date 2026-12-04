@@ -797,7 +797,8 @@ function autoHazards(K, En) {
     if (side) out.push([t0, x, side]);
   });
   if (isWave(pt0)) { const x = (K.p + K.q)/2; if (K.f(x) > 1.2) out.push([pt0, x]); }
-  if (K.desak) return out.filter(h => clearance(K, hazardSpec(K, En, h)) >= 0.05);   // sabetan dekat: buang yang terlalu rapat tanpa peringatan
+  // desakan: hanya cakar bawah (lompatan terlalu tinggi dihukum damage jatuh, bukan cakar atas); buang yang terlalu rapat tanpa peringatan
+  if (K.desak) return out.filter(h => h[2] !== 'atas' && clearance(K, hazardSpec(K, En, h)) >= 0.05);
   return out;
 }
 
@@ -1020,6 +1021,11 @@ function feedbackFor(K, g) {
 
 /* Lompatan keluar arena: sebut puncaknya (koordinat siswa), lalu umpan balik biasa sebagai arah perbaikan. */
 function feedbackTinggi(Kc, g) {
+  let saranD;
+  if (Kc.desak && g.f(Kc.h) > Kc.k + 0.22 && !terlaluTinggi(Kc, g)) {
+    const v = Math.round(g.f(Kc.h)*100)/100;
+    return `Lompatanmu terlalu tinggi: di atas kepala ${Kc.desak.nama} (x = ${fmt(Kc.h)}) lintasanmu setinggi y = ${fmt(v)}, padahal celahnya y = ${fmt(Kc.k)}. Kamu melayang terlalu tinggi lalu jatuh keras. ${/^Coba substitusi/.test(saranD = feedbackFor(Kc, g)) ? 'Titik pijakmu sudah tepat: periksa titik mendarat (cerminan titik pijak) dan nilai a.' : saranD}`;
+  }
   const W = Kc.w || Kc, gw = g.w || g, P = puncakLintasan(gw, W.p, W.q);
   const di = P.x > Math.min(W.p, W.q) && P.x < Math.max(W.p, W.q) ? 'puncaknya di' : 'titik tertingginya di';
   let saran = feedbackFor(W, gw);
@@ -1330,6 +1336,8 @@ function launch(grade) {
   S.jump = { t: 0, ok, divX, f: g.f, src: ui.fx.value.trim(), grade, hit: false, hitT: 0, done: false, stay: divX === Kc.p, trail: [] };
   // puncak di atas batas arena: petualang terbang keluar layar lalu jatuh keras (tanpa proyektil susulan)
   if (!ok && !S.jump.stay && !Kc.dig) S.jump.tinggi = terlaluTinggi(Kc, g);
+  // desakan: lebih tinggi dari celah di atas kepala musuh = melayang terlalu tinggi lalu jatuh keras (tanpa cakar atas)
+  if (!ok && !S.jump.stay && Kc.desak && !S.jump.tinggi && g.f(Kc.h) > Kc.k + 0.22) S.jump.tinggi = { x: Kc.h, y: g.f(Kc.h), desak: true };
   S.mode = 'jump';
   S.gb.hold = false;
   S.pl.anim = Kc.dig ? 'petualang_masuk' : 'petualang_lompat'; S.pl.frame = 0;
@@ -2261,7 +2269,7 @@ function update(dt) {
       if (J.stay) { pl.x = Kc.p; pl.y = Kc.yp; pl.anim = 'petualang_idle'; }
       else {
         const x = Kc.p + (Kc.q - Kc.p)*u;
-        pl.x = x; pl.y = Math.max(-1, Math.min(J.tinggi ? 60 : 7.2, J.f(x)));
+        pl.x = x; pl.y = Math.max(J.tinggi && Kc.desak ? 0 : -1, Math.min(J.tinggi ? 60 : 7.2, J.f(x)));
         pl.anim = 'petualang_lompat'; pl.frame = u < 0.08 ? 0 : (J.f(x + 0.02) > J.f(x) ? 1 : 2);
       }
       // tabrakan proyektil
