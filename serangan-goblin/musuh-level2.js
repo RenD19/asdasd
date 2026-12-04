@@ -149,5 +149,6 @@ MUSUH.push({
     percepat: 0.07,             // 1,0 → 0,72 detik (mode santai x1,5)
     kerusakan: 12,
     pesan: 'Raja Kobold sekarat, tapi ia mengamuk untuk terakhir kalinya!',
+    gaya: 'tembus',             // Tembus & Berbalik: menembus ke belakang petualang, lalu berbalik (sprite dicerminkan)
   },
 });

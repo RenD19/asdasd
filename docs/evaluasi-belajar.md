@@ -101,6 +101,22 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-04 · Amukan Terakhir Raja Kobold: Tembus & Berbalik
+
+**Perubahan:** `sekarat.gaya: 'tembus'` (hanya Raja Kobold). Petualang berdiri di tengah arena (x ≈ 4,4). Tiap terjangan Raja melesat lurus menembus petualang yang melompat, tergelincir di sisi lain, lalu berbalik dengan efek gepeng dan cincin debu, sehingga sprite-nya dicerminkan. Terjangan berikutnya datang dari arah sebaliknya, dan cakaran raksasa ikut dari sisi Raja. Petualang menoleh ke arah Raja. Sumbu dan grid tidak ikut dibalik. Jumlah terjangan (5), waktu QTE (1,0 → 0,72 dtk) dan kerusakan (−12) tidak berubah. Musuh lain yang punya `sekarat` (Level 3) tetap memakai gaya lama.
+
+| Dimensi | Prediksi (briefing) | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Netral: fase ini tanpa soal fungsi kuadrat. | Tidak ada soal baru, sumbu tetap (tidak ikut dicerminkan), jadi koordinat tidak membingungkan. | ✅ |
+| Beban kognitif | Naik sedikit: arah datang berganti kiri/kanan. Tertolong karena QTE tetap di tengah petualang. | Lingkaran QTE tetap berpusat di petualang. Tanda "!" muncul di sisi Raja sebelum melesat. | ✅ |
+| QTE | Tidak berubah. | Waktu QTE sama. Fase tembus 0,55 dtk berjalan bersamaan dengan lompatan mundur yang sudah ada. | ✅ |
+| Motivasi/alur | Naik: Raja terasa lebih berbahaya dan dramatis menjelang roboh. | 5 terjangan bolak-balik, roboh menjauhi petualang (pratinjau). | ⏳ siswa |
+| Siswa lemah vs kuat | Tidak berubah: hukuman dan waktu sama. | Sama. | ✅ |
+| Perangkat | Raja di kiri harus tetap terlihat di 360×670. | Raja berhenti di x ≈ 0,1, di dalam arena di 360×670 dan 1366×768. Tanpa galat. Arena pratinjau masih membesar/mengecil tiap terjangan (masalah tata letak pratinjau yang sudah ada). | ⚠️ |
+
+**Risiko yang perlu dipantau:** siswa yang menekan tombol karena melihat Raja (bukan lingkaran) bisa bingung saat Raja datang dari kiri.
+**Pelajaran untuk kerangka:** untuk mengganti arah hadap musuh, cerminkan sprite saja. Mencerminkan dunia membuat sumbu dan grid melompat tiap kali. Ini sempat dicoba lalu diganti.
+
 ### 2026-12-04 · Bulan Sabit Bayangan Raja Kobold (serangan gali)
 
 **Perubahan:** serangan gali Raja Kobold (Hentakan cakar bumi, Cengkeraman bumi) memakai `gali.gaya: 'bulan'`. Saat serangan diumumkan, Raja maju ke antara kedua lubang (x = lubang keluar − 1,3), sehingga lubang keluar berada di belakangnya. Wind up 1,2 dtk (pilihan j "Tarik Ayun + Bayangan Peringatan"): cakar ditarik ke atas, energi ungu mengumpul, layar meredup, siluet bulan sabit dan garis batas y = 5 dan y = −1 berkedip, lalu siluet tetap tergambar samar selama merencanakan. Saat menggali, setengah bulan sabit ungu (dengan 2 bayangan) menyapu dari Raja ke kiri, lalu bayangan ungu menetap di atas y = −1 selama jendela bahaya. Koefisien soal, batas y = −1, dan waktu QTE tidak berubah.
