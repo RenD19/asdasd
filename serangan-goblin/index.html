@@ -1341,7 +1341,10 @@ function launch(grade) {
   // desakan: lebih tinggi dari celah di atas kepala musuh = melayang terlalu tinggi lalu jatuh keras (tanpa cakar atas)
   if (!ok && !S.jump.stay && Kc.desak && !S.jump.tinggi && g.f(Kc.h) > Kc.k + 0.22) S.jump.tinggi = { x: Kc.h, y: g.f(Kc.h), desak: true };
   // desakan: puncak terlalu rendah di sumbu simetri = musuh menyambar tepat di atas kepalanya (Sambar Melompat)
-  if (!ok && !S.jump.stay && Kc.desak && !S.jump.tinggi && g.f(Kc.h) < Kc.k - 0.22 && g.f(Kc.h) > 0) S.jump.kepala = { x: Kc.h, y: g.f(Kc.h) };
+  if (!ok && !S.jump.stay && Kc.desak && !S.jump.tinggi && g.f(Kc.h) < Kc.k - 0.22 && g.f(Kc.h) > 0) {
+    let r = Kc.q; for (let x = Kc.h; x < Kc.h + 14; x += 0.01) if (g.f(x) <= 0) { r = x; break; }   // tempat mendarat lintasan siswa
+    S.jump.kepala = { x: Kc.h, y: g.f(Kc.h), r };
+  }
   S.mode = 'jump';
   S.gb.hold = false;
   S.pl.anim = Kc.dig ? 'petualang_masuk' : 'petualang_lompat'; S.pl.frame = 0;
@@ -2285,7 +2288,11 @@ function update(dt) {
     if (!J.hit) {
       const u = Math.min(1, J.t/JUMP_T);
       if (J.stay) { pl.x = Kc.p; pl.y = Kc.yp; pl.anim = 'petualang_idle'; }
-      else {
+      else if (J.lempar) {   // terlempar: lanjut di lintasan siswa sampai tempat mendaratnya, lalu giliran diulang seperti biasa
+        const R = J.kepala.r; J.lempar.x = Math.min(R, J.lempar.x + dt*(Kc.q - Kc.p)/JUMP_T*1.2);
+        pl.x = J.lempar.x; pl.y = Math.max(0, J.f(pl.x)); pl.anim = 'petualang_kena'; pl.frame = 0;
+        if (pl.x >= R - 1e-6) { pl.y = 0; J.hit = true; J.hitT = J.t; }
+      } else {
         const x = Kc.p + (Kc.q - Kc.p)*u;
         pl.x = x; pl.y = Math.max(J.tinggi && Kc.desak ? 0 : -1, Math.min(J.tinggi ? 60 : 7.2, J.f(x)));
         pl.anim = 'petualang_lompat'; pl.frame = u < 0.08 ? 0 : (J.f(x + 0.02) > J.f(x) ? 1 : 2);
@@ -2302,13 +2309,13 @@ function update(dt) {
           break;
         }
       }
-      if (!J.hit && J.kepala && pl.x >= J.kepala.x - 0.1) {   // melintas terlalu rendah di atas kepala musuh
-        J.hit = true; J.hitT = J.t; sambar(pl);
+      if (!J.hit && J.kepala && !J.lempar && pl.x >= J.kepala.x - 0.1) {   // melintas terlalu rendah di atas kepala musuh
+        J.lempar = { x: pl.x }; sambar(pl);   // tersambar, lalu terlempar mengikuti lintasannya sendiri ke tempat mendarat
         hitPlayer(Kc.dmg, `Terlalu rendah! Di atas kepala ${Kc.desak.nama} (x = ${fmt(Kc.h)}) lintasanmu hanya setinggi y = ${fmt(J.kepala.y)}, padahal celahnya y = ${fmt(Kc.k)}. ${Kc.desak.nama} menyambarmu.`);
       }
       if (!J.hit && u >= 1 && !J.done && J.ok) { J.done = true; pl.anim = 'petualang_idle'; afterJump(); }
       if (!J.hit && J.tinggi && u >= 1) { J.hit = true; J.keras = true; }   // lewat titik mendarat di udara: jatuh bebas
-      if (!J.hit && !J.ok && J.t > JUMP_T + 1.2) { J.hit = true; hitPlayer(Kc.dmg); }
+      if (!J.hit && !J.ok && !J.lempar && J.t > JUMP_T + 1.2) { J.hit = true; hitPlayer(Kc.dmg); }
     } else {
       // jatuh setelah terkena
       if (!J.fell) {
