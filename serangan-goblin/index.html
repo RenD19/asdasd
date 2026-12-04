@@ -841,7 +841,8 @@ function normalizeEnemy(m, n) {
   const dt0 = m.sekarat;   // Amukan Terakhir: saat nyawa habis, terjangan beruntun sebelum benar-benar kalah
   if (dt0) En.throes = { name: dt0.nama || 'Amukan Terakhir', n: dt0.terjangan || 5, dur: dt0.waktuHindar || 1.0,
     fast: dt0.percepat ?? 0.07, dmg: dt0.kerusakan || 12, msg: dt0.pesan || `${En.name} sekarat dan mengamuk untuk terakhir kalinya!`,
-    giant: PTYPE[dt0.proyektil] || 'claw2', tembus: dt0.gaya === 'tembus' };   // 'tembus': terjangan menembus ke belakang petualang lalu berbalik
+    giant: PTYPE[dt0.proyektil] || 'claw2', tembus: dt0.gaya === 'tembus', lambat: parseLambat(dt0.lambat) };
+  if (En.frenzy) En.frenzy.lambat = parseLambat(fz.lambat);   // 'tembus': terjangan menembus ke belakang petualang lalu berbalik
   const addAttack = (list, defProj, label, muzzle) => (a, i) => {
     const at = `${tag}, ${label}${i + 1}${a.judul ? ` ("${a.judul}")` : ''}`;
     const kind = KIND[a.bentuk];
@@ -1178,7 +1179,29 @@ function introLine(En) {
   if (En.attacks.some(k => k.ambush)) t += ' Terowongan yang tepat membuatmu muncul dari tanah dan langsung menyerang.';
   return t;
 }
-function resetBoss() { S.tembus = null; S.gb.balik = false; S.bulan = null; S.channel = null; S.ultDone = false; S.forced = false; S.stun = false; S.inferno = null; S.thrown = []; S.shots = []; S.frenzy = false; S.xbow = null; S.dodgeBonus = 0; S.lungeT = null; S.throes = null; S.giant = null; S.throesDone = false; S.hop = null; S.needDodge = true; S.perch = null; S.missFb = null; S.shot = null; S.target = null; S.desakDone = false; S.punggung = false; S.mundur = null; setMirror(false); }
+/* Gerak lambat untuk serangan kunci (amukan.lambat / sekarat.lambat):
+   { mulai: 0..1 bagian waktu QTE saat mulai melambat, skala: kecepatan waktu (0,4 = 2,5× lebih lambat),
+     lama: detik waktu-permainan setelah menghindar sebelum kembali normal, pada: [nomor terjangan] atau 'semua' }.
+   QTE dinilai dalam waktu permainan: lingkaran harus pas sama seperti biasa, hanya bergerak lebih pelan. */
+function parseLambat(L) {
+  if (!L) return null; if (L === true) L = {};
+  return { mulai: L.mulai ?? 0.6, skala: Math.min(1, Math.max(0.1, L.skala ?? 0.4)), lama: L.lama ?? 0.45, pada: L.pada || 'semua' };
+}
+function lambatCfg() {
+  const En = E(), T = S.throes, L = T ? En.throes.lambat : S.frenzy && En.frenzy ? En.frenzy.lambat : null;
+  if (!L) return null;
+  if (T && Array.isArray(L.pada) && !L.pada.includes(T.i + 1)) return null;
+  return L;
+}
+S.ts = 1;   // kecepatan waktu sekarang (dihaluskan)
+function skalaWaktu(rdt) {
+  const tgt = S.lambat ? S.lambat.skala : 1;
+  S.ts += (tgt - S.ts)*Math.min(1, rdt*(tgt < S.ts ? 14 : 8));
+  if (Math.abs(S.ts - tgt) < 0.01) S.ts = tgt;
+  return S.ts;
+}
+function lambatSelesaiMenghindar() { if (S.lambat && S.lambat.end == null) S.lambat.end = S.lambat.t + S.lambat.lama; }
+function resetBoss() { S.lambat = null; S.tembus = null; S.gb.balik = false; S.bulan = null; S.channel = null; S.ultDone = false; S.forced = false; S.stun = false; S.inferno = null; S.thrown = []; S.shots = []; S.frenzy = false; S.xbow = null; S.dodgeBonus = 0; S.lungeT = null; S.throes = null; S.giant = null; S.throesDone = false; S.hop = null; S.needDodge = true; S.perch = null; S.missFb = null; S.shot = null; S.target = null; S.desakDone = false; S.punggung = false; S.mundur = null; setMirror(false); }
 /* Kamera cermin untuk serangan arah kiri: layar = camM·u + camT (u = posisi layar biasa).
    camM = −1 berarti dunia dicerminkan; label sumbu x menampilkan −x. */
 function setMirror(m) { S.mirror = m; S.camM = m ? -1 : 1; S.camT = m ? Wpx : 0; }
@@ -2005,6 +2028,7 @@ function pressDodge(auto = false) {
   if (S.mode !== 'lunge' || S.qte.done) return;
   const En = E(), Kn = K(), e = S.qte.t - S.qte.dur;
   S.qte.done = true;
+  lambatSelesaiMenghindar();
   if (S.throes) return throesDodge(auto, e);
   const grade = auto ? 'telat' : Math.abs(e) <= S.qte.perfect ? 'sempurna' : Math.abs(e) <= S.qte.good ? 'bagus' : e < 0 ? 'terlalu cepat' : 'telat';
   const ok = grade === 'sempurna' || grade === 'bagus';
@@ -2039,7 +2063,7 @@ function startThroes(retry = false) {
   S.gb.anim = 'kena'; S.gb.frame = 0; S.gb.flash = 0.5; S.gb.shake = 0.5; S.gb.offT = 0; S.gb.ease = 4;
   wait(`${T0.name}!`);
   toast(retry ? `${T0.name} diulang. Bertahanlah!` : T0.msg, 2800);
-  S.tembus = null; S.gb.balik = false;
+  S.tembus = null; S.gb.balik = false; S.lambat = null;
   const px = T0.tembus ? tengahX() : 1.5;     // Tembus & Berbalik: petualang di tengah, Raja menembus bolak-balik
   setTimeout(() => {
     S.mode = 'dash';
@@ -2067,7 +2091,7 @@ function throesDodge(auto, e) {
   if (ok) { T.dodged++; if (grade === 'sempurna') T.perfect++; S.floats.push({ wx: S.pl.x, wy: S.pl.y + 2.4, text: grade === 'sempurna' ? 'Sempurna!' : 'Menghindar!', t: 0, good: true }); }
   else hitPlayer(T0.dmg, `${grade === 'terlalu cepat' ? 'Terlalu cepat' : 'Telat'}! Cakaran raksasa mengenaimu.`);
   // menembus ke cerminan rumahnya terhadap tengah arena (kiri), atau kembali ke rumah (kanan)
-  if (T0.tembus) { S.tembus = { t: 0, x0: S.gb.off, x1: S.gb.balik ? 0 : 2*tengahX() - 2*GX, flip: false }; S.gb.anim = 'terjang'; }
+  if (T0.tembus) { S.tembus = { t: 0, x0: S.gb.off, x1: S.gb.balik ? 0 : 2*tengahX() - 2*GX, flip: false }; S.gb.anim = 'terjang'; if (ok) S.giant = null; }   // cakaran meleset: lenyap agar Raja yang menembus terlihat jelas
   else { S.gb.offT = 0; S.gb.ease = 5; S.gb.anim = 'idle'; }
   S.lungeT = null;
   T.i++;
@@ -2294,8 +2318,10 @@ function update(dt) {
     const tgt = gb.dead ? 0 : S.perch != null && jauh() && S.mode !== 'lunge' ? S.perch : lo && !F.cliff ? Math.min(F.h, 0.35) : F.h;
     if (gb.fly == null) gb.fly = tgt;
     if (S.mode !== 'lunge') gb.fly += (tgt - gb.fly)*Math.min(1, dt*(gb.dead ? 2.5 : 3)); }
+  if (S.lambat) { S.lambat.t += dt; if (S.lambat.end != null && S.lambat.t >= S.lambat.end) S.lambat = null; }
   if (S.mode === 'lunge') {
     S.qte.t += dt;
+    if (!S.lambat && !S.qte.done && !S.qte.lambatDone) { const L = lambatCfg(); if (L && S.qte.t >= L.mulai*S.qte.dur) { S.lambat = { t: 0, end: null, skala: L.skala, lama: L.lama }; S.qte.lambatDone = true; } }
     const L = S.lungeT, u = Math.min(1, S.qte.t/S.qte.dur);
     if (L) { gb.offT = gb.off = lungePos(L, u); if (L.h0 != null) gb.fly = L.h0 + (L.h1 - L.h0)*u*u; }
     const G = S.giant;
@@ -3161,11 +3187,23 @@ function frame() {
   drawBulanWind(); drawGoblin(); drawPlayer(); drawLangit(); drawStorm();
   ctx.globalAlpha = S.axA; drawClues(); ctx.globalAlpha = 1;
   drawTanah(); drawProjs(); drawThrown(); drawShots(); drawShot(); drawXbow(); drawGiant(); drawQte(); drawInferno(); drawFx();
+  drawLambat();
+}
+/* Bingkai gerak lambat: tepi layar menggelap dan sedikit keunguan selama waktu melambat. */
+function drawLambat() {
+  const k = S.ts < 1 ? Math.min(1, (1 - S.ts)/0.6) : 0; if (k <= 0) return;
+  ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const g = ctx.createRadialGradient(Wpx/2, Hpx/2, Math.min(Wpx, Hpx)*0.35, Wpx/2, Hpx/2, Math.hypot(Wpx, Hpx)*0.6);
+  g.addColorStop(0, 'rgba(20,10,40,0)'); g.addColorStop(1, `rgba(20,10,40,${0.8*k})`);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, Wpx, Hpx);
+  ctx.fillStyle = `rgba(10,6,20,${0.85*k})`; const h = Hpx*0.05*k;   // garis sinema tipis
+  ctx.fillRect(0, 0, Wpx, h); ctx.fillRect(0, Hpx - h, Wpx, h);
+  ctx.restore();
 }
 let lastT = performance.now();
 function loop(now) {
   const dt = Math.min(0.05, (now - lastT)/1000); lastT = now;
-  if (img.complete && img.naturalWidth) { update(dt); frame(); }
+  if (img.complete && img.naturalWidth) { update(dt*skalaWaktu(dt)); frame(); }
   requestAnimationFrame(loop);
 }
 /* Teks per level: musuh-levelN.js boleh mengisi window.TEKS_LEVEL; yang kosong memakai teks Level 1. */

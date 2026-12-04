@@ -150,5 +150,8 @@ MUSUH.push({
     kerusakan: 12,
     pesan: 'Raja Kobold sekarat, tapi ia mengamuk untuk terakhir kalinya!',
     gaya: 'tembus',             // Tembus & Berbalik: menembus ke belakang petualang, lalu berbalik (sprite dicerminkan)
+    // gerak lambat: mulai = bagian waktu QTE saat waktu melambat, skala = kecepatan waktu (0,4 = 2,5× lebih lambat),
+    // lama = detik (waktu permainan) setelah menghindar, pada = 'semua' atau nomor terjangan, mis. [1, 5]
+    lambat: { mulai: 0.6, skala: 0.4, lama: 0.45, pada: 'semua' },
   },
 });

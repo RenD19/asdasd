@@ -101,6 +101,22 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-04 · Gerak lambat untuk serangan kunci bos
+
+**Perubahan:** opsi data baru `lambat: { mulai, skala, lama, pada }` untuk `sekarat` dan `amukan`. Dipasang di Amukan Terakhir Raja Kobold: `mulai 0,6`, `skala 0,4`, `lama 0,45`, `pada 'semua'`. Saat QTE mencapai 60% waktunya, waktu permainan melambat ke 0,4×. Layar diberi tepi gelap dan garis sinema tipis. Gerak lambat berlanjut 0,45 dtk waktu-permainan setelah menekan HINDAR (lompatan dan Raja yang menembus), lalu kembali normal dengan halus. Cakaran raksasa yang terhindar langsung lenyap, supaya Raja yang menembus terlihat jelas. QTE dinilai dalam waktu permainan.
+
+| Dimensi | Prediksi (briefing) | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Netral (tanpa soal). | Tidak ada soal yang berubah. | ✅ |
+| Beban kognitif | Turun sedikit. | Lingkaran bergerak 2,5× lebih pelan di 40% akhir QTE. | ⏳ siswa |
+| QTE | Lebih longgar dalam waktu nyata, ketepatan visual sama. | Jendela "bagus" ±0,2 dtk waktu-permainan = ±0,5 dtk nyata (dulu ±0,2). "Sempurna" ±0,09 → ±0,225 dtk nyata. Fase lebih panjang: 15,1 → 20,9 dtk untuk 5 terjangan (pratinjau). | ✅ (terukur) |
+| Motivasi/alur | Naik, menghindar terlihat jelas. | Di GIF lompatan melewati Raja terlihat jelas. Belum ada reaksi siswa. | ⏳ siswa |
+| Siswa lemah vs kuat | Lemah terbantu, kuat kurang tertantang. | Sesuai hitungan jendela di atas. Bisa disetel lewat `skala` atau `pada: [1, 5]`. | ⚠️ |
+| Perangkat | Tidak menambah beban gambar, frame rate ponsel belum terukur. | 360×670 dan 1366×768 tanpa galat. Di arena pratinjau yang membesar/mengecil, tepi gelap kurang terlihat. | ⏳ perangkat |
+
+**Risiko yang perlu dipantau:** Amukan Terakhir terlalu mudah (persentase "Sempurna" melonjak), dan 5 kali gerak lambat terasa bertele-tele. Bandingkan dengan `pada: [1, 5]`.
+**Pelajaran untuk kerangka:** untuk perubahan waktu, nyatakan jendela QTE dalam detik nyata sebelum dan sesudah. "Waktu QTE tidak berubah" bisa menyesatkan kalau waktu permainan sendiri melambat.
+
 ### 2026-12-04 · Amukan Terakhir Raja Kobold: Tembus & Berbalik
 
 **Perubahan:** `sekarat.gaya: 'tembus'` (hanya Raja Kobold). Petualang berdiri di tengah arena (x ≈ 4,4). Tiap terjangan Raja melesat lurus menembus petualang yang melompat, tergelincir di sisi lain, lalu berbalik dengan efek gepeng dan cincin debu, sehingga sprite-nya dicerminkan. Terjangan berikutnya datang dari arah sebaliknya, dan cakaran raksasa ikut dari sisi Raja. Petualang menoleh ke arah Raja. Sumbu dan grid tidak ikut dibalik. Jumlah terjangan (5), waktu QTE (1,0 → 0,72 dtk) dan kerusakan (−12) tidak berubah. Musuh lain yang punya `sekarat` (Level 3) tetap memakai gaya lama.
@@ -253,6 +269,7 @@ Briefing (desain) diposting di thread sebelum mengode; desain slider a, b, c dar
 
 ## Pelajaran yang sudah terkumpul
 
+- Perubahan kecepatan waktu (gerak lambat) mengubah jendela QTE dalam detik nyata walaupun angka di data sama; selalu hitung ulang dalam detik nyata. *(gerak lambat)*
 - Aturan yang bergantung pada "tepi layar" harus memakai koordinat dunia tetap (misalnya batas y = 8), karena tepi atas arena berbeda per perangkat (≈7,9 di ponsel dan papan pintar). *(PR #30)*
 - Perubahan alur yang mengganti isi panel tetap perlu cek perangkat (vivo Y21 dan Smartboard). *(PR #28)*
 - Fitur yang bergantung pada izin browser (layar penuh, getaran, suara) tidak terbukti di headless; tandai ⚠️ sampai dicoba di perangkat asli. *(PR #34)*
