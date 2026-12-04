@@ -101,6 +101,29 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-04 · Terjangan Kilat Raja Kobold (animasi amukan)
+
+**Perubahan:** terjangan amukan dan Amukan Terakhir Raja Kobold memakai gaya `amukan.gaya: 'kilat'` (pilihan pengguna dari 3 GIF). Sepertiga awal waktu QTE (35%) dipakai untuk ancang-ancang: Raja merunduk, bergetar, dan tanda "!" merah berkedip di atas kepala. Setelah itu Raja melesat lurus dengan kecepatan tetap, diikuti 3 bayangan merah dan garis kecepatan. Saat petualang menghindar atau terkena, debu tergelincir muncul di kaki Raja. Waktu QTE (1,0 dtk, Amukan Terakhir 1,0 → 0,72 dtk) dan saat cakar tiba tidak berubah. Musuh terbang (tukikan) tidak memakai gaya ini.
+
+| Dimensi | Prediksi (briefing sebelum kode) | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Netral (hanya tampilan). | Soal, titik pijak baru, dan lompatan balik kuadran II tidak disentuh. | ✅ |
+| Beban kognitif | Sama, asal ada ancang-ancang yang jelas. | Ancang-ancang 0,35 dtk + "!" terlihat di 1366×768 dan 360×670 (tangkapan layar pratinjau). Efek tidak menutupi lingkaran QTE. | ✅ (tampilan); ⏳ siswa |
+| QTE | Waktu tetap; ancang-ancang membantu siswa lemah bersiap. | Waktu QTE dan saat tiba sama persis (gerak tetap berakhir di u = 1). Apakah siswa lebih sering tepat waktu: belum diukur. | ⏳ |
+| Motivasi/alur | Bos terasa lebih berbahaya. | Panjang giliran tidak bertambah. | ⏳ |
+| Siswa lemah vs kuat | Lemah: risiko kaget. Kuat: tidak berubah. | Tanda "!" muncul sebelum Raja bergerak, jadi ada aba-aba yang jelas. | ⏳ |
+| Perangkat | Bayangan perlu ringan di vivo Y21. | Siluet merah dibuat sekali per frame dan disimpan (tanpa `ctx.filter`). Tidak ada galat di 360×670 dan 1366×768. fps di vivo Y21 asli belum dicek. | ⚠️ |
+
+**Risiko yang perlu dipantau:** siswa menekan HINDAR saat "!" muncul (terlalu cepat), karena kini ada aba-aba visual sebelum gerak. Catat berapa "Terlalu cepat" dibanding sebelum perubahan.
+**Pelajaran untuk kerangka:** animasi baru yang menyentuh QTE sebaiknya mengubah *gerak* di dalam waktu QTE yang sama, bukan menambah waktu, supaya tingkat kesulitan tidak ikut berubah.
+
+**Tambahan 2026-12-04 · Sabetan Tiga Garis (Desakan Cakar):** tiap soal mundur kini memunculkan tiga jejak cakar miring di depan Prajurit (putih → biru es) atau Raja (`warnaCakar`, emas → jingga), tumbuh 0,1 dtk lalu pudar (total 0,35 dtk), menggantikan percikan biru. Prediksi briefing: netral untuk ide kunci, durasi ≤ 0,6 dtk, efek tidak menutupi titik "?". Hasil: 0,35 dtk ✅. Jejak muncul di celah antara petualang dan kobold, jauh dari titik mendarat "?" ✅. Tidak ada galat di 1366×768 dan 360×670 ✅. Di 360×670, jejaknya kecil (sekitar 30 px) tetapi terbaca ⚠️. Apakah siswa menangkap arti "tergores" vs "mundur": ⏳.
+
+**Tambahan 2026-12-04 · Sambar Melompat (cakar ke atas, Desakan Cakar):** saat lompatan desakan tersambar cakar, kobold meloncat kecil dengan cakar terangkat (sprite serang frame 0, `gb.hopK` 0,6), tiga garis gerak muncul di bawahnya, dan bintang benturan tampil di titik petualang terkena (0,4 dtk, warna `warnaCakar`). Lompatan yang benar tidak memicunya. Prediksi briefing: menguatkan umpan balik "kenapa kena", durasi ≤ 0,4 dtk, label sumbu tidak tertutup. Hasil: 0,4 dtk ✅. Label "sumbu x = …" dan titik (h, k) tidak tertutup di 1366×768 dan 360×670 ✅. Tanpa galat ✅. Temuan: dengan pratinjau "Rendah", petualang tersambar di dekat titik pijak (sabetan mendatar menyapu ke kiri), bukan tepat di atas kepala kobold. Bintang muncul di depan kobold, belum di atas kepalanya ⚠️. Apakah siswa mengaitkannya dengan "puncak terlalu rendah": ⏳.
+
+**Tambahan 2026-12-04 · Sambaran tepat di atas kepala (disetujui j):** bila nilai lintasan di sumbu simetri < k − 0,22 (dan > 0), proyektil sabetan dan susulan tidak diluncurkan untuk lompatan itu. Kobold menyambar saat petualang melintas di x = sumbu, dengan pesan "di atas kepala … (x = h) lintasanmu hanya setinggi y = …, padahal celahnya y = k". Prediksi: menguatkan ide kunci (letak kena = sumbu = puncak), beban kognitif turun, kena ±0,3 dtk lebih lambat. Hasil: rekaman pratinjau "Rendah" Prajurit (360×670) dan Raja (1366×768) kena tepat di x = sumbu, tanpa galat ✅. Dari kode, lompatan benar tidak memicunya (syarat `!ok`) ✅. Setelah kena, petualang jatuh mundur dan sempat bertumpuk dengan sprite kobold ⚠️ (kosmetik). Apakah siswa lebih cepat memperbaiki a: ⏳.
+**Revisi (permintaan j):** setelah tersambar, petualang terlempar melanjutkan lintasannya sendiri sampai tempat mendaratnya (akar lintasan siswa di kanan sumbu, bukan titik mendarat tersembunyi, jadi "?" tidak bocor), lalu giliran diulang dari titik pijak seperti biasa. Bertumpuk dengan kobold teratasi ✅. Damage hanya sekali ✅ (pengaman waktu habis dilewati saat terlempar).
+
 ### 2026-12-03 · Desakan Cakar: serangan jarak dekat kobold
 
 **Perubahan:** Prajurit Kobold (serangan 2 dan 3) dan Raja Kobold (Cakar Raja, menggantikan Baut dari singgasana) mendapat serangan jarak dekat `desakan`. Kobold maju selangkah tiap soal QTE hitung cepat dan petualang mundur (2–3 langkah; salah = tergores −6, tetap mundur). Setelah terdesak, siswa menulis lompatan melangkahi kobold yang berdiri di sumbu simetri; titik mendarat ditandai "(?, 0)" dan dicari sebagai cerminan titik pijak (q = 2·sumbu − p). Lompatan tepat = serangan punggung (+1 detik per soal tebas). Kelas jauh: soal mundur menggantikan QTE hindar, sasaran = kaki kobold di sumbu. Ide mundur-maju dari pengguna; lompatan penutup dan titik tersembunyi usulan saya, disetujui pengguna lewat kartu keputusan. Rancangan + briefing: dok "Rancangan Serangan Cakar Kobold".
