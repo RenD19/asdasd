@@ -18,7 +18,7 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 
 - **Alur:** Tutorial Jejak Parabola → L1 Hutan Perbatasan (Goblin Pemanah, Dukun, Pemburu, Kepala Goblin) → L2 Sarang Kobold (Prajurit, Pemanah, Raja Kobold) → L3 Puncak Griffin (Kelelawar, Gargoyle, Griffin). Final (Wyvern/Ren, bentuk umum) belum ada di game.
 - **Kelas pedang** (awal): fungsi kuadrat untuk **menghindar** (lompat parabola melewati titik-titik, atau gali terowongan untuk serangan area), lalu **QTE tebas** 4 soal hitung cepat untuk menyerang.
-- **Kelas jauh** (busur/tongkat, terbuka setelah Griffin): **QTE hindar** 3 soal → **tulis fungsi** lintasan proyektil dari tangan (x₀, y₀ + 1) ke sasaran (akar di kaki musuh darat, atau titik indikator musuh terbang) → QTE tembak. Saat bos memakai skill area, kelas jauh menggali seperti pedang lalu serangan kejutan (PR #28).
+- **Kelas jauh** (busur/tongkat, terbuka setelah Griffin): **QTE hindar** 3 soal → **tulis fungsi** lintasan proyektil dari tangan (x₀, y₀ + 1) ke sasaran (akar di kaki musuh darat, atau titik indikator musuh terbang) → QTE tembak. Saat bos memakai skill area, kelas jauh menggali seperti pedang lalu serangan kejutan (PR #28). Saat terdesak cakar kobold (desakan), kelas jauh melompati musuh ke titik cerminan seperti pedang, lalu berbalik dan menembak punggungnya lewat 4 soal QTE.
 - **QTE hitung cepat:** bilangan negatif, satu soal per operasi + − × :, angka naik per level (L1 × sampai 5, L2 sampai 9, L3 sampai 12). Sengaja bukan soal kuadrat.
 - **Kesulitan** (PR #32): Mudah = slider per bentuk soal (L1 hanya a) dengan bantuan memudar ke mengetik; Normal = lintasan tergambar saat mengetik; Sulit = lintasan hanya tampil setelah melompat/menembak + jejak percobaan terakhir, petunjuk 1. Kunci guru `?kesulitan=`.
 - **Dukungan:** 3 petunjuk bertahap per serangan (petunjuk 1 memuat kalimat ide kunci), kartu "Ide kunci level ini", umpan balik meleset (nilai fungsi di x sasaran, arah musuh menghindar), mode santai, pratinjau guru `?pratinjau=1`.
@@ -100,6 +100,23 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 ## Log prediksi vs hasil
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
+
+### 2026-12-04 · Kelas jauh melompati kobold saat terdesak + arah proyektil musuh
+
+**Perubahan:** pada serangan Desakan Cakar (Prajurit serangan 2–3, Cakar Raja), pemanah/penyihir tidak lagi menembak ke kaki kobold setelah mundur. Melompati musuh jadi prioritas: siswa menulis fungsi lompatan dari titik pijak melewati kobold di sumbu simetri ke titik cerminan "?" (alur, petunjuk, hukuman sama dengan pedang). Setelah mendarat, petualang berbalik (sprite dicerminkan) dan menembak punggung kobold lewat 4 soal QTE (+1 dtk per soal); panah/bola sihir terbang ke kiri dengan sprite dicerminkan, bukan diputar terbalik. Proyektil musuh yang bergerak ke kanan kini juga dicerminkan (sebelumnya selalu menghadap kiri; panah/baut/bulu terbalik atas-bawah). Permintaan pengguna.
+
+| Dimensi | Prediksi (briefing sebelum kode) | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Menguatkan L2: kelas jauh ikut berlatih sumbu simetri dan cerminan titik pijak. | Soal lompatan sama persis dengan pedang (−0,4(x + 1)(x − 4), −0,75(x + 1,5)(x − 2,5), −0,25(x + 1)(x − 7)); titik "?" tetap tersembunyi. Lompatan "Rendah" kelas jauh tersambar di atas kepala kobold, sama seperti pedang. | ✅ kode; siswa ⏳ |
+| Beban kognitif | Naik sedikit: aturan berganti dari fungsi = menembak ke fungsi = melompat. | Panel otomatis memakai label lompatan ("Fungsi lintasan lompatanmu", "Siap melompat!"), tanpa titik tangan. Panel "Cara bertarung" kelas jauh menyebut aturan ini. Apakah siswa bingung: belum diamati. | ⏳ |
+| QTE | Porsi naik: 2–3 mundur + 4 tembak. | Sesuai: desakan 2–3 soal, lalu QTE lompat, lalu 4 soal tembak punggung (+1 dtk). | ✅ |
+| Motivasi/alur | Naik: lolos dari pojok lalu tembakan punggung. | Rekaman: Pemanah Rimba vs Prajurit (1366×768) dan Penyihir vs Raja (360×670, termasuk ritual pemulihan) berjalan tanpa galat. | ⏳ |
+| Siswa lemah vs kuat | Lemah: lompatan salah hanya kena cakar, desakan tidak diulang. | Diuji "Rendah": tersambar, lalu kembali merencanakan dari titik pijak. | ✅ |
+| Perangkat | Proyektil berbalik terbaca di ponsel dan papan. | Panah ke kiri menghadap kiri dan berputar mengikuti lengkungan (diperbesar dari tangkapan 1366×768). 360×670 tanpa galat. Uji semua 12 jenis proyektil musuh ke kiri vs ke kanan: semua menghadap arah gerak. | ✅ |
+
+**Risiko yang perlu dipantau:** siswa kelas jauh mengira titik tangan masih berlaku; tembakan punggung mendorong kobold ke tepi kiri arena (x ≈ −1) sehingga sprite terpotong di ponsel.
+**Cara mengukur berikutnya:** saat uji kelas, catat berapa siswa kelas jauh yang memasukkan y = 1 (titik tangan) ke soal lompat desakan, dan jumlah percobaan dibanding siswa pedang.
+**Pelajaran untuk kerangka:** sprite yang hanya diputar mengikuti kecepatan akan terbalik atas-bawah saat bergerak ke arah sebaliknya; cerminkan dulu, baru putar. Uji arah setiap proyektil di kedua arah setiap kali ada alur yang membalik posisi.
 
 ### 2026-12-04 · Terjangan Kilat Raja Kobold (animasi amukan)
 
@@ -228,4 +245,5 @@ Briefing (desain) diposting di thread sebelum mengode; desain slider a, b, c dar
 - Kesalahan yang mahal (reset bos penuh, ritual) paling berisiko bagi siswa lemah; setiap perubahan yang menambah hukuman perlu jalan keluar. Ritual bertingkat dan checkpoint bos sudah diterapkan (2026-12-03).
 - Untuk perubahan hukuman/nyawa: hitung kerusakan bersih per giliran untuk 0–4 jawaban benar sebelum dan sesudah. *(ritual bertingkat)*
 - Fitur yang menyembunyikan informasi (titik "?") harus dicek di semua tempat yang bisa membocorkannya: petunjuk otomatis, umpan balik, lintasan yang tergambar, legenda yang menutupi titik. *(Desakan Cakar)*
+- Sprite proyektil harus dicerminkan (bukan hanya diputar) saat bergerak ke arah sebaliknya; uji kedua arah setiap kali alur membalik posisi pemain atau musuh. *(lompatan kelas jauh)*
 - Untuk fitur yang mengganti cara menjawab (slider, pilihan): uji bahwa jawaban benar bisa dicapai lewat kontrol baru di semua bentuk soal (pecahan, cermin kiri, kelas jauh), bukan hanya bahwa UI-nya tampil. *(PR #32)*

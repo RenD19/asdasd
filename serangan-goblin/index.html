@@ -591,8 +591,10 @@ function kunciKarakterAsli(k) {   // status kunci di game biasa (untuk label di 
 }
 const jauh = () => SENJ.jarak === 'jauh';
 /* Giliran tembak kelas jauh (QTE hindar + fungsi lintasan proyektil). Saat bos memakai skill area (serangan gali),
-   pemanah/penyihir menggali terowongan seperti kelas pedang, lalu muncul dengan serangan kejutan dan menembak. */
-const jauhTembak = () => jauh() && !K().dig;
+   pemanah/penyihir menggali terowongan seperti kelas pedang, lalu muncul dengan serangan kejutan dan menembak.
+   Saat terdesak cakar (desakan), melompati musuh lebih penting daripada menembak: kelas jauh menulis fungsi
+   lompatan ke titik cerminan seperti pedang, lalu berbalik (dicerminkan) dan menembak punggung musuh. */
+const jauhTembak = () => jauh() && !K().dig && !K().desak;
 function pilihKarakter(id, simpan = false) {
   HERO = KAR_LIST.find(k => k.id === id && !kunciKarakter(k)) || KAR_LIST.find(k => !kunciKarakter(k)) || KAR_LIST[0];
   SENJ = { ...SENJATA_DASAR, ...SENJATA[HERO.senjata || 'pedang'] };
@@ -606,7 +608,7 @@ function teksCara() {
   const H = SENJ.hindar || { soal: 3 };
   const J = [
     ['1 · QTE hindar', `Musuh menyerang lebih dulu. Jawab ${H.soal} soal hitung cepat bilangan bulat (tambah, kurang, kali, bagi). Tiap jawaban benar membuatmu melompat menghindar; salah atau telat berarti terkena.`],
-    ['2 · Bidik lintasan', `Tulis fungsi kuadrat lintasan ${proj}mu. Musuh di darat: pijakannya harus menjadi akar fungsimu. Musuh terbang: lintasan harus melewati titik indikator di badannya. Lintasan berawal dari tanganmu (1 satuan di atas kaki). Meleset = musuh menghindar, lalu menyerang lagi. Saat bos memakai skill area, gali terowongan seperti kelas pedang: muncul dari tanah dengan serangan kejutan, lalu menembak.`],
+    ['2 · Bidik lintasan', `Tulis fungsi kuadrat lintasan ${proj}mu. Musuh di darat: pijakannya harus menjadi akar fungsimu. Musuh terbang: lintasan harus melewati titik indikator di badannya. Lintasan berawal dari tanganmu (1 satuan di atas kaki). Meleset = musuh menghindar, lalu menyerang lagi. Saat bos memakai skill area, gali terowongan seperti kelas pedang: muncul dari tanah dengan serangan kejutan, lalu menembak. Saat terdesak cakar ke tepi arena, lompati musuh dulu (titik mendarat = cerminan titik pijak), lalu berbalik dan tembak punggungnya.`],
     ['3 · QTE tembak', 'Ketuk tombol <b>TEMBAK</b> (atau arena) tepat saat lingkaran emas menyentuh lingkaran putih. Sempurna = kerusakan +4.'],
   ];
   for (let i = 1; i <= 3; i++) {
@@ -1482,6 +1484,12 @@ function makeQuestions(n, R) {
 }
 function startAttack() {
   S.mode = 'dash';
+  if (jauh() && K().desak && S.desakDone) {   // lolos dari desakan: berbalik (cermin) dan menembak punggung musuh dari tempat mendarat
+    S.punggung = true;
+    S.mv = { x0: S.pl.x, y0: S.pl.y, x1: S.pl.x, y1: S.pl.y, t: 0, then: beginSeq, dur: 0.35, face: -1 };
+    toast(`Tembakan punggung! ${E().name} lengah: +1 detik tiap soal.`, 1800);
+    return wait(`Giliranmu! ${HERO.nama || 'Petualang'} berbalik membidik punggung musuh…`);
+  }
   if (jauh()) {   // busur/tongkat: menembak dari tempat mendarat, tidak menerjang
     S.mv = { x0: S.pl.x, y0: S.pl.y, x1: S.pl.x, y1: S.pl.y, t: 0, then: beginSeq, dur: 0.35 };
     wait(`Giliranmu! ${HERO.nama || 'Petualang'} membidik…`); return;
@@ -2909,20 +2917,27 @@ function drawGoblin() {
     ctx.lineWidth = 3; ctx.strokeStyle = '#0f1d21'; ctx.strokeText(E().ult.name.toUpperCase(), cx, by - 4); ctx.fillStyle = '#ffb347'; ctx.fillText(E().ult.name.toUpperCase(), cx, by - 4);
   }
 }
+/* Sprite proyektil musuh menghadap kiri (ke arah petualang). Proyektil yang bergerak ke kanan
+   (koordinat mesin; kamera cermin sudah membalik seluruh dunia) dicerminkan supaya menghadap arah geraknya. */
+function hadapProj(p, putar) {
+  const f = p.vx > 0 ? -1 : 1;
+  if (f < 0) ctx.scale(-1, 1);
+  if (putar) ctx.rotate(Math.atan2(-p.vy, f*p.vx) - Math.PI);
+}
 function drawProjs() {
   for (const p of S.projs) {
     if (p.t < p.delay) continue;
     const x = sx(p.x), y = sy(p.y);
     if (p.type === 'arrow') {
-      ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(-p.vy, p.vx) - Math.PI);
+      ctx.save(); ctx.translate(x, y); hadapProj(p, true);
       const sc = U*1.1/16; ctx.imageSmoothingEnabled = false;
       ctx.drawImage(img, 0, IDX.proyektil_panah[0]*32 + 12, 32, 8, -16*sc, -4*sc, 32*sc, 8*sc);
       ctx.restore();
     } else if (p.type === 'orb') {
       const f = Math.floor(S.t*8) % 2;
       const sc = U*0.9/14;
-      ctx.save(); ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(img, f*32, IDX.proyektil_bola_arwah[0]*32, 32, 32, x - 16*sc, y - 16*sc, 32*sc, 32*sc);
+      ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(x, y); hadapProj(p);
+      ctx.drawImage(img, f*32, IDX.proyektil_bola_arwah[0]*32, 32, 32, -16*sc, -16*sc, 32*sc, 32*sc);
       ctx.restore();
       ctx.fillStyle = 'rgba(236,170,255,.35)';
       for (let k = 1; k < 4; k++) ctx.fillRect(x - p.vx/Math.hypot(p.vx, p.vy)*k*U*0.3 - 2, y + p.vy/Math.hypot(p.vx, p.vy)*k*U*0.3 - 2, 4, 4);
@@ -2930,11 +2945,11 @@ function drawProjs() {
       const f = Math.floor(S.t*10) % 2, sc = U*1.0/14, n = Math.hypot(p.vx, p.vy);
       ctx.fillStyle = 'rgba(255,150,60,.45)';
       for (let k = 1; k < 5; k++) { const z = U*(0.22 - k*0.03); ctx.fillRect(x - p.vx/n*k*U*0.28 - z/2, y + p.vy/n*k*U*0.28 - z/2, z, z); }
-      ctx.save(); ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(img, f*32, IDX.proyektil_api[0]*32, 32, 32, x - 16*sc, y - 16*sc, 32*sc, 32*sc);
+      ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(x, y); hadapProj(p);
+      ctx.drawImage(img, f*32, IDX.proyektil_api[0]*32, 32, 32, -16*sc, -16*sc, 32*sc, 32*sc);
       ctx.restore();
     } else if (p.type === 'bolt' || p.type === 'bolt2') {
-      ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(-p.vy, p.vx) - Math.PI);
+      ctx.save(); ctx.translate(x, y); hadapProj(p, true);
       const sc = U*0.95/16; ctx.imageSmoothingEnabled = false;
       ctx.drawImage(img, 8, IDX[p.type === 'bolt' ? 'proyektil_baut' : 'proyektil_baut_raja'][0]*32 + 12, 16, 8, -8*sc, -4*sc, 16*sc, 8*sc);
       ctx.restore();
@@ -2942,8 +2957,8 @@ function drawProjs() {
       const f = Math.floor(S.t*10) % 2, sc = U*1.1/16, n = Math.hypot(p.vx, p.vy);
       ctx.fillStyle = p.type === 'claw' ? 'rgba(120,230,255,.35)' : 'rgba(255,150,70,.4)';
       for (let k = 1; k < 4; k++) ctx.fillRect(x - p.vx/n*k*U*0.3 - 3, y + p.vy/n*k*U*0.3 - U*0.3, 6, U*0.6);
-      ctx.save(); ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(img, f*32 + 8, IDX[p.type === 'claw' ? 'proyektil_cakar' : 'proyektil_cakar_raja'][0]*32 + 8, 16, 16, x - 8*sc, y - 8*sc, 16*sc, 16*sc);
+      ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(x, y); hadapProj(p);
+      ctx.drawImage(img, f*32 + 8, IDX[p.type === 'claw' ? 'proyektil_cakar' : 'proyektil_cakar_raja'][0]*32 + 8, 16, 16, -8*sc, -8*sc, 16*sc, 16*sc);
       ctx.restore();
     } else if (PROW[p.type]) {          // proyektil Level 3: sonar, batu, bulu, bulu emas, angin
       const row = IDX[PROW[p.type]]; if (!row) continue;
@@ -2953,15 +2968,15 @@ function drawProjs() {
       ctx.fillStyle = { sonar: 'rgba(150,255,236,.3)', rock: 'rgba(180,186,196,.35)', feather: 'rgba(250,206,80,.3)', feather2: 'rgba(255,240,160,.45)', gust: 'rgba(226,246,255,.3)' }[p.type];
       for (let k = 1; k < 4; k++) ctx.fillRect(x - p.vx/n*k*U*0.3 - 2, yy + p.vy/n*k*U*0.3 - 2, 4, 4);
       ctx.save(); ctx.translate(x, yy); ctx.imageSmoothingEnabled = false;
-      if (p.type === 'feather' || p.type === 'feather2') ctx.rotate(Math.atan2(-p.vy, p.vx) - Math.PI);
+      hadapProj(p, p.type === 'feather' || p.type === 'feather2');
       if (p.type === 'rock') ctx.rotate(S.t*8);
       ctx.drawImage(img, f*32 + 8, row[0]*32 + 8, 16, 16, -8*sc, -8*sc, 16*sc, 16*sc);
       ctx.restore();
     } else if (p.type === 'wave') {
       const f = Math.floor(S.t*10) % 2;
       const sc = U*1.0/16;
-      ctx.save(); ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(img, f*32, IDX.proyektil_gelombang_rune[0]*32, 32, 32, x - 16*sc, sy(0) - 24*sc, 32*sc, 32*sc);
+      ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(x, sy(0)); hadapProj(p);
+      ctx.drawImage(img, f*32, IDX.proyektil_gelombang_rune[0]*32, 32, 32, -16*sc, -24*sc, 32*sc, 32*sc);
       ctx.restore();
     }
   }
@@ -3024,7 +3039,9 @@ function drawShots() {
     ctx.save(); ctx.fillStyle = r.jejak || 'rgba(255,255,255,.45)';     // jejak titik-titik lintasan parabola
     for (let k = 1; k <= 6; k++) { const v = u - k*0.06; if (v < 0) break; const [qx, qy] = pos(v), z = Math.max(2, U*0.09*(1 - k/8)); ctx.fillRect(sx(qx) - z/2, sy(qy) - z/2, z, z); }
     const dy = (r.y1 - r.y0) + 4*r.h*(1 - 2*u), dx = r.x1 - r.x0, sc = U*1.1/16, f = Math.floor(S.t*10) % row[1];
-    ctx.translate(sx(x), sy(y)); if (r.putar) ctx.rotate(-Math.atan2(dy, dx));
+    ctx.translate(sx(x), sy(y));
+    if (dx < 0) ctx.scale(-1, 1);   // terbang ke kiri (mis. setelah melompati musuh): sprite dicerminkan, bukan diputar terbalik
+    if (r.putar) ctx.rotate(-Math.atan2(dy, Math.abs(dx)));
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(img, f*32, row[0]*32, 32, 32, -16*sc, -16*sc, 32*sc, 32*sc);
     ctx.restore();
