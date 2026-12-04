@@ -1340,6 +1340,8 @@ function launch(grade) {
   if (!ok && !S.jump.stay && !Kc.dig) S.jump.tinggi = terlaluTinggi(Kc, g);
   // desakan: lebih tinggi dari celah di atas kepala musuh = melayang terlalu tinggi lalu jatuh keras (tanpa cakar atas)
   if (!ok && !S.jump.stay && Kc.desak && !S.jump.tinggi && g.f(Kc.h) > Kc.k + 0.22) S.jump.tinggi = { x: Kc.h, y: g.f(Kc.h), desak: true };
+  // desakan: puncak terlalu rendah di sumbu simetri = musuh menyambar tepat di atas kepalanya (Sambar Melompat)
+  if (!ok && !S.jump.stay && Kc.desak && !S.jump.tinggi && g.f(Kc.h) < Kc.k - 0.22 && g.f(Kc.h) > 0) S.jump.kepala = { x: Kc.h, y: g.f(Kc.h) };
   S.mode = 'jump';
   S.gb.hold = false;
   S.pl.anim = Kc.dig ? 'petualang_masuk' : 'petualang_lompat'; S.pl.frame = 0;
@@ -1354,9 +1356,9 @@ function launch(grade) {
   S.floats.push({ wx: Kc.p, wy: Kc.yp + 2.3, text: label, t: 0, good: grade === 'sempurna' || grade === 'bagus' });
   // proyektil bahaya yang lewat dekat lintasan aman (sudah diperiksa saat data musuh dimuat)
   const En = E();
-  for (const h of Kc.hz) S.projs.push(hazardSpec(Kc, En, h));
+  if (!S.jump.kepala) for (const h of Kc.hz) S.projs.push(hazardSpec(Kc, En, h));
   // proyektil susulan yang mengincar titik menyimpang
-  if (!ok && !S.jump.tinggi) {
+  if (!ok && !S.jump.tinggi && !S.jump.kepala) {
     const x = divX, y = S.jump.stay ? Kc.yp : g.f(x);
     const ti = S.jump.stay ? 0.55 : tAtX(Kc, x);
     S.projs.push(aimSpec(Kc.aimType, Kc.muzzle || En.muzzle, x, Math.max(0.2, Math.min(7, y)) + 0.75, Math.max(0.35, ti), true));
@@ -2299,6 +2301,10 @@ function update(dt) {
           hitPlayer(Kc.dmg, J.stay ? 'Lintasanmu tidak dimulai dari kaki petualang!' : 'Terkena! Lintasanmu keluar dari jalur aman.');
           break;
         }
+      }
+      if (!J.hit && J.kepala && pl.x >= J.kepala.x - 0.1) {   // melintas terlalu rendah di atas kepala musuh
+        J.hit = true; J.hitT = J.t; sambar(pl);
+        hitPlayer(Kc.dmg, `Terlalu rendah! Di atas kepala ${Kc.desak.nama} (x = ${fmt(Kc.h)}) lintasanmu hanya setinggi y = ${fmt(J.kepala.y)}, padahal celahnya y = ${fmt(Kc.k)}. ${Kc.desak.nama} menyambarmu.`);
       }
       if (!J.hit && u >= 1 && !J.done && J.ok) { J.done = true; pl.anim = 'petualang_idle'; afterJump(); }
       if (!J.hit && J.tinggi && u >= 1) { J.hit = true; J.keras = true; }   // lewat titik mendarat di udara: jatuh bebas
