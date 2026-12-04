@@ -101,6 +101,23 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-03 · PR #34 · Tombol layar penuh
+
+**Perubahan:** tombol "⛶ Layar penuh" di semua halaman (sebelah "◀ Level" di game, pojok kanan bawah gambar judul di layar pilihan level), dipasang oleh `bersama/papan-pintar.js`. Pilihan diingat antarhalaman dan dipasang lagi pada sentuhan pertama; keluar sendiri menghapusnya. Lebih besar (56 px) di mode papan pintar, ikon saja di ≤640 px, tersembunyi bila browser tidak mendukung.
+
+| Dimensi | Prediksi (briefing sebelum kode) | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Netral. | Tidak ada kode soal yang disentuh. | ✅ |
+| Beban kognitif | Turun sedikit: bilah browser hilang, arena lebih tinggi. | Tidak bisa diukur di headless (tidak ada bilah browser). Tinggi kepala game tidak bertambah: 149/153 px (360×670), 64 px (1366×768), 50 px (1180×740), sama dengan sebelum. | ⏳ |
+| QTE | Tidak berubah; risiko sentuhan pertama di halaman baru menggeser tata letak. | Sentuhan pertama di halaman baru biasanya kartu pembuka/menu, bukan QTE. Kode QTE tidak disentuh. | ⚠️ |
+| Motivasi/alur | Terasa seperti aplikasi; guru tidak perlu menekan lagi tiap pindah level. | Playwright: menu → klik tombol → layar penuh; pindah ke Serangan Goblin → ketukan/sentuhan pertama memasang lagi; keluar lewat tombol → halaman berikutnya tidak masuk layar penuh. | ✅ |
+| Siswa lemah vs kuat | Sama. | Tidak ada perbedaan. | ✅ |
+| Perangkat | Smartboard paling diuntungkan; vivo Y21 ±130 px tambahan; iPhone tanpa tombol. | 360×670: ikon 42×44 px di samping "◀ Level", tanpa gulir samping. 1366×768 papan: tombol 56 px, tidak menutupi judul. Fallback webkit dan "tanpa dukungan → tanpa tombol" diuji dengan API tiruan. Browser bawaan Smartboard asli dan Chrome vivo Y21 belum dicoba. | ⚠️ |
+
+**Risiko yang perlu dipantau:** browser bawaan panel Hisense menolak layar penuh (tombol tidak berefek); siswa menekan tombol secara tidak sengaja di ponsel lalu bingung kehilangan bilah alamat (keluar lewat gestur kembali).
+**Cara mengukur berikutnya:** di Smartboard asli, tekan tombol lalu pindah level: apakah layar penuh kembali pada sentuhan pertama, dan berapa tambahan tinggi arena (bandingkan tangkapan layar); di vivo Y21, cek gestur kembali keluar dari layar penuh tanpa meninggalkan game.
+**Pelajaran untuk kerangka:** fitur tampilan yang bergantung pada izin browser (layar penuh, getaran, suara) tidak bisa dibuktikan di headless; selalu catat sebagai ⚠️ sampai dicoba di perangkat asli.
+
 ### 2026-12-03 · PR #32 · Tingkat kesulitan Mudah / Normal / Sulit
 
 **Perubahan:** pilihan Kesulitan di kepala layar Serangan Goblin.
@@ -164,6 +181,7 @@ Briefing (desain) diposting di thread sebelum mengode; desain slider a, b, c dar
 
 - Aturan yang bergantung pada "tepi layar" harus memakai koordinat dunia tetap (misalnya batas y = 8), karena tepi atas arena berbeda per perangkat (≈7,9 di ponsel dan papan pintar). *(PR #30)*
 - Perubahan alur yang mengganti isi panel tetap perlu cek perangkat (vivo Y21 dan Smartboard). *(PR #28)*
+- Fitur yang bergantung pada izin browser (layar penuh, getaran, suara) tidak terbukti di headless; tandai ⚠️ sampai dicoba di perangkat asli. *(PR #34)*
 - Evaluasi monster (2026-12-02): lintasan kembar dan a ≈ −0,5 di semua musuh membuat matematika tidak naik level; selalu cek koefisien saat menambah soal.
 - Kesalahan yang mahal (reset bos penuh, ritual) paling berisiko bagi siswa lemah; setiap perubahan yang menambah hukuman perlu jalan keluar. Ritual bertingkat dan checkpoint bos sudah diterapkan (2026-12-03).
 - Untuk perubahan hukuman/nyawa: hitung kerusakan bersih per giliran untuk 0–4 jawaban benar sebelum dan sesudah. *(ritual bertingkat)*
