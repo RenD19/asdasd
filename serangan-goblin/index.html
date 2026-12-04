@@ -1178,7 +1178,7 @@ function introLine(En) {
   if (En.attacks.some(k => k.ambush)) t += ' Terowongan yang tepat membuatmu muncul dari tanah dan langsung menyerang.';
   return t;
 }
-function resetBoss() { S.channel = null; S.ultDone = false; S.forced = false; S.stun = false; S.inferno = null; S.thrown = []; S.shots = []; S.frenzy = false; S.xbow = null; S.dodgeBonus = 0; S.lungeT = null; S.throes = null; S.giant = null; S.throesDone = false; S.hop = null; S.needDodge = true; S.perch = null; S.missFb = null; S.shot = null; S.target = null; S.desakDone = false; S.punggung = false; S.mundur = null; setMirror(false); }
+function resetBoss() { S.bulan = null; S.channel = null; S.ultDone = false; S.forced = false; S.stun = false; S.inferno = null; S.thrown = []; S.shots = []; S.frenzy = false; S.xbow = null; S.dodgeBonus = 0; S.lungeT = null; S.throes = null; S.giant = null; S.throesDone = false; S.hop = null; S.needDodge = true; S.perch = null; S.missFb = null; S.shot = null; S.target = null; S.desakDone = false; S.punggung = false; S.mundur = null; setMirror(false); }
 /* Kamera cermin untuk serangan arah kiri: layar = camM·u + camT (u = posisi layar biasa).
    camM = −1 berarti dunia dicerminkan; label sumbu x menampilkan −x. */
 function setMirror(m) { S.mirror = m; S.camM = m ? -1 : 1; S.camT = m ? Wpx : 0; }
@@ -1228,6 +1228,9 @@ function enterPlan() {
   }
   if (Kc.desak && !S.desakDone) return startDesak();
   if (Kc.desak) { S.gb.offT = Kc.h - GX; S.gb.ease = 6; }
+  if (bulanSabit(Kc)) {   // Bulan Sabit Bayangan: Raja maju ke antara kedua lubang, lubang keluar di belakangnya
+    S.gb.offT = Kc.q - 1.3 - GX; S.gb.ease = 3; S.bulan = { t0: S.t + 0.6 };
+  } else if (S.bulan) { S.bulan = null; S.gb.offT = 0; S.gb.ease = 2.6; }
   showPanel('plan');
   const round = S.a + 1;
   $('pzEyebrow').textContent = `${E().name} · serangan ${round}${S.a >= E().attacks.length ? ' (ulangan)' : ''} · ${jauhTembak() ? (S.target.fly ? 'Tembak ke titik' : 'Tembak ke akar') : FORMS[Kc.kind].name}`;
@@ -2597,6 +2600,44 @@ function drawDig() {
   ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(15,29,33,.85)'; const t = `${Kc.gali.garis} y = −${-SAFE_DEPTH}`;
   ctx.strokeText(t, sx(GX - 0.95), yl - 3); ctx.fillStyle = '#ffb07a'; ctx.fillText(t, sx(GX - 0.95), yl - 3);
 }
+/* ---------- Bulan Sabit Bayangan (gali.gaya 'bulan', Raja Kobold) ----------
+   Wind up saat serangan diumumkan (Tarik Ayun + Bayangan Peringatan, ±1,2 dtk): Raja menarik cakar,
+   energi ungu mengumpul, siluet bulan sabit (zona −1 < y < 5) berkedip di depannya, lalu tetap
+   tergambar samar selama siswa merencanakan. Saat menggali, setengah bulan sabit menyapu dari Raja
+   ke kiri pada awal jendela bahaya, lalu bayangan ungu menetap di atas garis y = −1. */
+const bulanSabit = (Kc = K()) => !!(Kc.dig && Kc.gali && Kc.gali.gaya === 'bulan');
+const BULAN_WIND = 1.2;
+function crescentPath(cx, th) {
+  const cy = sy(2), rx = U*2.1, ry = Math.abs(sy(5) - sy(-1))/2, x = sx(cx);
+  ctx.beginPath(); ctx.ellipse(x, cy, rx, ry, 0, -Math.PI/2, Math.PI/2, true);
+  ctx.ellipse(x + th*U, cy, rx, ry*0.9, 0, Math.PI/2, -Math.PI/2, false); ctx.closePath();
+}
+function drawCrescent(cx, a = 1) {
+  ctx.save();
+  for (const [g, al] of [[1.0, 0.22], [0.5, 0.38]]) { ctx.globalAlpha = a*al; ctx.fillStyle = '#9660dc'; crescentPath(cx + g, 1.0); ctx.fill(); }
+  ctx.globalAlpha = a*0.88; ctx.fillStyle = '#be82ff'; crescentPath(cx, 1.0); ctx.fill();
+  ctx.globalAlpha = a*0.95; ctx.fillStyle = '#f0dcff'; crescentPath(cx + 0.18, 0.35); ctx.fill();
+  ctx.restore();
+}
+function zonaBulan(rx, a) {   // siluet peringatan + garis batas y = 5 dan y = −1
+  ctx.save(); ctx.globalAlpha = a*0.35; ctx.fillStyle = '#be82ff'; crescentPath(rx - 1.0, 1.0); ctx.fill();
+  ctx.globalAlpha = a; ctx.strokeStyle = '#be82ff'; ctx.lineWidth = Math.max(2, U*0.06); ctx.setLineDash([U*0.25, U*0.18]);
+  for (const y of [5, -1]) { ctx.beginPath(); ctx.moveTo(sx(-2), sy(y)); ctx.lineTo(sx(rx), sy(y)); ctx.stroke(); }
+  ctx.restore();
+}
+function drawBulanWind() {
+  const B = S.bulan, Kc = K(); if (!B || !bulanSabit(Kc) || !['plan', 'qteJump'].includes(S.mode)) return;
+  const u = (S.t - B.t0)/BULAN_WIND, rx = GX + S.gb.off; if (u < 0) return;
+  if (u < 1) {
+    const r = U*(0.12 + 0.3*u), ox = sx(rx - 0.55*E().scale), oy = sy(1.35*E().scale);   // di cakar yang terangkat (tetap terlihat saat kamera gali turun)
+    ctx.save(); ctx.fillStyle = 'rgba(10,6,20,' + (0.3*Math.min(1, u*2)) + ')'; ctx.fillRect(-Wpx, -Wpx, Wpx*3, Wpx*3); ctx.restore();
+    if (Math.floor(u*10) % 2 === 0) zonaBulan(rx, 0.9);
+    ctx.save(); ctx.fillStyle = '#be82ff';
+    for (let k = 0; k < 10; k++) { const a = k/10*Math.PI*2 + S.t*3, d = r*(2.6 - 1.4*u); ctx.fillRect(ox + Math.cos(a)*d - 2, oy + Math.sin(a)*d - 2, 4, 4); }
+    ctx.beginPath(); ctx.arc(ox, oy, r, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#f0dcff'; ctx.beginPath(); ctx.arc(ox, oy, r*0.5, 0, Math.PI*2); ctx.fill(); ctx.restore();
+  } else zonaBulan(rx, 0.45);
+}
 function drawStorm() {
   const Kc = K(), J = S.jump;
   if (!Kc.dig || S.mode !== 'jump' || !J) return;
@@ -2605,6 +2646,16 @@ function drawStorm() {
   const on = tt >= t0 && tt <= t1, fade = tt > t1 ? 1 - (tt - t1)/0.5 : 1;
   ctx.save(); ctx.globalAlpha = Math.max(0, fade);
   const gaya = Kc.gali.gaya;
+  if (gaya === 'bulan') {
+    const rx = GX + S.gb.off, sweep = Math.max(0.6, (t1 - t0)*0.5), v = (tt - (t0 - 0.25))/sweep;
+    if (on) {   // bayangan ungu menetap: semua yang lebih dangkal dari y = −1 tersambar
+      const hg = ctx.createLinearGradient(0, sy(5), 0, sy(SAFE_DEPTH));
+      hg.addColorStop(0, 'rgba(150,96,220,.05)'); hg.addColorStop(0.8, 'rgba(150,96,220,.28)'); hg.addColorStop(1, 'rgba(190,130,255,.4)');
+      ctx.fillStyle = hg; ctx.fillRect(-Wpx, sy(5), Wpx*3, sy(SAFE_DEPTH) - sy(5));
+    }
+    if (v >= 0 && v <= 1.15) drawCrescent(rx - 1 - v*(rx + 3.5));
+    ctx.restore(); return;
+  }
   if (gaya === 'baut' || gaya === 'cakar') { drawStormKobold(Kc, gaya, tt, t0, on); ctx.restore(); return; }
   if (gaya === 'longsor' || gaya === 'angin') { drawStormGunung(Kc, gaya, tt, t0, on); ctx.restore(); return; }
   // meteor api berjatuhan
@@ -2855,6 +2906,7 @@ function drawGoblin() {
   let anim = gb.dead ? 'kena' : gb.anim, frame = gb.frame, warnK = null;
   const sp = curSprite(), alpha = gb.dead ? Math.max(0, 1 - gb.dead/1.4) : 1;
   if (gb.dead) x += gb.dead*U*1.5;
+  if (S.bulan && S.mode === 'plan' && bulanSabit()) { const ub = (S.t - S.bulan.t0)/BULAN_WIND; if (ub >= -0.1 && ub < 1) { anim = 'serang'; frame = 0; } }   // wind up: cakar ditarik ke atas
   const LK = S.mode === 'lunge' && S.lungeT && S.lungeT.kilat ? S.lungeT : null;
   if (LK) {
     const u = Math.min(1, S.qte.t/S.qte.dur);
@@ -3061,7 +3113,7 @@ function frame() {
   ctx.setTransform(dpr*m, 0, 0, dpr, dpr*(S.camT || 0), 0);
   drawRocks(); drawDig();
   ctx.globalAlpha = S.axA; drawAxes(); ctx.globalAlpha = 1;
-  drawGoblin(); drawPlayer(); drawLangit(); drawStorm();
+  drawBulanWind(); drawGoblin(); drawPlayer(); drawLangit(); drawStorm();
   ctx.globalAlpha = S.axA; drawClues(); ctx.globalAlpha = 1;
   drawTanah(); drawProjs(); drawThrown(); drawShots(); drawShot(); drawXbow(); drawGiant(); drawQte(); drawInferno(); drawFx();
 }

@@ -101,6 +101,22 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-04 · Bulan Sabit Bayangan Raja Kobold (serangan gali)
+
+**Perubahan:** serangan gali Raja Kobold (Hentakan cakar bumi, Cengkeraman bumi) memakai `gali.gaya: 'bulan'`. Saat serangan diumumkan, Raja maju ke antara kedua lubang (x = lubang keluar − 1,3), sehingga lubang keluar berada di belakangnya. Wind up 1,2 dtk (pilihan j "Tarik Ayun + Bayangan Peringatan"): cakar ditarik ke atas, energi ungu mengumpul, layar meredup, siluet bulan sabit dan garis batas y = 5 dan y = −1 berkedip, lalu siluet tetap tergambar samar selama merencanakan. Saat menggali, setengah bulan sabit ungu (dengan 2 bayangan) menyapu dari Raja ke kiri, lalu bayangan ungu menetap di atas y = −1 selama jendela bahaya. Koefisien soal, batas y = −1, dan waktu QTE tidak berubah.
+
+| Dimensi | Prediksi (briefing) | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Menguatkan: akar kedua di belakang Raja, titik terendah harus < −1. | Soal sama (0,5(x − 1)(x − 5) dan 0,5x(x − 4)), label kini "lubang keluar di belakang Raja". Raja berdiri di x = 3,7 dan 2,7, di antara akar. | ✅ |
+| Beban kognitif | Naik sedikit (batas y = −1 harus jelas). | Garis y = −1 sudah ada ("batas tembus bulan sabit y = −1"), kini dipertegas garis ungu saat wind up. | ✅ |
+| QTE | Tidak berubah. | Wind up diputar di fase rencana, bukan di QTE. | ✅ |
+| Motivasi/alur | Muncul di belakang Raja memuaskan. | Serangan kejutan −10 terjadi tepat di belakang Raja (pratinjau). | ⏳ siswa |
+| Siswa lemah vs kuat | Lemah berisiko terlalu dangkal. | Pesan "Terlalu dangkal!" lama tetap dipakai. | ⏳ |
+| Perangkat | Bulan sabit 6 satuan harus muat di 360×670. | Kamera gali menampilkan y ≈ −4,5 sampai 1,5 di ponsel, jadi bulan sabit terpotong di atas. Bagian bawahnya (y = −1 sampai 0) dan garis batas tetap terlihat. Bola energi wind up tertutup toast selama ±1 dtk di ponsel. Di 1366×768 semua terlihat. Tanpa galat. | ⚠️ |
+
+**Risiko yang perlu dipantau:** siswa di ponsel tidak melihat wind up (toast menutupinya). Pertimbangkan menunda toast untuk serangan ini bila guru melaporkannya.
+**Pelajaran untuk kerangka:** efek setinggi arena (y sampai 5) pada serangan gali harus dicek dengan kamera gali, yang turun ke bawah tanah, bukan dengan kamera lompat.
+
 ### 2026-12-04 · Terjangan Kilat Raja Kobold (animasi amukan)
 
 **Perubahan:** terjangan amukan dan Amukan Terakhir Raja Kobold memakai gaya `amukan.gaya: 'kilat'` (pilihan pengguna dari 3 GIF). Sepertiga awal waktu QTE (35%) dipakai untuk ancang-ancang: Raja merunduk, bergetar, dan tanda "!" merah berkedip di atas kepala. Setelah itu Raja melesat lurus dengan kecepatan tetap, diikuti 3 bayangan merah dan garis kecepatan. Saat petualang menghindar atau terkena, debu tergelincir muncul di kaki Raja. Waktu QTE (1,0 dtk, Amukan Terakhir 1,0 → 0,72 dtk) dan saat cakar tiba tidak berubah. Musuh terbang (tukikan) tidak memakai gaya ini.
