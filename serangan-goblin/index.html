@@ -825,6 +825,7 @@ function normalizeEnemy(m, n) {
     moon: !!lat.bulan, stars: !!lat.bintang, mountain: !!lat.gunung, snow: lat.salju || null,
     spriteDef: m.sprite || 'pemanah', attacks: [], scale: m.skala || 1,
     fly: parseFly(m.terbang),
+    clawCol: Array.isArray(m.warnaCakar) ? m.warnaCakar : ['#ffffff', '#78e6ff'],   // Sabetan Tiga Garis (desakan)
     gali: { ...GALI_BAWAAN, ...(m.gali || {}) },
     regen: m.regenerasi ? { amount: m.regenerasi.jumlah || 12, need: m.regenerasi.batasBenar || 3 } : null,
     ult: m.ultimate ? { name: m.ultimate.nama || 'Inferno', at: m.ultimate.ambangNyawa || 0.3, dmg: m.ultimate.kerusakan || 45,
@@ -1666,8 +1667,7 @@ function desakLangkah(hit) {
   gb.hold = false; gb.anim = 'serang'; gb.frame = 2; gb.ft = 0;
   gb.offT -= 1; gb.ease = 7;
   S.mundur = { t: 0, dur: 0.45, x0: pl.x, x1: Math.max(Kc.p, pl.x - 1) };
-  const cx = GX + gb.offT - 0.7;
-  for (let i = 0; i < 5; i++) S.sparks.push({ x: cx, y: 0.6 + i*0.25, vx: -3 - Math.random()*2, vy: Math.random()*2, t: 0, c: '#cfefff' });
+  S.cakar = { t0: S.t, x: GX + gb.offT - 0.95*En.scale, y: 0.95*En.scale, col: En.clawCol, kena: !hit };   // Sabetan Tiga Garis
   if (hit) S.floats.push({ wx: pl.x - 0.5, wy: 2.6, text: 'Mundur!', t: 0, good: true });
   else {
     const dmg = jauh() ? kerusakanBalik() : Kc.desak.dmg, teks = S.atk.picked === -1 ? 'Waktu habis!' : 'Salah hitung!';
@@ -2746,6 +2746,20 @@ function sprite(anim, frame, x, y, scale, flip = false, alpha = 1, sp = null) {
   ctx.drawImage(src, f*size, row[0]*size, size, size, -16*scale, -32*scale, 32*scale, 32*scale);
   ctx.restore();
 }
+/* Sabetan Tiga Garis: tiga jejak cakar miring di depan musuh desakan, tumbuh 0,1 dtk lalu pudar (total 0,35 dtk). */
+function drawCakar() {
+  const C = S.cakar; if (!C) return;
+  const u = (S.t - C.t0)/0.35; if (u >= 1 || u < 0) { S.cakar = null; return; }
+  const grow = Math.min(1, u/0.3), a = u < 0.3 ? 1 : 1 - (u - 0.3)/0.7;
+  const cx = sx(C.x), cy = sy(C.y), L = U*0.95, lw = Math.max(2, U*0.08);
+  ctx.save(); ctx.lineCap = 'square';
+  for (let i = -1; i <= 1; i++) {
+    const ox = i*U*0.26, x0 = cx + ox - L*0.3, y0 = cy - L*0.5, x1 = x0 + L*0.6*grow, y1 = y0 + L*grow;
+    ctx.globalAlpha = a; ctx.strokeStyle = '#1a1626'; ctx.lineWidth = lw + 3; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.strokeStyle = u < 0.3 ? C.col[0] : C.col[1]; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  }
+  ctx.restore();
+}
 /* Siluet sprite berwarna (bayangan Terjangan Kilat), disimpan per frame supaya ringan di ponsel. */
 const TINT = {};
 function drawTint(anim, frame, x, y, scale, sp, color, alpha) {
@@ -2991,6 +3005,7 @@ function drawThrown() {
   }
 }
 function drawFx() {
+  drawCakar();
   for (const s of S.sparks) { ctx.fillStyle = s.c; ctx.globalAlpha = 1 - s.t/0.7; const z = Math.max(2, U*0.1); ctx.fillRect(sx(s.x), sy(s.y), z, z); }
   ctx.globalAlpha = 1;
   for (const f of S.floats) {

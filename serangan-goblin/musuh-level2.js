@@ -81,6 +81,7 @@ MUSUH.push({
 MUSUH.push({
   id: 'kobold-raja',
   nama: 'Raja Kobold',
+  warnaCakar: ['#ffec96', '#ff7846'],   // jejak Sabetan Tiga Garis: emas lalu jingga (Prajurit: putih lalu biru es)
   deskripsi: 'Penguasa sarang kobold. Menembakkan baut dari busur silangnya dan menghantam tanah dengan cakar besi. Saat terdesak, ia membuang busur silangnya dan mengamuk.',
   nyawa: 160,
   kerusakan: 28,
