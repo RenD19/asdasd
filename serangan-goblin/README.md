@@ -14,6 +14,17 @@ Pertarungan melawan **Goblin Pemanah**, **Goblin Dukun**, **Goblin Pemburu**, da
 - **Checkpoint bos**: tiap bos level punya checkpoint (penanda emas di bar nyawa). Raja Kobold dan Griffin: di ambang amukan/mengudara (50%); tumbang setelahnya mengulang fase itu dari awal, bukan nyawa penuh. Kepala Goblin: di 50% nyawa (Inferno di 30% muncul lagi). Amukan Terakhir tetap punya checkpoint sendiri. Musuh biasa tidak punya checkpoint.
 - **Inferno** (ultimate, sekali saat nyawa ≤ 30%): bos merapal selama 15 detik. Pemain memilih **lempar batu** (3 soal kilat, angka kecil, 2,5 detik per soal; benar 2 membatalkan Inferno dan memberi serangan bonus) atau **paksa menyerang** (tebasan ×2, lalu tetap terkena Inferno −45 kecuali bos sudah kalah). Kartu pilihan menampilkan sisa nyawa dan peringatan bila Inferno akan menumbangkan.
 
+### Desakan cakar (serangan jarak dekat kobold)
+
+Serangan dengan `desakan: { langkah, kerusakan }` (Prajurit Kobold serangan 2–3, Cakar Raja):
+
+1. Kobold mendekat lalu **maju selangkah tiap soal QTE** hitung cepat (`langkah` soal, 2–3). Petualang mundur selangkah: benar = selamat, salah = tergores (`kerusakan`, bawaan 6) tetapi tetap mundur, jadi soal fungsinya sama.
+2. Setelah terdesak di titik pijak, kobold berdiri **di sumbu simetri** (garis putus-putus). Titik dengan tanda `'sembunyi'` (`[4, 0, 'titik mendarat', 'sembunyi']`) tampil sebagai **(?, 0)**: siswa mencarinya sebagai cerminan titik pijak, q = 2·sumbu − p. Titik itu terungkap saat lintasan siswa melewatinya (tidak di Sulit).
+3. Lompatan tepat mendarat di belakang kobold: **serangan punggung**, +1 detik tiap soal tebas. Hanya ada **cakar bawah** (sabetan pendek dari kobold) untuk lintasan yang terlalu rendah. Lintasan yang lebih tinggi dari celah di atas kepala kobold tidak dicakar: petualang melayang terlalu tinggi lalu kena **damage jatuh** saat mendarat (sebesar kerusakan serangan itu), dengan umpan balik "Jatuh keras!" yang menyebut tinggi lintasan di sumbu dan tinggi celah.
+4. Kelas jauh: soal mundur menggantikan QTE hindar; sasaran tembak = kaki kobold di (sumbu, 0).
+
+Titik pijak desakan boleh sampai x = −1,5 (arena menampilkan x ≥ −1,8). Petunjuk otomatis menjelaskan cerminan tanpa langsung memberi q di petunjuk 1.
+
 ### Satu ide kunci per level
 
 Tiap level melatih satu ide kunci fungsi kuadrat, sesuai Path Stone di lore:

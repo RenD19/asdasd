@@ -21,7 +21,7 @@ window.TEKS_LEVEL = {
   // dan game menempelkan sumbu simetri x = (p + q) : 2 ke petunjuk pertama tiap serangan.
   ideKunci: 'akar dan sumbu simetri. Titik pijak dan titik mendarat di tanah adalah <b>akar</b>, jadi y = a(x − p)(x − q). Puncak selalu di tengah dua akar: x = (p + q) : 2, termasuk saat akarnya negatif.',
   caraBertarung: [
-    'Kobold bersiap menyerang. Cakar menyapu rendah, baut terbang setinggi kepala. Tulis fungsi kuadrat yang melewati semua titik aman.',
+    'Kobold bersiap menyerang. Cakar menyapu rendah, baut terbang setinggi kepala. Tulis fungsi kuadrat yang melewati semua titik aman. Saat kobold mendesak dengan cakarnya, jawab soal cepat untuk mundur, lalu lompati kepalanya: kobold berdiri di sumbu simetri, jadi titik mendarat (?) adalah cerminan titik pijakmu.',
     null,
     null,
   ],
@@ -30,7 +30,7 @@ window.TEKS_LEVEL = {
 MUSUH.push({
   id: 'kobold-prajurit',
   nama: 'Prajurit Kobold',
-  deskripsi: 'Kobold berbulu karat dengan sarung cakar besi. Sabetannya melepaskan gelombang cakar yang menyapu dekat tanah.',
+  deskripsi: 'Kobold berbulu karat dengan sarung cakar besi. Sabetannya melepaskan gelombang cakar yang menyapu dekat tanah, dan ia suka mendesak lawan sampai terpojok.',
   nyawa: 100,
   kerusakan: 25,
   waktuSoal: 8,
@@ -43,10 +43,13 @@ MUSUH.push({
   serangan: [
     { judul: 'Sabetan menyapu tanah', bentuk: 'akar',
       titik: [[0, 0, 'titik pijak'], [2, 0, 'titik mendarat'], [1, 2, 'puncak di tengah akar']] },          // y = −2x(x − 2)
-    { judul: 'Terkaman cakar', bentuk: 'akar',
-      titik: [[-1, 0, 'titik pijak'], [3, 0, 'titik mendarat'], [1, 4, 'puncak di tengah akar']] },         // y = −(x + 1)(x − 3)
-    { judul: 'Cakar ganda', bentuk: 'akar',
-      titik: [[1, 0, 'titik pijak'], [6, 0, 'titik mendarat'], [3.5, 3.125, 'puncak di tengah akar']] },  // y = −0,5(x − 1)(x − 6)
+    // Desakan cakar (jarak dekat): Prajurit maju selangkah tiap soal QTE, petualang mundur ke titik pijak.
+    // Lalu petualang melompati Prajurit yang berdiri di sumbu simetri (puncak). Titik mendarat 'sembunyi'
+    // ditandai "?" dan dicari sebagai cerminan titik pijak: q = 2·sumbu − p.
+    { judul: 'Desakan cakar', bentuk: 'akar', desakan: { langkah: 2 },
+      titik: [[-1, 0, 'titik pijak'], [4, 0, 'titik mendarat', 'sembunyi'], [1.5, 2.5, 'celah di antara cakar']] },      // y = −0,4(x + 1)(x − 4)
+    { judul: 'Terdesak ke dinding gua', bentuk: 'akar', desakan: { langkah: 3 },
+      titik: [[-1.5, 0, 'titik pijak'], [2.5, 0, 'titik mendarat', 'sembunyi'], [0.5, 3, 'celah di antara cakar']] },   // y = −0,75(x + 1,5)(x − 2,5)
   ],
 });
 
@@ -100,8 +103,9 @@ MUSUH.push({
       titik: [[0, 0, 'titik pijak'], [5, 0, 'titik mendarat'], [1, 2, 'celah aman']] },                      // y = −0,5x(x − 5)
     { judul: 'Hentakan cakar bumi', jenis: 'gali', kerusakan: 30, bentuk: 'akar', animasi: 'serang', galiMenyerang: 10,
       titik: [[1, 0, 'lubang masuk'], [5, 0, 'lubang keluar dekat Raja'], [2, -1.5, 'celah di antara batu']] }, // y = 0,5(x − 1)(x − 5)
-    { judul: 'Baut dari singgasana', bentuk: 'akar', animasi: 'serang2',
-      titik: [[-1, 0, 'titik pijak'], [4, 0, 'titik mendarat'], [0, 2, 'celah aman']] },                     // y = −0,5(x + 1)(x − 4)
+    // Cakar Raja (desakan, jarak dekat): Raja maju 2 langkah, lalu petualang melompati Raja di sumbu simetri x = 3.
+    { judul: 'Cakar Raja', bentuk: 'akar', animasi: 'serang', senjata: 'cakar-raja', desakan: { langkah: 2 },
+      titik: [[-1, 0, 'titik pijak'], [7, 0, 'titik mendarat', 'sembunyi'], [3, 4, 'celah di antara cakar']] },           // y = −0,25(x + 1)(x − 7)
     { judul: 'Cengkeraman bumi', jenis: 'gali', kerusakan: 30, bentuk: 'akar', animasi: 'serang', galiMenyerang: 10,
       titik: [[0, 0, 'lubang masuk'], [4, 0, 'lubang keluar dekat Raja'], [1, -1.5, 'celah di antara batu']] }, // y = 0,5x(x − 4)
   ],

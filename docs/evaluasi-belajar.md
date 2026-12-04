@@ -117,6 +117,25 @@ Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset ·
 **Risiko yang perlu dipantau:** siswa menekan HINDAR saat "!" muncul (terlalu cepat), karena kini ada aba-aba visual sebelum gerak. Catat berapa "Terlalu cepat" dibanding sebelum perubahan.
 **Pelajaran untuk kerangka:** animasi baru yang menyentuh QTE sebaiknya mengubah *gerak* di dalam waktu QTE yang sama, bukan menambah waktu, supaya tingkat kesulitan tidak ikut berubah.
 
+### 2026-12-03 · Desakan Cakar: serangan jarak dekat kobold
+
+**Perubahan:** Prajurit Kobold (serangan 2 dan 3) dan Raja Kobold (Cakar Raja, menggantikan Baut dari singgasana) mendapat serangan jarak dekat `desakan`. Kobold maju selangkah tiap soal QTE hitung cepat dan petualang mundur (2–3 langkah; salah = tergores −6, tetap mundur). Setelah terdesak, siswa menulis lompatan melangkahi kobold yang berdiri di sumbu simetri; titik mendarat ditandai "(?, 0)" dan dicari sebagai cerminan titik pijak (q = 2·sumbu − p). Lompatan tepat = serangan punggung (+1 detik per soal tebas). Kelas jauh: soal mundur menggantikan QTE hindar, sasaran = kaki kobold di sumbu. Ide mundur-maju dari pengguna; lompatan penutup dan titik tersembunyi usulan saya, disetujui pengguna lewat kartu keputusan. Rancangan + briefing: dok "Rancangan Serangan Cakar Kobold".
+
+| Dimensi | Prediksi (briefing sebelum kode) | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Menguatkan L2: sumbu simetri dipakai terbalik (dari p dan sumbu ke q); akar negatif muncul dari langkah mundur. | Fungsi: −0,4(x + 1)(x − 4), −0,75(x + 1,5)(x − 2,5), −0,25(x + 1)(x − 7); skrip koefisien: tidak ada lintasan kembar di L1–L3. Petunjuk 1 tidak lagi memberi sumbu dari dua akar (akan membocorkan q), tetapi menyebut kobold = sumbu. Titik "?" terungkap hanya bila lintasan siswa melewati q (tidak di Sulit). | ⚠️ (kode ✅, siswa ⏳) |
+| Beban kognitif | Naik sedikit: satu aturan baru (cerminan). | Panel memuat baris "x = sumbu · kobold di sumbu simetri" dan "(?, 0) mendarat (cari dengan simetri)"; garis sumbu putus-putus + label di arena. | ⏳ |
+| QTE | Porsi naik (2–3 soal mundur + 4 tebas). | Giliran Desakan cakar ≈ 23 dtk dengan satu jawaban salah (GIF), soal tetap hitung cepat bilangan negatif. | ✅ |
+| Motivasi/alur | Naik: tekanan lalu pelepasan (melompati kepala, serangan punggung). | Serangan punggung + toast tampil; kobold terdorong ke depan saat ditebas dari belakang. | ⏳ |
+| Siswa lemah vs kuat | Lemah: salah mundur hanya −6, tidak reset. Kuat: akar pecahan −1,5. | Desakan tidak diulang saat lompatan meleset (hanya fungsi dicoba lagi). Serangan ke-3 sengaja memakai akar −1,5 (rencana awal sumbu negatif ditunda: arena hanya menampilkan x ≥ −1,8). | ⚠️ |
+| Perangkat | Titik "?" harus terbaca di vivo Y21. | 360×670: legenda arena menutupi titik di tanah, jadi legenda disembunyikan di ponsel potret saat merencanakan (keterangan ada di panel). 1366×768: semua label terbaca. Smartboard asli belum dicoba. | ⚠️ |
+
+**Revisi (permintaan pengguna, 2026-12-04):** cakar atas dihapus; lompatan lebih tinggi dari celah di sumbu kini kena damage jatuh (sama dengan aturan batas arena PR #30, tetapi ambangnya celah di atas kepala kobold). Prediksi: beban kognitif turun (satu aturan "terlalu tinggi = jatuh" untuk semua lompatan), ide kunci tetap (celah di sumbu = puncak). Hasil: pratinjau Tinggi pada Desakan cakar dan Cakar Raja memberi "Jatuh keras!" −25/−28 dengan umpan balik y di sumbu vs celah; Rendah tetap terkena cakar bawah. ✅ kode, efek ke siswa ⏳.
+
+**Risiko yang perlu dipantau:** di Normal siswa bisa menggeser q sampai "?" terungkap tanpa menghitung cerminan; serangan punggung mendorong kobold ke kiri dekat tepi arena; giliran desakan lebih panjang daripada gelombang.
+**Cara mengukur berikutnya:** saat uji kelas, catat berapa siswa yang menulis q benar pada percobaan pertama, berapa yang membuka petunjuk 2 (yang memberi q), dan waktu per giliran desakan vs serangan biasa.
+**Pelajaran untuk kerangka:** fitur yang menyembunyikan informasi harus dicek terhadap semua tempat informasi itu bisa bocor (petunjuk otomatis, umpan balik, pratinjau, lintasan yang tergambar).
+
 ### 2026-12-03 · PR #32 · Tingkat kesulitan Mudah / Normal / Sulit
 
 **Perubahan:** pilihan Kesulitan di kepala layar Serangan Goblin.
@@ -183,4 +202,5 @@ Briefing (desain) diposting di thread sebelum mengode; desain slider a, b, c dar
 - Evaluasi monster (2026-12-02): lintasan kembar dan a ≈ −0,5 di semua musuh membuat matematika tidak naik level; selalu cek koefisien saat menambah soal.
 - Kesalahan yang mahal (reset bos penuh, ritual) paling berisiko bagi siswa lemah; setiap perubahan yang menambah hukuman perlu jalan keluar. Ritual bertingkat dan checkpoint bos sudah diterapkan (2026-12-03).
 - Untuk perubahan hukuman/nyawa: hitung kerusakan bersih per giliran untuk 0–4 jawaban benar sebelum dan sesudah. *(ritual bertingkat)*
+- Fitur yang menyembunyikan informasi (titik "?") harus dicek di semua tempat yang bisa membocorkannya: petunjuk otomatis, umpan balik, lintasan yang tergambar, legenda yang menutupi titik. *(Desakan Cakar)*
 - Untuk fitur yang mengganti cara menjawab (slider, pilihan): uji bahwa jawaban benar bisa dicapai lewat kontrol baru di semua bentuk soal (pecahan, cermin kiri, kelas jauh), bukan hanya bahwa UI-nya tampil. *(PR #32)*
