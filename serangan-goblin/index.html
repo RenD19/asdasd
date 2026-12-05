@@ -607,7 +607,7 @@ function teksCara() {
   const proj = SENJ.kataSerang === 'Sihir' ? 'bola sihir' : 'panah';
   const H = SENJ.hindar || { soal: 3 };
   const J = [
-    ['1 · QTE hindar', `Musuh menyerang lebih dulu. Jawab ${H.soal} soal hitung cepat bilangan bulat (tambah, kurang, kali, bagi). Tiap jawaban benar membuatmu melompat menghindar; salah atau telat berarti terkena.`],
+    ['1 · QTE hindar', `Musuh menyerang lebih dulu. Jawab ${H.soal} soal hitung cepat bilangan bulat (tambah, kurang, kali, bagi). Tiap jawaban benar membuatmu melompat menghindar; salah atau telat berarti terkena. Musuh bercakar yang mendekat (Desakan Cakar, amukan Raja Kobold) membuatmu mundur selangkah tiap soal.`],
     ['2 · Bidik lintasan', `Tulis fungsi kuadrat lintasan ${proj}mu. Musuh di darat: pijakannya harus menjadi akar fungsimu. Musuh terbang: lintasan harus melewati titik indikator di badannya. Lintasan berawal dari tanganmu (1 satuan di atas kaki). Meleset = musuh menghindar, lalu menyerang lagi. Saat bos memakai skill area, gali terowongan seperti kelas pedang: muncul dari tanah dengan serangan kejutan, lalu menembak. Saat terdesak cakar ke tepi arena, lompati musuh dulu (titik mendarat = cerminan titik pijak), lalu berbalik dan tembak punggungnya.`],
     ['3 · QTE tembak', 'Ketuk tombol <b>TEMBAK</b> (atau arena) tepat saat lingkaran emas menyentuh lingkaran putih. Sempurna = kerusakan +4.'],
   ];
@@ -1761,7 +1761,7 @@ function startDesak() {
   gb.offT = Kc.h + D.L - GX; gb.ease = 2.6; S.perch = 0;
   S.mode = 'dodgeIntro';
   showPanel('wait'); $('waitText').textContent = `${En.name} mendekat!`;
-  const dmg = jauh() ? kerusakanBalik() : D.dmg;
+  const dmg = D.dmg;   // cakar yang sama untuk semua kelas
   toast(`${En.name} mendesak dengan cakarnya! Jawab ${D.L} soal cepat untuk mundur selangkah demi selangkah (tergores −${dmg} tiap salah).`, 2200);
   setTimeout(() => { if (S.mode === 'dodgeIntro') { $('qWhy').textContent = 'Jawab benar untuk mundur dengan selamat.'; beginSeq('desak'); } }, 1700);
 }
@@ -1774,7 +1774,7 @@ function desakLangkah(hit) {
   S.cakar = { t0: S.t, x: GX + gb.offT - 0.95*En.scale, y: 0.95*En.scale, col: En.clawCol, kena: !hit };   // Sabetan Tiga Garis
   if (hit) S.floats.push({ wx: pl.x - 0.5, wy: 2.6, text: 'Mundur!', t: 0, good: true });
   else {
-    const dmg = AC ? AC.dmg : jauh() ? kerusakanBalik() : Kc.desak.dmg, teks = S.atk.picked === -1 ? 'Waktu habis!' : 'Salah hitung!';
+    const dmg = AC ? AC.dmg : Kc.desak.dmg, teks = S.atk.picked === -1 ? 'Waktu habis!' : 'Salah hitung!';
     setTimeout(() => hitPlayer(dmg, `${teks} Cakar ${En.name} menggoresmu.`), 250);
   }
 }
@@ -1782,9 +1782,10 @@ function finishDesak(hits) {
   const A = S.atk, n = A.qs.length, Kc = K();
   S.qRight = (S.qRight || 0) + hits; S.qTotal = (S.qTotal || 0) + n;
   S.hindar = { benar: (S.hindar?.benar || 0) + hits, total: (S.hindar?.total || 0) + n };
-  if (S.amukCakar) {   // amukan: cakar selesai, lanjut terjangan
+  if (S.amukCakar) {   // amukan: cakar selesai, lanjut terjangan (atau, setelah tembakan meleset, kembali membidik)
+    const balas = S.amukCakar.balas;
     S.amukCakar = null; S.gb.hold = false; S.mode = 'atkEnd';
-    return setTimeout(() => { ui.qteSeq.hidden = true; S.mundur = null; S.pl.y = 0; if (S.hp <= 0) return defeat(); amukLompatMundur(); }, 800);
+    return setTimeout(() => { ui.qteSeq.hidden = true; S.mundur = null; S.pl.y = 0; if (S.hp <= 0) return defeat(); balas ? amukBalasSelesai() : amukLompatMundur(); }, 800);
   }
   S.gb.hold = false; S.gb.offT = Kc.h - GX;
   S.mode = 'atkEnd';
@@ -1960,7 +1961,8 @@ function shotMiss() {
   const tinggi = S.shot.arah < 0;
   if (S.shot.gagal) toast(`${cap(projKata())}mu gagal lepas: lintasan harus berawal dari tanganmu di ${pt(T.rp, T.hy)}. ${E().name} menyerang lagi!`, 2600); else
   toast(`${cap(projKata())}mu terlalu ${tinggi ? 'tinggi' : 'rendah'}: ${E().name} ${tinggi ? 'maju menghindar' : 'mundur menghindar'}. Ia menyerang lagi!`, 2400);
-  setTimeout(() => { S.shot = null; startDodge(); }, 1100);
+  // amukan dengan cakar (Raja sudah membuang busur silangnya): balasan = cakar jarak dekat, bukan proyektil
+  setTimeout(() => { S.shot = null; if (S.frenzy && E().frenzy && E().frenzy.cakar) return startAmukCakar(true); startDodge(); }, 1100);
 }
 /* Proyektil yang menyentuh tanah: anak panah tertancap (hilang perlahan), bola sihir pecah. */
 const TANCAP_LAMA = 3.2, PECAH_LAMA = 1.6;
@@ -2034,16 +2036,17 @@ function drawShot() {
 function nextAttack() { S.a++; S.needDodge = !S.frenzy; S.perch = null; S.desakDone = false; S.punggung = false; if (S.frenzy) return E().frenzy.cakar ? startAmukCakar() : lunge(); panTo(K(), enterPlan); }
 /* Amukan (amukan.cakar): tiap serangan diawali cakar melee. Musuh mendekat, petualang mundur selangkah per soal
    hitung (Sabetan Tiga Garis, salah = tergores), lalu musuh melompat mundur ke tempatnya dan menerjang. */
-function startAmukCakar() {
+function startAmukCakar(balas = false) {   // balas: kelas jauh meleset, Raja membalas dengan cakar (tanpa terjangan)
   const En = E(), C = En.frenzy.cakar, gb = S.gb, pl = S.pl;
   const x0 = Math.max(pl.x, -1 + C.L);   // butuh ruang untuk mundur: dekat tepi kiri, petualang maju dulu
-  S.amukCakar = { L: C.L, dmg: C.dmg, xmin: x0 - C.L };
+  S.amukCakar = { L: C.L, dmg: C.dmg, xmin: x0 - C.L, balas };
   pl.y = 0; pl.face = 1; S.projs = [];
   if (x0 > pl.x + 0.05) S.mundur = { t: 0, dur: 0.5, x0: pl.x, x1: x0 };
   gb.anim = 'idle'; gb.offT = x0 + 2.2 - GX; gb.ease = 2.6;
   S.mode = 'dodgeIntro';
   showPanel('wait'); $('waitText').textContent = `${En.name} mendekat dengan cakarnya!`;
-  toast(`${En.name} mencakar membabi buta! Jawab ${C.L} soal cepat untuk mundur selangkah demi selangkah (tergores −${C.dmg} tiap salah). Setelah itu ia menerjang.`, 2400);
+  toast(balas ? `${En.name} membalas dengan cakarnya! Jawab ${C.L} soal cepat untuk mundur selangkah demi selangkah (tergores −${C.dmg} tiap salah), lalu perbaiki tembakanmu.`
+    : `${En.name} mencakar membabi buta! Jawab ${C.L} soal cepat untuk mundur selangkah demi selangkah (tergores −${C.dmg} tiap salah). Setelah itu ia menerjang.`, 2400);
   setTimeout(() => { if (S.mode === 'dodgeIntro') beginSeq('desak'); }, 1600);
 }
 function amukLompatMundur() {   // setelah cakar: melompat mundur ke tempatnya, lalu terjangan
@@ -2052,6 +2055,14 @@ function amukLompatMundur() {   // setelah cakar: melompat mundur ke tempatnya, 
   S.rajaLompat = { t: 0, dur: 0.55, x0: gb.off, x1: 0, h: 1.3 };
   S.mode = 'frenzyIntro'; wait(`${E().name} mengambil ancang-ancang…`);
   setTimeout(() => { if (S.mode === 'frenzyIntro') lunge(); }, 850);
+}
+function amukBalasSelesai() {   // kelas jauh: Raja melompat kembali ke tempatnya, petualang kembali ke titik pijak, lalu membidik lagi
+  const gb = S.gb, Kc = K(), T = S.target || sasaran(Kc);
+  gb.anim = 'terjang'; gb.frame = 0;
+  S.rajaLompat = { t: 0, dur: 0.55, x0: gb.off, x1: T.x - GX, h: 1.3 };
+  S.mode = 'dash';
+  S.mv = { x0: S.pl.x, y0: S.pl.y, x1: Kc.p, y1: Kc.yp, t: 0, dur: 0.6, arc: Math.abs(S.pl.x - Kc.p) > 0.1 ? 1.2 : 0, face: 1, then: backToPlan };
+  wait('Kembali ke titik pijak…');
 }
 /* Data terbang yang berlaku sekarang (fase amukan boleh punya ketinggian sendiri). */
 /* Kata benda serangan terjang: 'tukikan' untuk musuh yang menukik, selain itu 'terjangan'. */
@@ -2265,7 +2276,9 @@ function akhirBerhasil() {
   S.throes.akhirOk = true; S.akhirSelesai = true; S.mode = 'kejutan'; S.projs = []; pl.dig = null; pl.face = -1;
   // leher Raja: baris 18 dari 32 pada sprite setinggi 2,3·skala, sedikit ke belakang (kanan); tangan petualang ±0,9 di atas kaki
   const sc = 2.3*E().scale, ny = sc*13.5/32 + (gb.fly || 0), nx = rx + sc*5/32*(gb.balik ? -1 : 1);
-  S.kejutan = { t: 0, x0: pl.x, y0: Math.max(0, pl.y), xt: rx + 1.5, yt: Math.max(0.15, ny - 0.9), xl: rx - 1.7, xs: rx - 3.1, rx, nx, ny, slow: false };
+  // kelas jauh: membidik dari belakang Raja (lebih jauh), satu tembakan lurus ke leher, lalu terdorong mundur (tidak menembus Raja)
+  const J = jauh(), xt = rx + (J ? 2.2 : 1.5);
+  S.kejutan = { t: 0, x0: pl.x, y0: Math.max(0, pl.y), xt, yt: Math.max(0.15, ny - (J ? 0.95 : 0.9)), xl: J ? xt : rx - 1.7, xs: J ? xt + 0.9 : rx - 3.1, rx, nx, ny, slow: false, jauh: J };
   wait('Serangan kejutan terakhir!');
 }
 function updateKejutan(dt) {
@@ -2277,8 +2290,18 @@ function updateKejutan(dt) {
     pl.anim = 'petualang_lompat'; pl.frame = Math.min(2, Math.floor(u*3));
   } else if (t < KJ.beku) {                            // jeda beku
     pl.x = Kj.xt; pl.y = Kj.yt; pl.anim = 'petualang_tebas'; pl.frame = 0;
-  } else if (t < KJ.tebas) {                           // satu tebasan besar menembus Raja
+  } else if (t < KJ.tebas) {                           // satu tebasan besar menembus Raja (kelas jauh: satu tembakan lurus)
     const u = (t - KJ.beku)/(KJ.tebas - KJ.beku);
+    if (Kj.jauh) {
+      pl.x = Kj.xt; pl.y = Kj.yt; pl.anim = 'petualang_tebas'; pl.frame = 1 + Math.min(1, Math.floor(u*2));
+      Kj.px = Kj.xt - 0.4 + (Kj.nx - (Kj.xt - 0.4))*Math.min(1, u*1.15);   // proyektil melesat ke leher
+      if (!Kj.hit && u*1.15 >= 1) {
+        Kj.hit = true; gb.flash = 1; gb.anim = 'kena'; gb.frame = 0; gb.shake = 0.7;
+        S.floats.push({ wx: Kj.rx, wy: 3.6, text: 'Serangan kejutan terakhir!', t: 0, good: true });
+        Kj.bintang = Kj.t; S.pusing = { t0: S.t };
+      }
+      return;
+    }
     pl.x = Kj.xt + (Kj.xl - Kj.xt)*u; pl.y = Kj.yt; pl.anim = 'petualang_tebas'; pl.frame = 1 + Math.min(1, Math.floor(u*2));   // garis lurus mendatar
     if (!Kj.hit && pl.x <= Kj.nx) {
       Kj.hit = true; gb.flash = 1; gb.anim = 'kena'; gb.frame = 0; gb.shake = 0.7;
@@ -2291,7 +2314,7 @@ function updateKejutan(dt) {
     pl.x = Kj.xl + (Kj.xs - Kj.xl)*e; pl.y = Kj.yt*Math.max(0, 1 - u*4);   // turun pendek, lalu tergelincir pl.anim = 'petualang_tebas'; pl.frame = 2;
     if (Math.random() < 0.5) S.sparks.push({ x: pl.x + 0.3, y: 0.05, vx: 1 + Math.random()*2, vy: 0.5 + Math.random()*1.5, t: 0, c: Math.random() < 0.5 ? '#b9a58a' : '#e8dcc6' });
   } else {
-    pl.x = Kj.xs; pl.y = 0; pl.anim = 'petualang_idle'; pl.frame = 0; pl.face = 1;   // berbalik menatap Raja, tetap di tempat
+    pl.x = Kj.xs; pl.y = 0; pl.anim = 'petualang_idle'; pl.frame = 0; pl.face = Kj.jauh ? -1 : 1;   // menatap Raja, tetap di tempat (pedang berbalik setelah menembus)
     S.kejutan = null; S.mode = 'kejutanEnd'; finishThroes();
   }
 }
@@ -2317,10 +2340,16 @@ function drawKejutan() {
   const a = Math.max(0, 1 - (t - KJ.beku)/(KJ.akhir - KJ.beku));
   if (t < KJ.tebas + 0.06) { ctx.save(); ctx.fillStyle = `rgba(255,250,230,${0.55*(1 - (t - KJ.beku)/0.2)})`; ctx.fillRect(-Wpx, -Wpx, Wpx*3, Wpx*3); ctx.restore(); }
   ctx.save(); ctx.lineCap = 'round';
-  const x0 = sx(Kj.xt - 0.4), y0 = sy(Kj.ny), x1 = sx(t < KJ.tebas ? S.pl.x - 0.4 : Kj.xl - 0.4), y1 = y0;   // satu garis lurus setinggi leher
+  const x0 = sx(Kj.xt - 0.4), y0 = sy(Kj.ny), x1 = Kj.jauh ? sx(Kj.px ?? Kj.xt - 0.4) : sx(t < KJ.tebas ? S.pl.x - 0.4 : Kj.xl - 0.4), y1 = y0;   // satu garis lurus setinggi leher
   ctx.strokeStyle = `rgba(255,236,150,${a})`; ctx.lineWidth = U*0.32; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
   ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = U*0.12; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
   ctx.restore();
+  if (Kj.jauh && !Kj.hit && Kj.px != null) {   // panah / bola sihir milik pemain, lurus ke kiri menuju leher
+    const row = IDX[`${HERO.sprite}_proyektil`], sc = U*1.4/16;
+    ctx.save(); ctx.translate(x1, y1); if (S.camM > 0) ctx.scale(-1, 1); ctx.imageSmoothingEnabled = false;
+    if (row) ctx.drawImage(img, (Math.floor(S.t*10) % row[1])*32, row[0]*32, 32, 32, -16*sc, -16*sc, 32*sc, 32*sc);
+    ctx.restore();
+  }
   if (Kj.bintang != null) {   // Ledakan Bintang: bintang besar di leher, bintang kecil memancar
     const b = t - Kj.bintang, cx = sx(Kj.nx), cy = sy(Kj.ny);
     if (b < 0.25) bintang(cx, cy, U*(0.9 - 1.2*b), '#ffffff', 1), bintang(cx, cy, U*0.45, '#ffec96', 1);

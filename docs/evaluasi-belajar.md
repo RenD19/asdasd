@@ -18,7 +18,7 @@ Ringkasan per 2026-12-03 (setelah PR #28). Perbarui bila alur besar berubah.
 
 - **Alur:** Tutorial Jejak Parabola → L1 Hutan Perbatasan (Goblin Pemanah, Dukun, Pemburu, Kepala Goblin) → L2 Sarang Kobold (Prajurit, Pemanah, Raja Kobold) → L3 Puncak Griffin (Kelelawar, Gargoyle, Griffin). Final (Wyvern/Ren, bentuk umum) belum ada di game.
 - **Kelas pedang** (awal): fungsi kuadrat untuk **menghindar** (lompat parabola melewati titik-titik, atau gali terowongan untuk serangan area), lalu **QTE tebas** 4 soal hitung cepat untuk menyerang.
-- **Kelas jauh** (busur/tongkat, terbuka setelah Griffin): **QTE hindar** 3 soal → **tulis fungsi** lintasan proyektil dari tangan (x₀, y₀ + 1) ke sasaran (akar di kaki musuh darat, atau titik indikator musuh terbang) → QTE tembak. Saat bos memakai skill area, kelas jauh menggali seperti pedang lalu serangan kejutan (PR #28). Saat terdesak cakar kobold (desakan), kelas jauh melompati musuh ke titik cerminan seperti pedang, lalu berbalik dan menembak punggungnya lewat 4 soal QTE.
+- **Kelas jauh** (busur/tongkat, terbuka setelah Griffin): **QTE hindar** 3 soal → **tulis fungsi** lintasan proyektil dari tangan (x₀, y₀ + 1) ke sasaran (akar di kaki musuh darat, atau titik indikator musuh terbang) → QTE tembak. Saat bos memakai skill area, kelas jauh menggali seperti pedang lalu serangan kejutan (PR #28). Saat terdesak cakar kobold (desakan), kelas jauh melompati musuh ke titik cerminan seperti pedang, lalu berbalik dan menembak punggungnya lewat 4 soal QTE. Saat amukan Raja Kobold, tembakan meleset dibalas cakar jarak dekat (2 soal mundur), dan serangan kejutan terakhir berupa tembakan ke leher.
 - **QTE hitung cepat:** bilangan negatif, satu soal per operasi + − × :, angka naik per level (L1 × sampai 5, L2 sampai 9, L3 sampai 12). Sengaja bukan soal kuadrat.
 - **Kesulitan** (PR #32): Mudah = slider per bentuk soal (L1 hanya a) dengan bantuan memudar ke mengetik; Normal = lintasan tergambar saat mengetik; Sulit = lintasan hanya tampil setelah melompat/menembak + jejak percobaan terakhir, petunjuk 1. Kunci guru `?kesulitan=`.
 - **Dukungan:** 3 petunjuk bertahap per serangan (petunjuk 1 memuat kalimat ide kunci), kartu "Ide kunci level ini", umpan balik meleset (nilai fungsi di x sasaran, arah musuh menghindar), mode santai, pratinjau guru `?pratinjau=1`.
@@ -100,6 +100,22 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 ## Log prediksi vs hasil
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
+
+### 2026-12-05 · Kelas jauh diselaraskan dengan mekanik kobold Level 2
+
+**Perubahan:** (1) Tembakan kelas jauh yang meleset saat amukan Raja Kobold tidak lagi dibalas 3 proyektil cakar (busur silangnya sudah dibuang). Raja kini membalas dengan cakar jarak dekat Sabetan Tiga Garis: 2 soal mundur (−6 tiap salah), lalu ia melompat kembali ke tempatnya, petualang kembali ke titik pijak, dan panel fungsi terbuka lagi dengan umpan balik meleset. (2) Serangan kejutan terakhir Amukan Terakhir untuk busur/tongkat berupa satu tembakan panah/bola sihir lurus ke leher (Bulan Purnama + Ledakan Bintang), bukan tebasan pedang. Petualang terdorong mundur 0,9 satuan dalam gerak lambat dan tetap menghadap Raja. (3) Goresan Desakan Cakar kelas jauh sama dengan pedang (`desakan.kerusakan`, bawaan −6; sebelumnya 0,34 × kerusakan musuh: Prajurit −9, Raja −10). Soal hindar tetap soal hitung cepat.
+
+| Dimensi | Prediksi (briefing) | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Netral: soal fungsi sama, sesudah meleset siswa memperbaiki fungsi yang sama. | Playthrough: tembakan salah ke x = −3 (sasaran −4) → cakar balasan → panel yang sama dengan umpan balik "Saat x = −4 nilai fungsimu −1,5, bukan 0" dan fungsi lama masih di kotak; jawaban perbaikan kena. | ✅ |
+| Beban kognitif | Turun sedikit: saat amukan Raja hanya memakai cakar. | Toast menjelaskan "membalas dengan cakarnya… lalu perbaiki tembakanmu". Panel "Cara bertarung" kelas jauh menyebut musuh bercakar = mundur tiap soal. Apakah siswa lebih paham: belum diamati. | ⏳ siswa |
+| QTE | Satu kali meleset saat amukan: 2 soal, bukan 3. | Sesuai (`amukan.cakar.langkah` 2). Waktu dari tembakan meleset sampai panel lagi ±8,5 dtk. | ✅ |
+| Motivasi/alur | Naik: tembakan penutup sesuai senjata. | GIF: panah/bola sihir melesat lurus ke leher, Ledakan Bintang, Raja roboh. Reaksi siswa belum ada. | ⏳ siswa |
+| Siswa lemah vs kuat | Lemah: goresan desakan lebih ringan. Kuat: tidak berubah. | Desakan Cakar: Prajurit −9 → −6, Raja −10 → −6 per salah. Cakar balasan amukan −6 (sebelumnya proyektil −10). | ✅ |
+| Perangkat | Petualang yang terdorong mundur harus tetap di layar 360×670. | Berakhir di x ≈ 7,8 (versi cermin x ≈ −7,8), masih di dalam arena di 360×670 dan 1366×768. Tanpa galat di keempat rekaman (busur/tongkat, papan/ponsel, sapuan biasa dan cermin). | ✅ |
+
+**Risiko yang perlu dipantau:** saat cakar balasan, petualang di titik pijak −1 harus maju dulu 2 langkah sebelum mundur (perilaku cakar amukan yang sudah ada), jadi terlihat seperti mendekati Raja.
+**Pelajaran untuk kerangka:** setiap kali mekanik musuh berubah (senjata dibuang, serangan diganti melee), telusuri juga cabang kelas jauh: QTE hindar dan serangan kejutan punya jalur kode sendiri yang tidak ikut berubah.
 
 ### 2026-12-05 · Sapuan cermin, wind up ditahan, cakar melee di amukan Raja Kobold
 
