@@ -101,6 +101,18 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-05 · Lompat sebelum bersentuhan (jawaban benar)
+
+**Perubahan:** atas permintaan j, kalau jawabannya benar petualang mulai melompat saat Raja masih ±3,7 satuan jauhnya, bukan saat Raja sudah menempel. Lompatan dibuat lebih tinggi (3,6 satuan, 0,7 dtk), dan Raja menembus dengan kecepatan tetap 10,4 satuan/dtk, sehingga melewati petualang tepat di puncak lompatan. Jawaban salah atau terlambat tidak berubah.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Umpan balik | Jawaban benar harus terlihat benar-benar menghindar. | Diukur di pratinjau: selama Raja berjarak < 1,5 satuan dari petualang, kaki petualang selalu ≥ 2,82 satuan, di atas kepala Raja (±2,6). Ini berlaku untuk kelima terjangan. Sebelumnya kakinya hanya 1,9. | ✅ |
+| QTE / waktu | Tidak berubah. | Fase dengan semua jawaban benar: ±22 dtk. | ✅ |
+| Perangkat | Lompatan tinggi harus muat di layar. | Puncak y ≈ 3,6 + tinggi sprite 2 = 5,6, masih di bawah tepi atas 7,9 di 1366×768 dan 360×670. | ✅ |
+
+**Pelajaran untuk kerangka:** "tidak tumpang tindih" sebaiknya diukur dengan koordinat (jarak dan tinggi), bukan hanya dari tangkapan layar.
+
 ### 2026-12-05 · Amukan Terakhir tanpa cakaran raksasa
 
 **Perubahan:** atas permintaan j, gaya `tembus` tidak lagi meluncurkan cakaran raksasa. Kini Raja sendiri yang menerjang menembus petualang. Pesan kena diubah menjadi "Terjangan Raja Kobold mengenaimu". Pilihan proyektil tajam A/B/C dibatalkan.

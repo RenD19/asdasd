@@ -1223,26 +1223,27 @@ function flipWorld() {
    Sumbu dan grid tidak ikut dibalik; hanya sprite Raja yang dicerminkan (gb.balik) tiap berbalik. */
 const tengahX = () => (Wpx/2 - originX)/U - S.scrollX;
 /* Fase tembus: lesat lurus menembus (bayangan merah), tergelincir, lalu berbalik (gepeng + cincin debu). */
-const TEMBUS_LARI = 0.3, TEMBUS_BALIK = 0.42, TEMBUS_LAMA = 0.55;
+const TEMBUS_V = 10.4;   // satuan/dtk: Raja melewati petualang ±0,35 dtk setelah lompatan dimulai (puncak)
+const tbLari = Tb => Tb.lari, tbBalik = Tb => Tb.lari + 0.12, tbLama = Tb => Tb.lari + 0.25;
 function updateTembus(dt) {
   const Tb = S.tembus, gb = S.gb; if (!Tb) return;
   Tb.t += dt;
   if (!Tb.flip) {
-    const v = Math.min(1, Tb.t/TEMBUS_LARI);   // kecepatan tetap, lalu berhenti mendadak
+    const v = Math.min(1, Tb.t/tbLari(Tb));   // kecepatan tetap, lalu berhenti mendadak
     gb.off = gb.offT = Tb.x0 + (Tb.x1 - Tb.x0)*v;
-    if (Tb.t >= TEMBUS_LARI && !Tb.skid) {
+    if (Tb.t >= tbLari(Tb) && !Tb.skid) {
       Tb.skid = true; gb.anim = 'idle';
       const back = Tb.x1 < Tb.x0 ? 1 : -1, x = GX + gb.off;
       for (let i = 0; i < 10; i++) S.sparks.push({ x: x + back*(0.2 + Math.random()*0.5), y: 0.05 + Math.random()*0.25, vx: back*(1 + Math.random()*3), vy: 1 + Math.random()*2.5, t: 0, c: i % 3 ? '#b9a58a' : '#e8dcc6' });
     }
-    if (Tb.t >= TEMBUS_BALIK) {
+    if (Tb.t >= tbBalik(Tb)) {
       Tb.flip = true; gb.balik = !gb.balik;
       if (S.mv) S.mv.face = gb.balik ? -1 : 1;   // petualang menoleh ke arah Raja
       const x = GX + gb.off;
       for (let i = 0; i < 14; i++) { const a = i/14*Math.PI*2; S.sparks.push({ x: x + Math.cos(a)*0.3, y: 0.08, vx: Math.cos(a)*3.2, vy: 0.6 + Math.abs(Math.sin(a))*1.6, t: 0, c: i % 2 ? '#b9a58a' : '#e8dcc6' }); }
     }
   }
-  if (Tb.t >= TEMBUS_LAMA) S.tembus = null;
+  if (Tb.t >= tbLama(Tb)) S.tembus = null;
 }
 function introEnemy() {
   resetBoss();
@@ -2136,13 +2137,13 @@ function throesDodge(auto, e, nilai) {
     hitPlayer(T0.dmg, nilai ? `${S.qte.picked < 0 ? 'Waktu habis' : 'Jawaban salah'}! ${kena}` : `${grade === 'terlalu cepat' ? 'Terlalu cepat' : 'Telat'}! ${kena}`);
   }
   // menembus ke cerminan rumahnya terhadap tengah arena (kiri), atau kembali ke rumah (kanan)
-  if (T0.tembus) { S.tembus = { t: 0, x0: S.gb.off, x1: S.gb.balik ? 0 : 2*tengahX() - 2*GX, flip: false }; S.gb.anim = 'terjang'; if (ok) S.giant = null; }   // cakaran meleset: lenyap agar Raja yang menembus terlihat jelas
+  if (T0.tembus) { const x1 = S.gb.balik ? 0 : 2*tengahX() - 2*GX; S.tembus = { t: 0, x0: S.gb.off, x1, lari: Math.max(0.3, Math.abs(x1 - S.gb.off)/TEMBUS_V), flip: false }; S.gb.anim = 'terjang'; if (ok) S.giant = null; }   // cakaran meleset: lenyap agar Raja yang menembus terlihat jelas
   else { S.gb.offT = 0; S.gb.ease = 5; S.gb.anim = 'idle'; }
   S.lungeT = null;
   T.i++;
   if (S.hp <= 0) { S.mode = 'idle'; return setTimeout(defeat, 900); }
   S.mode = 'dash';
-  S.mv = { x0: S.pl.x, y0: S.pl.y, x1: S.pl.x, y1: S.pl.y, t: 0, dur: 0.55, arc: ok ? 1.8 : 0.4, face: S.gb.balik ? -1 : 1,
+  S.mv = { x0: S.pl.x, y0: S.pl.y, x1: S.pl.x, y1: S.pl.y, t: 0, dur: T0.tembus && ok ? 0.7 : 0.55, arc: ok ? (T0.tembus ? 3.6 : 1.8) : 0.4,   // tembus: lompatan tinggi agar Raja (±2,6 satuan) lewat di bawah face: S.gb.balik ? -1 : 1,
     then: () => { if (T.i >= T.n) finishThroes(); else setTimeout(throesLunge, nilai && !ok ? 2600 : 380); } };   // salah: jeda membaca pembahasan
   if (!nilai) wait(`${T0.name}: ${T.i} dari ${T.n}`);
 }
@@ -2382,7 +2383,9 @@ function update(dt) {
         const el = document.getElementById('qtimer'); if (el) el.style.width = Math.max(0, 100*(1 - Q.t/Q.dur)) + '%';
         if (Q.t >= Q.dur) throesJawab(-1);   // terlambat: cakar sudah tiba
       }
-      if (Q.jawab && Q.t >= Q.dur) {
+      // benar: petualang mulai melompat saat Raja masih ±3,7 satuan jauhnya, jadi sudah di atas kepala Raja sebelum bersentuhan
+      const jarak = Math.abs(GX + S.gb.off - S.pl.x);
+      if (Q.jawab && (Q.t >= Q.dur || Q.jawab.hit && E().throes.tembus && jarak <= 3.7)) {
         Q.done = true;
         const Lb = E().throes.lambat || parseLambat(true); S.lambat = { t: 0, end: Lb.lama, skala: Lb.skala, lama: Lb.lama };   // hindaran / kena dalam gerak lambat
         throesDodge(false, 0, Q.jawab.hit ? (Q.jawab.cepat ? 'sempurna' : 'bagus') : 'telat');
@@ -3042,14 +3045,14 @@ function drawGoblin() {
     }
   }
   const Tb = S.tembus;
-  if (Tb && !Tb.flip && Tb.t < TEMBUS_LARI) {                         // bayangan merah saat menembus
-    const v = Tb.t/TEMBUS_LARI;
+  if (Tb && !Tb.flip && Tb.t < tbLari(Tb)) {                         // bayangan merah saat menembus
+    const v = Tb.t/tbLari(Tb);
     for (let k = 3; k >= 1; k--) {
       const vk = v - 0.12*k; if (vk <= 0) continue;
       drawTint(anim, frame, sx(GX + Tb.x0 + (Tb.x1 - Tb.x0)*vk), y, scale, sp, k === 1 ? '#ff7846' : '#d8402f', 0.5 - 0.13*k, !!gb.balik);
     }
   }
-  const gepeng = Tb && Tb.t >= TEMBUS_LARI ? Math.sin(Math.min(1, (Tb.t - TEMBUS_LARI)/(TEMBUS_LAMA - TEMBUS_LARI))*Math.PI) : 0;
+  const gepeng = Tb && Tb.t >= tbLari(Tb) ? Math.sin(Math.min(1, (Tb.t - tbLari(Tb))/(tbLama(Tb) - tbLari(Tb)))*Math.PI) : 0;
   if (gepeng > 0) {                                                       // berbalik: gepeng sesaat
     ctx.save(); ctx.translate(x, y); ctx.scale(1 + 0.18*gepeng, 1 - 0.22*gepeng);
     sprite(anim, frame, 0, 0, scale, !!gb.balik, alpha, sp); ctx.restore();
