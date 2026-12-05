@@ -101,6 +101,10 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-05 · Tebasan di leher Raja: Ledakan Bintang
+
+**Perubahan:** opsi B pilihan j, dengan revisi "lompat rendah, tebasan garis lurus". Petualang melompat rendah sampai tangannya setinggi leher Raja (y ≈ 1,26). Saat layar membeku, garis bidik putus-putus lurus ke leher berkedip. Tebasannya satu garis lurus mendatar setinggi leher. Saat menembus leher, sebuah bintang besar meletup dan bintang kecil memancar. Setelah itu bintang pusing berputar di atas kepala Raja sampai ia menghilang. Tanpa darah dan kepala tidak lepas. Efek ke belajar: netral (animasi penutup). Pratinjau 1366×768 dan 360×670 tanpa galat. ✅
+
 ### 2026-12-05 · Tebasan Bulan Purnama (serangan kejutan terakhir)
 
 **Perubahan:** opsi A pilihan j, dengan revisi. Setelah terowongan yang benar, petualang melesat dari lubang keluar ke atas kepala Raja. Layar lalu membeku sejenak dengan bulan purnama di belakang petualang, disusul satu tebasan besar yang menembus Raja. Setelah itu gerak lambat 0,3× saat petualang mendarat dan tergelincir ±1,4 satuan. Petualang tetap di tempat tergelincirnya (tidak kembali), lalu berbalik menatap Raja yang roboh. Animasi ±3 dtk nyata. Kamera tidak lagi turun ke bawah tanah setelah sapuan selesai.
