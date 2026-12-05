@@ -24,7 +24,9 @@
                     menembakkan proyektilnya satu per soal; jawab soal hitung cepat untuk menghindar.
                     { soal: jumlah soal, kerusakan: bagian dari kerusakan serangan musuh tiap soal salah/telat
                     (0,34 → serangan 30 memberi −10), bonus: kerusakan tambahan untuk tembakan berikutnya bila
-                    semua soal hindar benar }. Saat musuh mengamuk, terjangannya (QTE HINDAR) menggantikan ini.
+                    semua soal hindar benar }. Saat musuh mengamuk, terjangannya (QTE HINDAR) menggantikan ini;
+                    bila tembakan meleset saat amukan bercakar (Raja Kobold), musuh membalas dengan cakar jarak dekat
+                    (soal mundur) sebagai ganti proyektil.
 
    KARAKTER: { id, nama, senjata, sprite?, deskripsi? }
      Gambar karakter dirakit di folder proyek karakter-petualang/ (karakter_data.py: gaya rambut,
