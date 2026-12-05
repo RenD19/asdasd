@@ -7,7 +7,7 @@
    - proyektil 'baut' / 'cakar' (dan versi raja 'baut-raja' / 'cakar-raja')
    - sprite.serang2 + serangan[].animasi: 'serang2' → animasi serangan kedua (Raja: busur silang)
    - serangan[].senjata → proyektil untuk serangan itu saja
-   - gali: { nama, area, garis, gaya } → teks dan efek serangan gali ('api' | 'baut' | 'cakar')
+   - gali: { nama, area, garis, gaya } → teks dan efek serangan gali ('api' | 'baut' | 'cakar' | 'bulan')
    ===================================================================== */
 window.MUSUH = [];
 
@@ -93,7 +93,9 @@ MUSUH.push({
   sprite: { gambar: 'sprite/kobold-raja.png', ukuran: 32, diam: [0, 2], serang: [1, 4], kena: [2, 1], merapal: [3, 2], serang2: [4, 4] },
   skala: 1.3,
   latar: { langit: ['#1e1a2c', '#5a4a7a'], pohon: '#2e2640', tanah: '#3e3448', bulan: true, bintang: true },
-  gali: { nama: 'hentakan cakar bumi', area: 'menyapu seluruh permukaan dengan gelombang cakar', garis: 'batas tembus cakar', gaya: 'cakar' },
+  // gaya 'bulan': Bulan Sabit Bayangan. Wind up (cakar ditarik + siluet zona −1 < y < 5), lalu setengah bulan sabit
+  // menyapu dari Raja ke kiri. Raja maju ke antara kedua lubang, jadi lubang keluar berada di belakangnya.
+  gali: { nama: 'bulan sabit bayangan', area: 'menyapu dari y = 5 sampai menembus tanah dengan setengah bulan sabit bayangan', garis: 'batas tembus bulan sabit', gaya: 'bulan' },
   regenerasi: { jumlah: 10, batasBenar: 3 },    // "kawanan menjilat luka raja" (mati saat amukan)
 
   // Fase normal: baut = proyektil (lompat), cakar = serangan area (gali).
@@ -103,12 +105,12 @@ MUSUH.push({
     { judul: 'Baut raja', bentuk: 'akar', animasi: 'serang2',
       titik: [[0, 0, 'titik pijak'], [5, 0, 'titik mendarat'], [1, 2, 'celah aman']] },                      // y = −0,5x(x − 5)
     { judul: 'Hentakan cakar bumi', jenis: 'gali', kerusakan: 30, bentuk: 'akar', animasi: 'serang', galiMenyerang: 10,
-      titik: [[1, 0, 'lubang masuk'], [5, 0, 'lubang keluar dekat Raja'], [2, -1.5, 'celah di antara batu']] }, // y = 0,5(x − 1)(x − 5)
+      titik: [[1, 0, 'lubang masuk'], [5, 0, 'lubang keluar di belakang Raja'], [2, -1.5, 'celah di antara batu']] }, // y = 0,5(x − 1)(x − 5)
     // Cakar Raja (desakan, jarak dekat): Raja maju 2 langkah, lalu petualang melompati Raja di sumbu simetri x = 3.
     { judul: 'Cakar Raja', bentuk: 'akar', animasi: 'serang', senjata: 'cakar-raja', desakan: { langkah: 2 },
       titik: [[-1, 0, 'titik pijak'], [7, 0, 'titik mendarat', 'sembunyi'], [3, 4, 'celah di antara cakar']] },           // y = −0,25(x + 1)(x − 7)
     { judul: 'Cengkeraman bumi', jenis: 'gali', kerusakan: 30, bentuk: 'akar', animasi: 'serang', galiMenyerang: 10,
-      titik: [[0, 0, 'lubang masuk'], [4, 0, 'lubang keluar dekat Raja'], [1, -1.5, 'celah di antara batu']] }, // y = 0,5x(x − 4)
+      titik: [[0, 0, 'lubang masuk'], [4, 0, 'lubang keluar di belakang Raja'], [1, -1.5, 'celah di antara batu']] }, // y = 0,5x(x − 4)
   ],
 
   // Fase amukan (nyawa <= 50%): busur silang dibuang dan Raja HANYA menerjang.
@@ -142,10 +144,21 @@ MUSUH.push({
   // Hindari dengan QTE; setelah terjangan terakhir ia roboh. Tumbang di fase ini = hanya fase ini yang diulang.
   sekarat: {
     nama: 'Amukan Terakhir',
-    terjangan: 5,
+    terjangan: 5,               // termasuk serangan terakhir (akhir), jadi 4 terjangan + 1 sapuan
     waktuHindar: 1.0,           // terjangan pertama; tiap terjangan berikutnya lebih cepat
     percepat: 0.07,             // 1,0 → 0,72 detik (mode santai x1,5)
     kerusakan: 12,
     pesan: 'Raja Kobold sekarat, tapi ia mengamuk untuk terakhir kalinya!',
+    gaya: 'tembus',             // Tembus & Berbalik: menembus ke belakang petualang, lalu berbalik (sprite dicerminkan)
+    // gerak lambat: mulai = bagian waktu QTE saat waktu melambat, skala = kecepatan waktu (0,4 = 2,5× lebih lambat),
+    // lama = detik (waktu permainan) setelah menghindar, pada = 'semua' atau nomor terjangan, mis. [1, 5]
+    lambat: { mulai: 0.6, skala: 0.4, lama: 0.45, pada: 'semua' },
+    // QTE berupa soal hitung bilangan negatif (seperti soal tebas). waktu = detik nyata sampai cakar tiba
+    // (santai ×1,75); Raja terus melaju dalam gerak lambat, terlambat menjawab = terkena
+    soal: { waktu: 8 },
+    // Serangan terakhir menggantikan terjangan ke-5: Raja menyapu tanah dengan cakar (Bulan Sabit Bayangan).
+    // Gali ke belakang Raja: tepat = serangan kejutan terakhir, Raja roboh. Gagal = checkpoint di sapuan ini (tulis ulang fungsi).
+    akhir: { judul: 'Sapuan cakar terakhir', jenis: 'gali', kerusakan: 30, bentuk: 'akar', animasi: 'serang', galiMenyerang: 10,
+      titik: [[1, 0, 'lubang masuk'], [6, 0, 'lubang keluar di belakang Raja'], [2, -2, 'celah di antara batu']] },   // y = 0,5(x − 1)(x − 6)
   },
 });

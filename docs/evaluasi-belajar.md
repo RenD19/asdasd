@@ -101,6 +101,129 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-05 · Tebasan di leher Raja: Ledakan Bintang
+
+**Perubahan:** opsi B pilihan j, dengan revisi "lompat rendah, tebasan garis lurus". Petualang melompat rendah sampai tangannya setinggi leher Raja (y ≈ 1,26). Saat layar membeku, garis bidik putus-putus lurus ke leher berkedip. Tebasannya satu garis lurus mendatar setinggi leher. Saat menembus leher, sebuah bintang besar meletup dan bintang kecil memancar. Setelah itu bintang pusing berputar di atas kepala Raja sampai ia menghilang. Tanpa darah dan kepala tidak lepas. Efek ke belajar: netral (animasi penutup). Pratinjau 1366×768 dan 360×670 tanpa galat. ✅
+
+### 2026-12-05 · Tebasan Bulan Purnama (serangan kejutan terakhir)
+
+**Perubahan:** opsi A pilihan j, dengan revisi. Setelah terowongan yang benar, petualang melesat dari lubang keluar ke atas kepala Raja. Layar lalu membeku sejenak dengan bulan purnama di belakang petualang, disusul satu tebasan besar yang menembus Raja. Setelah itu gerak lambat 0,3× saat petualang mendarat dan tergelincir ±1,4 satuan. Petualang tetap di tempat tergelincirnya (tidak kembali), lalu berbalik menatap Raja yang roboh. Animasi ±3 dtk nyata. Kamera tidak lagi turun ke bawah tanah setelah sapuan selesai.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Motivasi | Hadiah visual untuk jawaban fungsi yang benar. | Terlihat jelas di 1366×768 dan 360×670. | ⏳ siswa |
+| Ide kunci / beban kognitif | Tidak berubah (diputar setelah soal). | Sesuai. | ✅ |
+| Perangkat | Kilatan dan gelap tidak berlebihan. | Kilatan putih 0,55 selama ±0,2 dtk. Tanpa galat. Belum dicek di Smartboard asli. | ⚠️ |
+
+### 2026-12-05 · Transisi ke sapuan cakar terakhir
+
+**Perubahan:** setelah terjangan ke-4, Raja melompat melengkung (tinggi 2,4, 0,95 dtk) ke posisi sapuan di antara kedua lubang. Pada saat yang sama, petualang otomatis melompat mundur ke lubang masuk. Raja mendarat dengan debu dan guncangan. Setelah itu wind up Tarik Ayun diputar (kamera turun, zona −1 < y < 5 berkedip), dan baru kemudian panel fungsi (a > 0) muncul, tanpa wind up kedua. Efek ke belajar: netral sampai sedikit membantu, karena siswa melihat zona bahaya sebelum mulai menulis fungsi. Fase ini bertambah ±2,5 dtk. Pratinjau 1366×768 dan 360×670 tanpa galat. ✅
+
+### 2026-12-05 · Petualang selalu menghadap Raja (terjangan Amukan Terakhir)
+
+**Perubahan:** selama terjangan Amukan Terakhir, arah hadap petualang dihitung dari posisi Raja di setiap frame. Sebelumnya arah hadap ikut arah lompatan, sehingga petualang kadang membelakangi Raja. Efek ke belajar: netral, karena tidak ada soal yang berubah. Hasil uji pratinjau 1366×768: dari 785 frame dengan Raja berjarak > 0,3 satuan, 785 frame menghadap Raja dan 0 membelakangi. Tanpa galat. ✅
+
+### 2026-12-05 · Sapuan cakar terakhir: gali ke belakang Raja (penutup Amukan Terakhir)
+
+**Perubahan:** `sekarat.akhir` adalah serangan gali yang menggantikan terjangan ke-5. Jadi Amukan Terakhir berisi 4 terjangan dengan soal bilangan negatif, lalu sapuan Bulan Sabit Bayangan. Siswa menulis fungsi terowongan dengan a > 0 dari (1, 0) ke (6, 0) melewati (2, −2), yaitu y = 0,5(x − 1)(x − 6) dengan titik terdalam −3,125. Lubang keluar ada di belakang Raja. Kalau tepat, muncul "Serangan kejutan terakhir!" dan Raja roboh. Atas permintaan j, kegagalan memakai **checkpoint di sapuan terakhir**: siswa kembali merencanakan dan menulis ulang fungsi. Tumbang di sapuan ini juga hanya mengulang sapuan, bukan terjangan.
+
+| Dimensi | Prediksi (briefing) | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Menguatkan: bos ditutup dengan soal akar/a > 0. | Bentuk akar, lubang = akar, titik "celah" menentukan a. Bukan kembaran soal gali Raja lain (0,5(x − 1)(x − 5) dan 0,5x(x − 4)). | ✅ |
+| Beban kognitif | Naik di akhir bos. | Peralihan dari panel soal hitung ke panel rencana gali, disertai toast "Gali ke belakangnya". | ⏳ siswa |
+| QTE | 4 soal hitung + QTE GALI. | Sesuai. | ✅ |
+| Motivasi | Penutup memuaskan, checkpoint jauh bisa membuat frustrasi. | Checkpoint dipindah ke sapuan terakhir (permintaan j), jadi risiko frustrasi turun. Uji: lintasan dangkal 0,25(x − 1)(x − 6) kena −30, "Terlalu dangkal!", kembali ke rencana. Setelah diperbaiki, Raja roboh. | ✅ (pratinjau) |
+| Siswa lemah vs kuat | Lemah paling berisiko. | Umpan balik dan petunjuk gali biasa tersedia di checkpoint. Percobaan dihitung. | ⏳ siswa |
+| Perangkat | Panel rencana dan kamera gali sudah teruji. | 1366×768 dan 360×670 tanpa galat. | ✅ |
+
+**Pelajaran untuk kerangka:** checkpoint sebaiknya berada di soal yang gagal, bukan di awal rangkaian. Mengulang soal yang sudah benar tidak menambah latihan, hanya waktu.
+
+### 2026-12-05 · Lompat sebelum bersentuhan (jawaban benar)
+
+**Perubahan:** atas permintaan j, kalau jawabannya benar petualang mulai melompat saat Raja masih ±3,7 satuan jauhnya, bukan saat Raja sudah menempel. Lompatan dibuat lebih tinggi (3,6 satuan, 0,7 dtk), dan Raja menembus dengan kecepatan tetap 10,4 satuan/dtk, sehingga melewati petualang tepat di puncak lompatan. Jawaban salah atau terlambat tidak berubah.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Umpan balik | Jawaban benar harus terlihat benar-benar menghindar. | Diukur di pratinjau: selama Raja berjarak < 1,5 satuan dari petualang, kaki petualang selalu ≥ 2,82 satuan, di atas kepala Raja (±2,6). Ini berlaku untuk kelima terjangan. Sebelumnya kakinya hanya 1,9. | ✅ |
+| QTE / waktu | Tidak berubah. | Fase dengan semua jawaban benar: ±22 dtk. | ✅ |
+| Perangkat | Lompatan tinggi harus muat di layar. | Puncak y ≈ 3,6 + tinggi sprite 2 = 5,6, masih di bawah tepi atas 7,9 di 1366×768 dan 360×670. | ✅ |
+
+**Pelajaran untuk kerangka:** "tidak tumpang tindih" sebaiknya diukur dengan koordinat (jarak dan tinggi), bukan hanya dari tangkapan layar.
+
+### 2026-12-05 · Amukan Terakhir tanpa cakaran raksasa
+
+**Perubahan:** atas permintaan j, gaya `tembus` tidak lagi meluncurkan cakaran raksasa. Kini Raja sendiri yang menerjang menembus petualang. Pesan kena diubah menjadi "Terjangan Raja Kobold mengenaimu". Pilihan proyektil tajam A/B/C dibatalkan.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Beban kognitif / perangkat | Layar lebih bersih, terutama di ponsel. | Di GIF 1366×768 dan 360×670 hanya ada Raja, petualang, dan kotak soal. Tanpa galat. | ✅ |
+| QTE | Tidak berubah. | Waktu soal dan kerusakan sama. Saat terlambat, Raja menabrak menembus petualang (−12). | ✅ |
+| Motivasi | Ancaman mungkin terasa kurang tajam. | Belum diamati pada siswa. | ⏳ siswa |
+
+### 2026-12-05 · Soal bilangan negatif di Amukan Terakhir
+
+**Perubahan:** `sekarat.soal: { waktu: 8 }` (Raja Kobold). Tombol HINDAR diganti soal pilihan ganda yang sama dengan soal tebas Level 2. Lima terjangan memuat keempat operasi. Selama soal tampil, waktu melambat sehingga terjangan berlangsung ±8 dtk nyata (×1,75 di mode santai). Atas masukan j, Raja terus melaju tanpa berhenti dan tanpa ancang-ancang diam. Garis waktu soal sama dengan jarak cakar ke petualang. Jawaban benar membuat waktu kembali cepat, lalu petualang menghindar dalam gerak lambat saat cakar tiba. Jawaban salah, atau cakar tiba sebelum dijawab, berarti terkena −12, diikuti pembahasan dan jeda 2,6 dtk. Jawaban benar dalam setengah waktu dihitung "Sempurna". Kotak soal pindah ke atas arena supaya petualang dan Raja tetap terlihat.
+
+| Dimensi | Prediksi (briefing) | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | QTE kembali melatih bilangan negatif. | Pratinjau menampilkan −5 × 8, 18 : (−2), 15 − (−4), 6 + (−12), −54 : 9, dengan pengecoh tanda. | ✅ |
+| Beban kognitif | Naik dibanding tombol timing, tapi soalnya sudah dikenal. | Panel soal sama dengan giliran tebas. Garis waktu diganti Raja yang mendekat. | ⏳ siswa |
+| QTE | Bertambah 5 soal per bos. | Fase 5 soal, semua benar: ±24 dtk (dulu 21 dtk dengan tombol). Terlambat: ±10,6 dtk per terjangan. | ✅ |
+| Motivasi/alur | Dramatis, tapi berisiko lambat. | Kalau dijawab cepat, Raja langsung menerjang. Belum diamati pada siswa. | ⏳ siswa |
+| Siswa lemah vs kuat | Lemah bisa kena beruntun, kuat dapat "Sempurna". | Terlambat dan salah diuji dengan mode kebal: kena −12 dan pembahasan tampil. Tumbang tetap hanya mengulang fase ini. | ⚠️ |
+| Perangkat | Panel sudah teruji. | 360×670 dan 1366×768 tanpa galat. Kotak soal di atas tidak menutupi aksi. | ✅ |
+
+**Risiko yang perlu dipantau:** 8 dtk mungkin terlalu lama untuk siswa kuat dan terlalu singkat untuk siswa lemah. Bisa diatur lewat `soal.waktu`, atau pakai mode santai.
+**Pelajaran untuk kerangka:** kotak soal di tengah bawah arena menutupi petualang pada fase aksi, jadi cek posisi overlay setiap kali soal dipakai di fase baru.
+
+### 2026-12-04 · Gerak lambat untuk serangan kunci bos
+
+**Perubahan:** opsi data baru `lambat: { mulai, skala, lama, pada }` untuk `sekarat` dan `amukan`. Dipasang di Amukan Terakhir Raja Kobold: `mulai 0,6`, `skala 0,4`, `lama 0,45`, `pada 'semua'`. Saat QTE mencapai 60% waktunya, waktu permainan melambat ke 0,4×. Layar diberi tepi gelap dan garis sinema tipis. Gerak lambat berlanjut 0,45 dtk waktu-permainan setelah menekan HINDAR (lompatan dan Raja yang menembus), lalu kembali normal dengan halus. Cakaran raksasa yang terhindar langsung lenyap, supaya Raja yang menembus terlihat jelas. QTE dinilai dalam waktu permainan.
+
+| Dimensi | Prediksi (briefing) | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Netral (tanpa soal). | Tidak ada soal yang berubah. | ✅ |
+| Beban kognitif | Turun sedikit. | Lingkaran bergerak 2,5× lebih pelan di 40% akhir QTE. | ⏳ siswa |
+| QTE | Lebih longgar dalam waktu nyata, ketepatan visual sama. | Jendela "bagus" ±0,2 dtk waktu-permainan = ±0,5 dtk nyata (dulu ±0,2). "Sempurna" ±0,09 → ±0,225 dtk nyata. Fase lebih panjang: 15,1 → 20,9 dtk untuk 5 terjangan (pratinjau). | ✅ (terukur) |
+| Motivasi/alur | Naik, menghindar terlihat jelas. | Di GIF lompatan melewati Raja terlihat jelas. Belum ada reaksi siswa. | ⏳ siswa |
+| Siswa lemah vs kuat | Lemah terbantu, kuat kurang tertantang. | Sesuai hitungan jendela di atas. Bisa disetel lewat `skala` atau `pada: [1, 5]`. | ⚠️ |
+| Perangkat | Tidak menambah beban gambar, frame rate ponsel belum terukur. | 360×670 dan 1366×768 tanpa galat. Di arena pratinjau yang membesar/mengecil, tepi gelap kurang terlihat. | ⏳ perangkat |
+
+**Risiko yang perlu dipantau:** Amukan Terakhir terlalu mudah (persentase "Sempurna" melonjak), dan 5 kali gerak lambat terasa bertele-tele. Bandingkan dengan `pada: [1, 5]`.
+**Pelajaran untuk kerangka:** untuk perubahan waktu, nyatakan jendela QTE dalam detik nyata sebelum dan sesudah. "Waktu QTE tidak berubah" bisa menyesatkan kalau waktu permainan sendiri melambat.
+
+### 2026-12-04 · Amukan Terakhir Raja Kobold: Tembus & Berbalik
+
+**Perubahan:** `sekarat.gaya: 'tembus'` (hanya Raja Kobold). Petualang berdiri di tengah arena (x ≈ 4,4). Tiap terjangan Raja melesat lurus menembus petualang yang melompat, tergelincir di sisi lain, lalu berbalik dengan efek gepeng dan cincin debu, sehingga sprite-nya dicerminkan. Terjangan berikutnya datang dari arah sebaliknya, dan cakaran raksasa ikut dari sisi Raja. Petualang menoleh ke arah Raja. Sumbu dan grid tidak ikut dibalik. Jumlah terjangan (5), waktu QTE (1,0 → 0,72 dtk) dan kerusakan (−12) tidak berubah. Musuh lain yang punya `sekarat` (Level 3) tetap memakai gaya lama.
+
+| Dimensi | Prediksi (briefing) | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Netral: fase ini tanpa soal fungsi kuadrat. | Tidak ada soal baru, sumbu tetap (tidak ikut dicerminkan), jadi koordinat tidak membingungkan. | ✅ |
+| Beban kognitif | Naik sedikit: arah datang berganti kiri/kanan. Tertolong karena QTE tetap di tengah petualang. | Lingkaran QTE tetap berpusat di petualang. Tanda "!" muncul di sisi Raja sebelum melesat. | ✅ |
+| QTE | Tidak berubah. | Waktu QTE sama. Fase tembus 0,55 dtk berjalan bersamaan dengan lompatan mundur yang sudah ada. | ✅ |
+| Motivasi/alur | Naik: Raja terasa lebih berbahaya dan dramatis menjelang roboh. | 5 terjangan bolak-balik, roboh menjauhi petualang (pratinjau). | ⏳ siswa |
+| Siswa lemah vs kuat | Tidak berubah: hukuman dan waktu sama. | Sama. | ✅ |
+| Perangkat | Raja di kiri harus tetap terlihat di 360×670. | Raja berhenti di x ≈ 0,1, di dalam arena di 360×670 dan 1366×768. Tanpa galat. Arena pratinjau masih membesar/mengecil tiap terjangan (masalah tata letak pratinjau yang sudah ada). | ⚠️ |
+
+**Risiko yang perlu dipantau:** siswa yang menekan tombol karena melihat Raja (bukan lingkaran) bisa bingung saat Raja datang dari kiri.
+**Pelajaran untuk kerangka:** untuk mengganti arah hadap musuh, cerminkan sprite saja. Mencerminkan dunia membuat sumbu dan grid melompat tiap kali. Ini sempat dicoba lalu diganti.
+
+### 2026-12-04 · Bulan Sabit Bayangan Raja Kobold (serangan gali)
+
+**Perubahan:** serangan gali Raja Kobold (Hentakan cakar bumi, Cengkeraman bumi) memakai `gali.gaya: 'bulan'`. Saat serangan diumumkan, Raja maju ke antara kedua lubang (x = lubang keluar − 1,3), sehingga lubang keluar berada di belakangnya. Wind up 1,2 dtk (pilihan j "Tarik Ayun + Bayangan Peringatan"): cakar ditarik ke atas, energi ungu mengumpul, layar meredup, siluet bulan sabit dan garis batas y = 5 dan y = −1 berkedip, lalu siluet tetap tergambar samar selama merencanakan. Saat menggali, setengah bulan sabit ungu (dengan 2 bayangan) menyapu dari Raja ke kiri, lalu bayangan ungu menetap di atas y = −1 selama jendela bahaya. Koefisien soal, batas y = −1, dan waktu QTE tidak berubah.
+
+| Dimensi | Prediksi (briefing) | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Menguatkan: akar kedua di belakang Raja, titik terendah harus < −1. | Soal sama (0,5(x − 1)(x − 5) dan 0,5x(x − 4)), label kini "lubang keluar di belakang Raja". Raja berdiri di x = 3,7 dan 2,7, di antara akar. | ✅ |
+| Beban kognitif | Naik sedikit (batas y = −1 harus jelas). | Garis y = −1 sudah ada ("batas tembus bulan sabit y = −1"), kini dipertegas garis ungu saat wind up. | ✅ |
+| QTE | Tidak berubah. | Wind up diputar di fase rencana, bukan di QTE. | ✅ |
+| Motivasi/alur | Muncul di belakang Raja memuaskan. | Serangan kejutan −10 terjadi tepat di belakang Raja (pratinjau). | ⏳ siswa |
+| Siswa lemah vs kuat | Lemah berisiko terlalu dangkal. | Pesan "Terlalu dangkal!" lama tetap dipakai. | ⏳ |
+| Perangkat | Bulan sabit 6 satuan harus muat di 360×670. | Kamera gali menampilkan y ≈ −4,5 sampai 1,5 di ponsel, jadi bulan sabit terpotong di atas. Bagian bawahnya (y = −1 sampai 0) dan garis batas tetap terlihat. Bola energi wind up tertutup toast selama ±1 dtk di ponsel. Di 1366×768 semua terlihat. Tanpa galat. | ⚠️ |
+
+**Risiko yang perlu dipantau:** siswa di ponsel tidak melihat wind up (toast menutupinya). Pertimbangkan menunda toast untuk serangan ini bila guru melaporkannya.
+**Pelajaran untuk kerangka:** efek setinggi arena (y sampai 5) pada serangan gali harus dicek dengan kamera gali, yang turun ke bawah tanah, bukan dengan kamera lompat.
+
 ### 2026-12-04 · Kelas jauh melompati kobold saat terdesak + arah proyektil musuh
 
 **Perubahan:** pada serangan Desakan Cakar (Prajurit serangan 2–3, Cakar Raja), pemanah/penyihir tidak lagi menembak ke kaki kobold setelah mundur. Melompati musuh jadi prioritas: siswa menulis fungsi lompatan dari titik pijak melewati kobold di sumbu simetri ke titik cerminan "?" (alur, petunjuk, hukuman sama dengan pedang). Setelah mendarat, petualang berbalik (sprite dicerminkan) dan menembak punggung kobold lewat 4 soal QTE (+1 dtk per soal); panah/bola sihir terbang ke kiri dengan sprite dicerminkan, bukan diputar terbalik. Proyektil musuh yang bergerak ke kanan kini juga dicerminkan (sebelumnya selalu menghadap kiri; panah/baut/bulu terbalik atas-bawah). Permintaan pengguna.
@@ -238,6 +361,7 @@ Briefing (desain) diposting di thread sebelum mengode; desain slider a, b, c dar
 
 ## Pelajaran yang sudah terkumpul
 
+- Perubahan kecepatan waktu (gerak lambat) mengubah jendela QTE dalam detik nyata walaupun angka di data sama; selalu hitung ulang dalam detik nyata. *(gerak lambat)*
 - Aturan yang bergantung pada "tepi layar" harus memakai koordinat dunia tetap (misalnya batas y = 8), karena tepi atas arena berbeda per perangkat (≈7,9 di ponsel dan papan pintar). *(PR #30)*
 - Perubahan alur yang mengganti isi panel tetap perlu cek perangkat (vivo Y21 dan Smartboard). *(PR #28)*
 - Fitur yang bergantung pada izin browser (layar penuh, getaran, suara) tidak terbukti di headless; tandai ⚠️ sampai dicoba di perangkat asli. *(PR #34)*
