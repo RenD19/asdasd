@@ -101,6 +101,16 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-05 · Amukan Terakhir tanpa cakaran raksasa
+
+**Perubahan:** atas permintaan j, gaya `tembus` tidak lagi meluncurkan cakaran raksasa. Kini Raja sendiri yang menerjang menembus petualang. Pesan kena diubah menjadi "Terjangan Raja Kobold mengenaimu". Pilihan proyektil tajam A/B/C dibatalkan.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Beban kognitif / perangkat | Layar lebih bersih, terutama di ponsel. | Di GIF 1366×768 dan 360×670 hanya ada Raja, petualang, dan kotak soal. Tanpa galat. | ✅ |
+| QTE | Tidak berubah. | Waktu soal dan kerusakan sama. Saat terlambat, Raja menabrak menembus petualang (−12). | ✅ |
+| Motivasi | Ancaman mungkin terasa kurang tajam. | Belum diamati pada siswa. | ⏳ siswa |
+
 ### 2026-12-05 · Soal bilangan negatif di Amukan Terakhir
 
 **Perubahan:** `sekarat.soal: { waktu: 8 }` (Raja Kobold). Tombol HINDAR diganti soal pilihan ganda yang sama dengan soal tebas Level 2. Lima terjangan memuat keempat operasi. Selama soal tampil, waktu melambat sehingga terjangan berlangsung ±8 dtk nyata (×1,75 di mode santai). Atas masukan j, Raja terus melaju tanpa berhenti dan tanpa ancang-ancang diam. Garis waktu soal sama dengan jarak cakar ke petualang. Jawaban benar membuat waktu kembali cepat, lalu petualang menghindar dalam gerak lambat saat cakar tiba. Jawaban salah, atau cakar tiba sebelum dijawab, berarti terkena −12, diikuti pembahasan dan jeda 2,6 dtk. Jawaban benar dalam setengah waktu dihitung "Sempurna". Kotak soal pindah ke atas arena supaya petualang dan Raja tetap terlihat.

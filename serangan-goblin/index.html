@@ -2078,7 +2078,7 @@ function throesLunge() {
   S.mode = 'lunge'; S.projs = [];
   S.qte = { t: 0, dur, perfect: S.relaxed ? 0.14 : 0.09, good: S.relaxed ? 0.3 : 0.2, done: false };
   S.lungeT = { x0: S.gb.off, x1: S.pl.x + (T0.tembus ? (S.gb.balik ? -1.2 : 1.2) : 3.4) - GX, ...diveH(), ...kilatSpec(En) };  // berhenti di depan, lalu cakaran raksasa meluncur
-  S.giant = { rel: 0.5*dur, x0: null };
+  S.giant = T0.tembus ? null : { rel: 0.5*dur, x0: null };   // Tembus & Berbalik: tanpa cakaran raksasa, Raja sendiri yang menerjang
   S.gb.anim = 'terjang'; S.gb.frame = 0;
   if (T0.soal) return throesSoal(dur);
   $('jumpEyebrow').textContent = `QTE · ${T0.name} · ${T.i + 1} dari ${T.n}`;
@@ -2131,7 +2131,10 @@ function throesDodge(auto, e, nilai) {
   const ok = grade === 'sempurna' || grade === 'bagus';
   kilatSkid();
   if (ok) { T.dodged++; if (grade === 'sempurna') T.perfect++; S.floats.push({ wx: S.pl.x, wy: S.pl.y + 2.4, text: grade === 'sempurna' ? 'Sempurna!' : 'Menghindar!', t: 0, good: true }); }
-  else hitPlayer(T0.dmg, nilai ? `${S.qte.picked < 0 ? 'Waktu habis' : 'Jawaban salah'}! Cakaran raksasa mengenaimu.` : `${grade === 'terlalu cepat' ? 'Terlalu cepat' : 'Telat'}! Cakaran raksasa mengenaimu.`);
+  else {
+    const kena = T0.tembus ? `Terjangan ${En.name} mengenaimu.` : 'Cakaran raksasa mengenaimu.';
+    hitPlayer(T0.dmg, nilai ? `${S.qte.picked < 0 ? 'Waktu habis' : 'Jawaban salah'}! ${kena}` : `${grade === 'terlalu cepat' ? 'Terlalu cepat' : 'Telat'}! ${kena}`);
+  }
   // menembus ke cerminan rumahnya terhadap tengah arena (kiri), atau kembali ke rumah (kanan)
   if (T0.tembus) { S.tembus = { t: 0, x0: S.gb.off, x1: S.gb.balik ? 0 : 2*tengahX() - 2*GX, flip: false }; S.gb.anim = 'terjang'; if (ok) S.giant = null; }   // cakaran meleset: lenyap agar Raja yang menembus terlihat jelas
   else { S.gb.offT = 0; S.gb.ease = 5; S.gb.anim = 'idle'; }
