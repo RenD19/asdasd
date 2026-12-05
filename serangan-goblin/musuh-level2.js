@@ -121,6 +121,9 @@ MUSUH.push({
   amukan: {
     nama: 'Amukan',
     gaya: 'kilat',              // Terjangan Kilat: ancang-ancang "!" lalu melesat lurus dengan bayangan merah
+    // tiap serangan amukan diawali cakar melee: Raja mendesak, petualang mundur 1 langkah per soal hitung
+    // (salah = tergores), lalu Raja melompat mundur dan menerjang
+    cakar: { langkah: 2, kerusakan: 6 },
     ambangNyawa: 0.5,
     kerusakan: 15,              // terjangan yang tidak terhindar
     waktuHindar: 1.0,           // detik sampai cakar tiba (mode santai x1,5)
@@ -158,6 +161,8 @@ MUSUH.push({
     soal: { waktu: 8 },
     // Serangan terakhir menggantikan terjangan ke-5: Raja menyapu tanah dengan cakar (Bulan Sabit Bayangan).
     // Gali ke belakang Raja: tepat = serangan kejutan terakhir, Raja roboh. Gagal = checkpoint di sapuan ini (tulis ulang fungsi).
+    // Versi cermin dibuat otomatis (x → −x): dipakai bila Raja berada di KIRI petualang saat sapuan dimulai,
+    // sapuan bergerak ke kanan dan terowongan menuju x negatif: y = 0,5(x + 1)(x + 6).
     akhir: { judul: 'Sapuan cakar terakhir', jenis: 'gali', kerusakan: 30, bentuk: 'akar', animasi: 'serang', galiMenyerang: 10,
       titik: [[1, 0, 'lubang masuk'], [6, 0, 'lubang keluar di belakang Raja'], [2, -2, 'celah di antara batu']] },   // y = 0,5(x − 1)(x − 6)
   },

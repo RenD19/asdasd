@@ -101,6 +101,20 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-05 · Sapuan cermin, wind up ditahan, cakar melee di amukan Raja Kobold
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Sapuan cermin (Raja di kiri petualang) melatih akar negatif L2: y = 0,5(x + 1)(x + 6). Risiko: siswa menulis (x − 1)(x − 6) karena kebiasaan. | Jawaban (x + 1)(x + 6) berhasil; (x − 1)(x − 6) gagal, checkpoint kembali ke panel dan umpan balik menyebut lubang masuk x = −1 (bukan x = 6 versi mesin). Dengan 4 terjangan Raja selalu berakhir di KANAN, jadi di game sekarang yang muncul versi biasa; cermin muncul bila Raja di kiri (diuji dengan 3 terjangan). | ⚠️ |
+| Beban kognitif | Wind up yang terus berjalan menambah gerakan saat mengetik; dibuat lebih redup dan pelan. | Saat ditahan: layar redup 0,14 (bukan 0,3), zona berkedip pelan, bola berdenyut. Lintasan dan titik tetap terbaca di 1366×768 dan 360×670. Gangguan konsentrasi belum diamati pada siswa. | ⏳ |
+| QTE | Giliran amukan bertambah 2 soal (mundur dari cakar) sebelum HINDAR. | Sesuai: 2 soal mundur, lompat mundur, terjangan, lalu fungsi. Kerusakan bersih cakar: 0 benar −12, 1 benar −6, 2 benar 0 (lalu terjangan −15 bila gagal hindar). | ✅ |
+| Motivasi/alur | Naik: pola Raja bervariasi (cakar lalu terjangan). | Alur jalan tanpa error di papan dan ponsel; satu giliran amukan ±9 dtk sebelum panel fungsi. Rasa seru belum diamati. | ⏳ |
+| Siswa lemah vs kuat | Lemah lebih sering tergores −6; sapuan cermin rawan salah tanda tapi ada checkpoint. | Goresan −6 tercatat pada jawaban salah; checkpoint sapuan tetap berlaku di versi cermin. | ⚠️ |
+| Perangkat | Sisi cermin perlu dicek di 360×670 dan 1366×768. | GIF sapuan-cermin-* dan amukan-cakar-terjangan-* di kedua ukuran, tanpa error. Di ponsel petualang mundur sampai dekat sumbu y; masih terlihat. | ✅ |
+
+**Risiko yang perlu dipantau:** giliran amukan makin panjang (7 soal hitung + 1 fungsi); siswa menyalin tanda dari sapuan biasa ke versi cermin.
+**Cara mengukur berikutnya:** catat lama satu giliran amukan di kelas; hitung siswa yang menulis (x − 1)(x − 6) pada sapuan cermin.
+
 ### 2026-12-05 · Tebasan di leher Raja: Ledakan Bintang
 
 **Perubahan:** opsi B pilihan j, dengan revisi "lompat rendah, tebasan garis lurus". Petualang melompat rendah sampai tangannya setinggi leher Raja (y ≈ 1,26). Saat layar membeku, garis bidik putus-putus lurus ke leher berkedip. Tebasannya satu garis lurus mendatar setinggi leher. Saat menembus leher, sebuah bintang besar meletup dan bintang kecil memancar. Setelah itu bintang pusing berputar di atas kepala Raja sampai ia menghilang. Tanpa darah dan kepala tidak lepas. Efek ke belajar: netral (animasi penutup). Pratinjau 1366×768 dan 360×670 tanpa galat. ✅
@@ -361,6 +375,7 @@ Briefing (desain) diposting di thread sebelum mengode; desain slider a, b, c dar
 
 ## Pelajaran yang sudah terkumpul
 
+- Fitur yang bergantung pada posisi (sisi kiri/kanan) harus dicek terhadap alur nyata: dengan jumlah terjangan genap Raja selalu kembali ke kanan, jadi versi cermin tidak muncul tanpa mengubah jumlah terjangan. *(sapuan cermin)*
 - Perubahan kecepatan waktu (gerak lambat) mengubah jendela QTE dalam detik nyata walaupun angka di data sama; selalu hitung ulang dalam detik nyata. *(gerak lambat)*
 - Aturan yang bergantung pada "tepi layar" harus memakai koordinat dunia tetap (misalnya batas y = 8), karena tepi atas arena berbeda per perangkat (≈7,9 di ponsel dan papan pintar). *(PR #30)*
 - Perubahan alur yang mengganti isi panel tetap perlu cek perangkat (vivo Y21 dan Smartboard). *(PR #28)*
