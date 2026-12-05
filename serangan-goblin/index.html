@@ -2382,6 +2382,8 @@ function update(dt) {
     pl.face = M.face || (M.x1 >= M.x0 ? 1 : -1);
     if (u >= 1) { pl.anim = 'petualang_idle'; pl.face = S.punggung || S.throes && S.gb.balik ? -1 : 1; const f = M.then; S.mv = null; S.mode = 'idle'; f(); }
   }
+  // Amukan Terakhir (terjangan): petualang selalu menghadap Raja, termasuk saat Raja melintas di bawahnya
+  if (S.throes && !S.akhir && !gb.dead) { const dx = GX + gb.off - pl.x; if (Math.abs(dx) > 0.05) pl.face = dx > 0 ? 1 : -1; }
   S.axA = 1;
   const wantDeep = Kc.dig && ['move', 'plan', 'qteJump', 'jump', 'shoot', 'pan', 'introEnemy', 'idle', 'intro'].includes(S.mode);
   S.camY += ((wantDeep ? DIG_VIEW : 0) - S.camY)*Math.min(1, dt*3.5);

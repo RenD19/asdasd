@@ -101,6 +101,10 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-05 · Petualang selalu menghadap Raja (terjangan Amukan Terakhir)
+
+**Perubahan:** selama terjangan Amukan Terakhir, arah hadap petualang dihitung dari posisi Raja di setiap frame. Sebelumnya arah hadap ikut arah lompatan, sehingga petualang kadang membelakangi Raja. Efek ke belajar: netral, karena tidak ada soal yang berubah. Hasil uji pratinjau 1366×768: dari 785 frame dengan Raja berjarak > 0,3 satuan, 785 frame menghadap Raja dan 0 membelakangi. Tanpa galat. ✅
+
 ### 2026-12-05 · Sapuan cakar terakhir: gali ke belakang Raja (penutup Amukan Terakhir)
 
 **Perubahan:** `sekarat.akhir` adalah serangan gali yang menggantikan terjangan ke-5. Jadi Amukan Terakhir berisi 4 terjangan dengan soal bilangan negatif, lalu sapuan Bulan Sabit Bayangan. Siswa menulis fungsi terowongan dengan a > 0 dari (1, 0) ke (6, 0) melewati (2, −2), yaitu y = 0,5(x − 1)(x − 6) dengan titik terdalam −3,125. Lubang keluar ada di belakang Raja. Kalau tepat, muncul "Serangan kejutan terakhir!" dan Raja roboh. Atas permintaan j, kegagalan memakai **checkpoint di sapuan terakhir**: siswa kembali merencanakan dan menulis ulang fungsi. Tumbang di sapuan ini juga hanya mengulang sapuan, bukan terjangan.
