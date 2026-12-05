@@ -101,6 +101,16 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-05 · Tebasan Bulan Purnama (serangan kejutan terakhir)
+
+**Perubahan:** opsi A pilihan j, dengan revisi. Setelah terowongan yang benar, petualang melesat dari lubang keluar ke atas kepala Raja. Layar lalu membeku sejenak dengan bulan purnama di belakang petualang, disusul satu tebasan besar yang menembus Raja. Setelah itu gerak lambat 0,3× saat petualang mendarat dan tergelincir ±1,4 satuan. Petualang tetap di tempat tergelincirnya (tidak kembali), lalu berbalik menatap Raja yang roboh. Animasi ±3 dtk nyata. Kamera tidak lagi turun ke bawah tanah setelah sapuan selesai.
+
+| Dimensi | Prediksi | Hasil | Status |
+|---|---|---|---|
+| Motivasi | Hadiah visual untuk jawaban fungsi yang benar. | Terlihat jelas di 1366×768 dan 360×670. | ⏳ siswa |
+| Ide kunci / beban kognitif | Tidak berubah (diputar setelah soal). | Sesuai. | ✅ |
+| Perangkat | Kilatan dan gelap tidak berlebihan. | Kilatan putih 0,55 selama ±0,2 dtk. Tanpa galat. Belum dicek di Smartboard asli. | ⚠️ |
+
 ### 2026-12-05 · Transisi ke sapuan cakar terakhir
 
 **Perubahan:** setelah terjangan ke-4, Raja melompat melengkung (tinggi 2,4, 0,95 dtk) ke posisi sapuan di antara kedua lubang. Pada saat yang sama, petualang otomatis melompat mundur ke lubang masuk. Raja mendarat dengan debu dan guncangan. Setelah itu wind up Tarik Ayun diputar (kamera turun, zona −1 < y < 5 berkedip), dan baru kemudian panel fungsi (a > 0) muncul, tanpa wind up kedua. Efek ke belajar: netral sampai sedikit membantu, karena siswa melihat zona bahaya sebelum mulai menulis fungsi. Fase ini bertambah ±2,5 dtk. Pratinjau 1366×768 dan 360×670 tanpa galat. ✅

@@ -1208,7 +1208,7 @@ function skalaWaktu(rdt) {
   return S.ts;
 }
 function lambatSelesaiMenghindar() { if (S.lambat && S.lambat.end == null) S.lambat.end = S.lambat.t + S.lambat.lama; }
-function resetBoss() { S.rajaLompat = null; S.akhir = false; S.lambat = null; S.tembus = null; S.gb.balik = false; S.bulan = null; S.channel = null; S.ultDone = false; S.forced = false; S.stun = false; S.inferno = null; S.thrown = []; S.shots = []; S.frenzy = false; S.xbow = null; S.dodgeBonus = 0; S.lungeT = null; S.throes = null; S.giant = null; S.throesDone = false; S.hop = null; S.needDodge = true; S.perch = null; S.missFb = null; S.shot = null; S.target = null; S.desakDone = false; S.punggung = false; S.mundur = null; setMirror(false); }
+function resetBoss() { S.akhirSelesai = false; S.kejutan = null; S.rajaLompat = null; S.akhir = false; S.lambat = null; S.tembus = null; S.gb.balik = false; S.bulan = null; S.channel = null; S.ultDone = false; S.forced = false; S.stun = false; S.inferno = null; S.thrown = []; S.shots = []; S.frenzy = false; S.xbow = null; S.dodgeBonus = 0; S.lungeT = null; S.throes = null; S.giant = null; S.throesDone = false; S.hop = null; S.needDodge = true; S.perch = null; S.missFb = null; S.shot = null; S.target = null; S.desakDone = false; S.punggung = false; S.mundur = null; setMirror(false); }
 /* Kamera cermin untuk serangan arah kiri: layar = camM·u + camT (u = posisi layar biasa).
    camM = −1 berarti dunia dicerminkan; label sumbu x menampilkan −x. */
 function setMirror(m) { S.mirror = m; S.camM = m ? -1 : 1; S.camT = m ? Wpx : 0; }
@@ -2087,6 +2087,7 @@ function downOrThroes() {
 function startThroes(retry = false) {
   const En = E(), T0 = En.throes;
   S.ehp = 0; S.frenzy = !!En.frenzy; S.channel = null; renderHud();
+  S.akhirSelesai = false;
   if (S.akhir) { S.akhir = false; S.bulan = null; S.jump = null; S.pl.dig = null; ui.fb.hidden = true; }
   S.throes = { i: 0, n: T0.n, nL: T0.akhir ? T0.n - 1 : T0.n, dodged: 0, perfect: 0, hasil: [] };
   S.mode = 'throesIntro'; S.projs = []; ui.qteSeq.hidden = true;
@@ -2205,13 +2206,65 @@ function updateRajaLompat(dt) {
     for (let i = 0; i < 16; i++) { const a = i/16*Math.PI*2; S.sparks.push({ x: x + Math.cos(a)*0.4, y: 0.08, vx: Math.cos(a)*3.5, vy: 0.6 + Math.abs(Math.sin(a))*2, t: 0, c: i % 2 ? '#b9a58a' : '#e8dcc6' }); }
   }
 }
+/* Tebasan Bulan Purnama (serangan kejutan terakhir): petualang melesat dari lubang keluar ke atas kepala
+   Raja, layar membeku di depan bulan purnama, satu tebasan besar menembus Raja, lalu gerak lambat saat
+   petualang mendarat dan tergelincir. Petualang tetap di tempat tergelincirnya (tidak kembali). */
+const KJ = { naik: 0.35, beku: 0.95, tebas: 1.1, akhir: 1.75 };   // detik waktu-permainan
 function akhirBerhasil() {
-  const En = E(), gb = S.gb, T = S.throes;
-  gb.flash = 0.8; gb.anim = 'kena'; gb.frame = 0; gb.shake = 0.6; gb.hop = 0.3; gb.hopK = 0.6;
-  S.floats.push({ wx: GX + gb.off - 0.6, wy: 1.6, text: 'Serangan kejutan terakhir!', t: 0, good: true });
-  for (let i = 0; i < 24; i++) S.sparks.push({ x: GX + gb.off - 0.3, y: 0.3, vx: (Math.random() - 0.5)*7, vy: Math.random()*8, t: 0, c: i % 3 ? '#b9a58a' : '#ffec96' });
-  T.akhirOk = true;
-  setTimeout(finishThroes, 900);
+  const gb = S.gb, rx = GX + gb.off, pl = S.pl;
+  S.throes.akhirOk = true; S.akhirSelesai = true; S.mode = 'kejutan'; S.projs = []; pl.dig = null; pl.face = -1;
+  S.kejutan = { t: 0, x0: pl.x, y0: Math.max(0, pl.y), xt: rx + 0.35, yt: 3.3*E().scale/1.3, xl: rx - 1.7, xs: rx - 3.1, rx, slow: false };
+  wait('Serangan kejutan terakhir!');
+}
+function updateKejutan(dt) {
+  const Kj = S.kejutan, pl = S.pl, gb = S.gb; if (!Kj) return;
+  Kj.t += dt; const t = Kj.t;
+  if (t < KJ.naik) {                                   // melesat ke atas kepala Raja
+    const u = t/KJ.naik;
+    pl.x = Kj.x0 + (Kj.xt - Kj.x0)*u; pl.y = Kj.y0 + (Kj.yt - Kj.y0)*Math.sin(u*Math.PI/2);
+    pl.anim = 'petualang_lompat'; pl.frame = Math.min(2, Math.floor(u*3));
+  } else if (t < KJ.beku) {                            // jeda beku
+    pl.x = Kj.xt; pl.y = Kj.yt; pl.anim = 'petualang_tebas'; pl.frame = 0;
+  } else if (t < KJ.tebas) {                           // satu tebasan besar menembus Raja
+    const u = (t - KJ.beku)/(KJ.tebas - KJ.beku);
+    pl.x = Kj.xt + (Kj.xl - Kj.xt)*u; pl.y = Kj.yt*(1 - u); pl.anim = 'petualang_tebas'; pl.frame = 1 + Math.min(1, Math.floor(u*2));
+    if (!Kj.hit && u > 0.45) {
+      Kj.hit = true; gb.flash = 1; gb.anim = 'kena'; gb.frame = 0; gb.shake = 0.7;
+      S.floats.push({ wx: Kj.rx, wy: 3.4, text: 'Serangan kejutan terakhir!', t: 0, good: true });
+      for (let i = 0; i < 24; i++) S.sparks.push({ x: Kj.rx, y: 1.2, vx: (Math.random() - 0.5)*7, vy: Math.random()*7, t: 0, c: i % 3 ? '#ffffff' : '#ffec96' });
+    }
+  } else if (t < KJ.akhir) {                           // gerak lambat: mendarat dan tergelincir
+    if (!Kj.slow) { Kj.slow = true; S.lambat = { t: 0, end: KJ.akhir - KJ.tebas + 0.1, skala: 0.3, lama: 0 }; }
+    const u = (t - KJ.tebas)/(KJ.akhir - KJ.tebas), e = 1 - (1 - u)*(1 - u);
+    pl.x = Kj.xl + (Kj.xs - Kj.xl)*e; pl.y = 0; pl.anim = 'petualang_tebas'; pl.frame = 2;
+    if (Math.random() < 0.5) S.sparks.push({ x: pl.x + 0.3, y: 0.05, vx: 1 + Math.random()*2, vy: 0.5 + Math.random()*1.5, t: 0, c: Math.random() < 0.5 ? '#b9a58a' : '#e8dcc6' });
+  } else {
+    pl.x = Kj.xs; pl.y = 0; pl.anim = 'petualang_idle'; pl.frame = 0; pl.face = 1;   // berbalik menatap Raja, tetap di tempat
+    S.kejutan = null; S.mode = 'kejutanEnd'; finishThroes();
+  }
+}
+function drawKejutan() {
+  const Kj = S.kejutan; if (!Kj) return;
+  const t = Kj.t;
+  if (t < KJ.naik) return;
+  if (t < KJ.beku) {
+    const k = Math.min(1, (t - KJ.naik)/0.12);
+    ctx.save(); ctx.fillStyle = `rgba(12,8,24,${0.62*k})`; ctx.fillRect(-Wpx, -Wpx, Wpx*3, Wpx*3);
+    const mx = sx(Kj.xt), my = sy(Kj.yt + 1.0), r = U*1.25;   // bulan purnama di belakang petualang
+    ctx.fillStyle = `rgba(255,240,190,${0.9*k})`; ctx.beginPath(); ctx.arc(mx, my, r, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = `rgba(255,236,150,${k})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(mx, my, r + 5, 0, Math.PI*2); ctx.stroke();
+    ctx.restore();
+    drawPlayer();
+    return;
+  }
+  // garis tebasan memudar (saat tebas dan selama gerak lambat)
+  const a = Math.max(0, 1 - (t - KJ.beku)/(KJ.akhir - KJ.beku));
+  if (t < KJ.tebas + 0.06) { ctx.save(); ctx.fillStyle = `rgba(255,250,230,${0.55*(1 - (t - KJ.beku)/0.2)})`; ctx.fillRect(-Wpx, -Wpx, Wpx*3, Wpx*3); ctx.restore(); }
+  ctx.save(); ctx.lineCap = 'round';
+  const x0 = sx(Kj.xt + 0.6), y0 = sy(Kj.yt + 1.6), x1 = sx(Kj.xl - 0.4), y1 = sy(-0.1);
+  ctx.strokeStyle = `rgba(255,236,150,${a})`; ctx.lineWidth = U*0.32; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = U*0.12; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  ctx.restore();
 }
 function finishThroes() {
   const En = E(), T = S.throes;
@@ -2403,7 +2456,7 @@ function update(dt) {
   // Amukan Terakhir (terjangan): petualang selalu menghadap Raja, termasuk saat Raja melintas di bawahnya
   if (S.throes && !S.akhir && !gb.dead) { const dx = GX + gb.off - pl.x; if (Math.abs(dx) > 0.05) pl.face = dx > 0 ? 1 : -1; }
   S.axA = 1;
-  const wantDeep = Kc.dig && ['move', 'plan', 'qteJump', 'jump', 'shoot', 'pan', 'introEnemy', 'idle', 'intro', 'akhirWind'].includes(S.mode);
+  const wantDeep = Kc.dig && !S.akhirSelesai && ['move', 'plan', 'qteJump', 'jump', 'shoot', 'pan', 'introEnemy', 'idle', 'intro', 'akhirWind'].includes(S.mode);
   S.camY += ((wantDeep ? DIG_VIEW : 0) - S.camY)*Math.min(1, dt*3.5);
   if (S.mode === 'channel') {
     S.channel.t += dt;
@@ -2467,7 +2520,7 @@ function update(dt) {
   }
   if (S.xbow) S.xbow.t += dt;
   if (S.giant && S.mode !== 'lunge' && S.giant.x0 !== null) { S.giant.x += (S.giant.dir || -1)*dt*9; if (S.giant.x < XMIN - 3 || S.giant.x > XMAX + 3) S.giant = null; }
-  updateTembus(dt); updateRajaLompat(dt);
+  updateTembus(dt); updateRajaLompat(dt); updateKejutan(dt);
   if (S.mode === 'qteJump') {
     S.qte.t += dt;
     if (!S.qte.done && S.qte.t > S.qte.dur + S.qte.good) launch('telat');
@@ -3320,7 +3373,7 @@ function frame() {
   ctx.globalAlpha = S.axA; drawAxes(); ctx.globalAlpha = 1;
   drawBulanWind(); drawGoblin(); drawPlayer(); drawLangit(); drawStorm();
   ctx.globalAlpha = S.axA; drawClues(); ctx.globalAlpha = 1;
-  drawTanah(); drawProjs(); drawThrown(); drawShots(); drawShot(); drawXbow(); drawGiant(); drawQte(); drawInferno(); drawFx();
+  drawTanah(); drawProjs(); drawThrown(); drawShots(); drawShot(); drawXbow(); drawGiant(); drawKejutan(); drawQte(); drawInferno(); drawFx();
   drawLambat();
 }
 /* Bingkai gerak lambat: tepi layar menggelap dan sedikit keunguan selama waktu melambat. */
