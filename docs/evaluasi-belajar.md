@@ -101,6 +101,22 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-05 · Soal bilangan negatif di Amukan Terakhir
+
+**Perubahan:** `sekarat.soal: { waktu: 8 }` (Raja Kobold). Tombol HINDAR diganti soal pilihan ganda yang sama dengan soal tebas Level 2. Lima terjangan memuat keempat operasi. Selama soal tampil, waktu melambat sehingga terjangan berlangsung ±8 dtk nyata (×1,75 di mode santai). Atas masukan j, Raja terus melaju tanpa berhenti dan tanpa ancang-ancang diam. Garis waktu soal sama dengan jarak cakar ke petualang. Jawaban benar membuat waktu kembali cepat, lalu petualang menghindar dalam gerak lambat saat cakar tiba. Jawaban salah, atau cakar tiba sebelum dijawab, berarti terkena −12, diikuti pembahasan dan jeda 2,6 dtk. Jawaban benar dalam setengah waktu dihitung "Sempurna". Kotak soal pindah ke atas arena supaya petualang dan Raja tetap terlihat.
+
+| Dimensi | Prediksi (briefing) | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | QTE kembali melatih bilangan negatif. | Pratinjau menampilkan −5 × 8, 18 : (−2), 15 − (−4), 6 + (−12), −54 : 9, dengan pengecoh tanda. | ✅ |
+| Beban kognitif | Naik dibanding tombol timing, tapi soalnya sudah dikenal. | Panel soal sama dengan giliran tebas. Garis waktu diganti Raja yang mendekat. | ⏳ siswa |
+| QTE | Bertambah 5 soal per bos. | Fase 5 soal, semua benar: ±24 dtk (dulu 21 dtk dengan tombol). Terlambat: ±10,6 dtk per terjangan. | ✅ |
+| Motivasi/alur | Dramatis, tapi berisiko lambat. | Kalau dijawab cepat, Raja langsung menerjang. Belum diamati pada siswa. | ⏳ siswa |
+| Siswa lemah vs kuat | Lemah bisa kena beruntun, kuat dapat "Sempurna". | Terlambat dan salah diuji dengan mode kebal: kena −12 dan pembahasan tampil. Tumbang tetap hanya mengulang fase ini. | ⚠️ |
+| Perangkat | Panel sudah teruji. | 360×670 dan 1366×768 tanpa galat. Kotak soal di atas tidak menutupi aksi. | ✅ |
+
+**Risiko yang perlu dipantau:** 8 dtk mungkin terlalu lama untuk siswa kuat dan terlalu singkat untuk siswa lemah. Bisa diatur lewat `soal.waktu`, atau pakai mode santai.
+**Pelajaran untuk kerangka:** kotak soal di tengah bawah arena menutupi petualang pada fase aksi, jadi cek posisi overlay setiap kali soal dipakai di fase baru.
+
 ### 2026-12-04 · Gerak lambat untuk serangan kunci bos
 
 **Perubahan:** opsi data baru `lambat: { mulai, skala, lama, pada }` untuk `sekarat` dan `amukan`. Dipasang di Amukan Terakhir Raja Kobold: `mulai 0,6`, `skala 0,4`, `lama 0,45`, `pada 'semua'`. Saat QTE mencapai 60% waktunya, waktu permainan melambat ke 0,4×. Layar diberi tepi gelap dan garis sinema tipis. Gerak lambat berlanjut 0,45 dtk waktu-permainan setelah menekan HINDAR (lompatan dan Raja yang menembus), lalu kembali normal dengan halus. Cakaran raksasa yang terhindar langsung lenyap, supaya Raja yang menembus terlihat jelas. QTE dinilai dalam waktu permainan.

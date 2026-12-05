@@ -841,7 +841,8 @@ function normalizeEnemy(m, n) {
   const dt0 = m.sekarat;   // Amukan Terakhir: saat nyawa habis, terjangan beruntun sebelum benar-benar kalah
   if (dt0) En.throes = { name: dt0.nama || 'Amukan Terakhir', n: dt0.terjangan || 5, dur: dt0.waktuHindar || 1.0,
     fast: dt0.percepat ?? 0.07, dmg: dt0.kerusakan || 12, msg: dt0.pesan || `${En.name} sekarat dan mengamuk untuk terakhir kalinya!`,
-    giant: PTYPE[dt0.proyektil] || 'claw2', tembus: dt0.gaya === 'tembus', lambat: parseLambat(dt0.lambat) };
+    giant: PTYPE[dt0.proyektil] || 'claw2', tembus: dt0.gaya === 'tembus', lambat: parseLambat(dt0.lambat),
+    soal: dt0.soal ? { waktu: (dt0.soal === true ? null : dt0.soal.waktu) || 6 } : null };   // soal hitung bilangan negatif menggantikan tombol HINDAR
   if (En.frenzy) En.frenzy.lambat = parseLambat(fz.lambat);   // 'tembus': terjangan menembus ke belakang petualang lalu berbalik
   const addAttack = (list, defProj, label, muzzle) => (a, i) => {
     const at = `${tag}, ${label}${i + 1}${a.judul ? ` ("${a.judul}")` : ''}`;
@@ -1590,6 +1591,7 @@ function renderQ() {
   }).join('');
 }
 function pickOpt(k) {
+  if (S.mode === 'lunge' && S.qte && S.qte.soal) return throesJawab(k);
   const A = S.atk;
   if (S.mode !== 'qteAtk' || A.picked !== null || A.i >= A.qs.length) return;
   const q = A.qs[A.i];
@@ -2025,7 +2027,7 @@ function lunge() {
   setTimeout(() => $('jumpBtn').focus({ preventScroll: true }), 30);
 }
 function pressDodge(auto = false) {
-  if (S.mode !== 'lunge' || S.qte.done) return;
+  if (S.mode !== 'lunge' || S.qte.done || S.qte.soal) return;   // mode soal: dihindari lewat jawaban
   const En = E(), Kn = K(), e = S.qte.t - S.qte.dur;
   S.qte.done = true;
   lambatSelesaiMenghindar();
@@ -2058,7 +2060,7 @@ function downOrThroes() {
 function startThroes(retry = false) {
   const En = E(), T0 = En.throes;
   S.ehp = 0; S.frenzy = !!En.frenzy; S.channel = null; renderHud();
-  S.throes = { i: 0, n: T0.n, dodged: 0, perfect: 0 };
+  S.throes = { i: 0, n: T0.n, dodged: 0, perfect: 0, hasil: [] };
   S.mode = 'throesIntro'; S.projs = []; ui.qteSeq.hidden = true;
   S.gb.anim = 'kena'; S.gb.frame = 0; S.gb.flash = 0.5; S.gb.shake = 0.5; S.gb.offT = 0; S.gb.ease = 4;
   wait(`${T0.name}!`);
@@ -2078,18 +2080,58 @@ function throesLunge() {
   S.lungeT = { x0: S.gb.off, x1: S.pl.x + (T0.tembus ? (S.gb.balik ? -1.2 : 1.2) : 3.4) - GX, ...diveH(), ...kilatSpec(En) };  // berhenti di depan, lalu cakaran raksasa meluncur
   S.giant = { rel: 0.5*dur, x0: null };
   S.gb.anim = 'terjang'; S.gb.frame = 0;
+  if (T0.soal) return throesSoal(dur);
   $('jumpEyebrow').textContent = `QTE · ${T0.name} · ${T.i + 1} dari ${T.n}`;
   $('jumpBtn').textContent = 'HINDAR!';
   showPanel('jump');
   setTimeout(() => $('jumpBtn').focus({ preventScroll: true }), 30);
 }
-function throesDodge(auto, e) {
+/* Amukan Terakhir dengan soal (sekarat.soal): selama soal tampil waktu melambat sehingga terjangan
+   berlangsung ±waktu detik nyata; Raja terus melaju tanpa berhenti. Benar = waktu kembali cepat dan
+   petualang menghindar dalam gerak lambat saat cakar tiba. Salah, atau cakar tiba sebelum dijawab = terkena.
+   Menjawab dalam setengah waktu = "Sempurna". */
+function throesSoal(dur) {
   const En = E(), T = S.throes, T0 = En.throes;
-  const grade = auto ? 'telat' : Math.abs(e) <= S.qte.perfect ? 'sempurna' : Math.abs(e) <= S.qte.good ? 'bagus' : e < 0 ? 'terlalu cepat' : 'telat';
+  if (!T.qs) T.qs = makeQuestions(T.n, soalQte());   // tiap empat terjangan memuat keempat operasi
+  const q = T.qs[T.i], lim = T0.soal.waktu*(S.relaxed ? 1.75 : 1);
+  Object.assign(S.qte, { soal: q, lim, real: 0, jawab: null, picked: null, lambatDone: true });
+  if (S.lungeT.kilat) S.lungeT.w = 0;   // tanpa ancang-ancang diam: Raja terus melaju sejak awal
+  const L = T0.lambat || parseLambat(true);
+  S.lambat = { t: 0, end: null, skala: Math.max(0.05, Math.min(1, dur/lim)), lama: L.lama };
+  renderThroesQ();
+  $('qWhy').textContent = `${En.name} menerjang! Jawab benar untuk menghindar.`;
+  ui.qteSeq.hidden = false; ui.qteSeq.classList.add('atas');   // di atas: petualang dan Raja tetap terlihat
+  showPanel('atk');
+}
+function renderThroesQ() {
+  const Q = S.qte, q = Q.soal, T = S.throes;
+  const pips = T.qs.map((_, i) => `<i class="${i < T.i ? (T.hasil[i] ? 'hit' : 'miss') : i === T.i ? 'now' : ''}"></i>`).join('');
+  ui.qteSeq.innerHTML = `<div class="qbox"><div class="pips">${pips}</div><div class="qtext">${q.text}</div><div class="timer"><i id="qtimer" style="width:${Q.jawab ? 0 : 100}%"></i></div></div>`;
+  $('atkEyebrow').textContent = `QTE · ${E().throes.name} · ${T.i + 1} dari ${T.n}`;
+  $('atkQ').textContent = q.text;
+  $('optGrid').innerHTML = q.opts.map((v, k) => {
+    let cls = 'btn ghost';
+    if (Q.picked !== null) { if (v === q.ans) cls = 'btn right'; else if (k === Q.picked) cls = 'btn wrong'; }
+    return `<button class="${cls}" data-k="${k}"${Q.picked !== null ? ' disabled' : ''}><small>${k + 1}</small>${neg(v)}</button>`;
+  }).join('');
+}
+function throesJawab(k) {
+  const Q = S.qte, q = Q.soal;
+  if (!Q || !q || Q.jawab) return;
+  Q.picked = k; const hit = k >= 0 && q.opts[k] === q.ans;
+  Q.jawab = { hit, cepat: hit && Q.real <= Q.lim/2 };
+  S.throes.hasil[S.throes.i] = hit;
+  S.lambat = null;   // waktu kembali cepat: Raja menerjang
+  renderThroesQ();
+  $('qWhy').textContent = hit ? (Q.jawab.cepat ? 'Benar dan cepat! Bersiap menghindar…' : 'Benar! Bersiap menghindar…') : `${k < 0 ? 'Waktu habis' : 'Salah'}! Jawabannya ${neg(q.ans)}. ${q.why}`;
+}
+function throesDodge(auto, e, nilai) {
+  const En = E(), T = S.throes, T0 = En.throes;
+  const grade = nilai ? nilai : auto ? 'telat' : Math.abs(e) <= S.qte.perfect ? 'sempurna' : Math.abs(e) <= S.qte.good ? 'bagus' : e < 0 ? 'terlalu cepat' : 'telat';
   const ok = grade === 'sempurna' || grade === 'bagus';
   kilatSkid();
   if (ok) { T.dodged++; if (grade === 'sempurna') T.perfect++; S.floats.push({ wx: S.pl.x, wy: S.pl.y + 2.4, text: grade === 'sempurna' ? 'Sempurna!' : 'Menghindar!', t: 0, good: true }); }
-  else hitPlayer(T0.dmg, `${grade === 'terlalu cepat' ? 'Terlalu cepat' : 'Telat'}! Cakaran raksasa mengenaimu.`);
+  else hitPlayer(T0.dmg, nilai ? `${S.qte.picked < 0 ? 'Waktu habis' : 'Jawaban salah'}! Cakaran raksasa mengenaimu.` : `${grade === 'terlalu cepat' ? 'Terlalu cepat' : 'Telat'}! Cakaran raksasa mengenaimu.`);
   // menembus ke cerminan rumahnya terhadap tengah arena (kiri), atau kembali ke rumah (kanan)
   if (T0.tembus) { S.tembus = { t: 0, x0: S.gb.off, x1: S.gb.balik ? 0 : 2*tengahX() - 2*GX, flip: false }; S.gb.anim = 'terjang'; if (ok) S.giant = null; }   // cakaran meleset: lenyap agar Raja yang menembus terlihat jelas
   else { S.gb.offT = 0; S.gb.ease = 5; S.gb.anim = 'idle'; }
@@ -2098,13 +2140,13 @@ function throesDodge(auto, e) {
   if (S.hp <= 0) { S.mode = 'idle'; return setTimeout(defeat, 900); }
   S.mode = 'dash';
   S.mv = { x0: S.pl.x, y0: S.pl.y, x1: S.pl.x, y1: S.pl.y, t: 0, dur: 0.55, arc: ok ? 1.8 : 0.4, face: S.gb.balik ? -1 : 1,
-    then: () => { if (T.i >= T.n) finishThroes(); else setTimeout(throesLunge, 380); } };
-  wait(`${T0.name}: ${T.i} dari ${T.n}`);
+    then: () => { if (T.i >= T.n) finishThroes(); else setTimeout(throesLunge, nilai && !ok ? 2600 : 380); } };   // salah: jeda membaca pembahasan
+  if (!nilai) wait(`${T0.name}: ${T.i} dari ${T.n}`);
 }
 function finishThroes() {
   const En = E(), T = S.throes;
   S.throesLog = { name: En.throes.name, dodged: T.dodged, n: T.n, perfect: T.perfect };
-  S.throes = null; S.giant = null; S.throesDone = true;
+  S.throes = null; S.giant = null; S.throesDone = true; ui.qteSeq.hidden = true;
   S.gb.anim = 'kena'; S.gb.frame = 0; S.gb.flash = 0.6;
   toast(T.dodged === T.n ? `Semua ${T.n} ${lungeWord(En)} terhindar! ${En.name} roboh.` : `${En.name} kehabisan tenaga dan roboh. ${T.dodged} dari ${T.n} ${lungeWord(En)} terhindar.`, 2800);
   setTimeout(enemyDown, 900);
@@ -2173,7 +2215,7 @@ function inferno(then) {
 }
 document.addEventListener('keydown', e => {
   if ((S.mode === 'qteJump' || S.mode === 'lunge') && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); pressJump(); return; }
-  if (S.mode === 'qteAtk' && /^[1-4]$/.test(e.key)) { e.preventDefault(); pickOpt(+e.key - 1); }
+  if ((S.mode === 'qteAtk' || S.mode === 'lunge' && S.qte && S.qte.soal) && /^[1-4]$/.test(e.key)) { e.preventDefault(); pickOpt(+e.key - 1); }
   if (S.mode === 'channel' && (e.key === '1' || e.key === '2')) { e.preventDefault(); (e.key === '1' ? chooseRock : chooseForce)(); }
 });
 $('optGrid').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) pickOpt(+b.dataset.k); });
@@ -2330,7 +2372,19 @@ function update(dt) {
       const v = (S.qte.t - G.rel)/(S.qte.dur - G.rel);
       G.x = G.x0 + (S.pl.x - G.x0)*v;
     }
-    if (!S.qte.done && S.qte.t > S.qte.dur + S.qte.good) pressDodge(true);
+    const Q = S.qte;
+    if (Q.soal && !Q.done) {
+      if (!Q.jawab) {
+        Q.real += dt/(S.ts || 1);
+        const el = document.getElementById('qtimer'); if (el) el.style.width = Math.max(0, 100*(1 - Q.t/Q.dur)) + '%';
+        if (Q.t >= Q.dur) throesJawab(-1);   // terlambat: cakar sudah tiba
+      }
+      if (Q.jawab && Q.t >= Q.dur) {
+        Q.done = true;
+        const Lb = E().throes.lambat || parseLambat(true); S.lambat = { t: 0, end: Lb.lama, skala: Lb.skala, lama: Lb.lama };   // hindaran / kena dalam gerak lambat
+        throesDodge(false, 0, Q.jawab.hit ? (Q.jawab.cepat ? 'sempurna' : 'bagus') : 'telat');
+      }
+    } else if (!Q.done && Q.t > Q.dur + Q.good) pressDodge(true);
   }
   if (S.xbow) S.xbow.t += dt;
   if (S.giant && S.mode !== 'lunge' && S.giant.x0 !== null) { S.giant.x += (S.giant.dir || -1)*dt*9; if (S.giant.x < XMIN - 3 || S.giant.x > XMAX + 3) S.giant = null; }
@@ -3089,7 +3143,7 @@ function drawProjs() {
   }
 }
 function drawQte() {
-  if ((S.mode !== 'qteJump' && S.mode !== 'lunge') || !S.qte) return;
+  if ((S.mode !== 'qteJump' && S.mode !== 'lunge') || !S.qte || S.qte.soal) return;
   const Q = S.qte, pl = S.pl;
   const cx = sx(pl.x), cy = sy(pl.y + 0.8);
   const R0 = U*0.95;
@@ -3533,6 +3587,9 @@ if (PRATINJAU) {
     _update(dt);
     // QTE lompat/hindar otomatis: tekan tepat saat lingkaran emas menyentuh lingkaran putih
     if (pv.auto && (S.mode === 'qteJump' || S.mode === 'lunge') && S.qte && !S.qte.done && S.qte.t >= S.qte.dur) pressJump();
+    if (pv.ans !== 'manual' && S.mode === 'lunge' && S.qte && S.qte.soal && !S.qte.jawab && S.qte.real >= 1.2) {   // soal Amukan Terakhir otomatis
+      const q = S.qte.soal; pickOpt(pv.ans === 'benar' ? q.opts.indexOf(q.ans) : q.opts.findIndex(o => o !== q.ans));
+    }
     // soal tebas / lempar batu otomatis
     const A = S.atk;
     if (pv.ans !== 'manual' && S.mode === 'qteAtk' && A && A.picked === null && A.i < A.qs.length && A.t >= 0.7) {
