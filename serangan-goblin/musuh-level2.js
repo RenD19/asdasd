@@ -144,7 +144,7 @@ MUSUH.push({
   // Hindari dengan QTE; setelah terjangan terakhir ia roboh. Tumbang di fase ini = hanya fase ini yang diulang.
   sekarat: {
     nama: 'Amukan Terakhir',
-    terjangan: 5,
+    terjangan: 5,               // termasuk serangan terakhir (akhir), jadi 4 terjangan + 1 sapuan
     waktuHindar: 1.0,           // terjangan pertama; tiap terjangan berikutnya lebih cepat
     percepat: 0.07,             // 1,0 → 0,72 detik (mode santai x1,5)
     kerusakan: 12,
@@ -156,5 +156,9 @@ MUSUH.push({
     // QTE berupa soal hitung bilangan negatif (seperti soal tebas). waktu = detik nyata sampai cakar tiba
     // (santai ×1,75); Raja terus melaju dalam gerak lambat, terlambat menjawab = terkena
     soal: { waktu: 8 },
+    // Serangan terakhir menggantikan terjangan ke-5: Raja menyapu tanah dengan cakar (Bulan Sabit Bayangan).
+    // Gali ke belakang Raja: tepat = serangan kejutan terakhir, Raja roboh. Gagal = checkpoint di sapuan ini (tulis ulang fungsi).
+    akhir: { judul: 'Sapuan cakar terakhir', jenis: 'gali', kerusakan: 30, bentuk: 'akar', animasi: 'serang', galiMenyerang: 10,
+      titik: [[1, 0, 'lubang masuk'], [6, 0, 'lubang keluar di belakang Raja'], [2, -2, 'celah di antara batu']] },   // y = 0,5(x − 1)(x − 6)
   },
 });

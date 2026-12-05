@@ -101,6 +101,21 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-05 · Sapuan cakar terakhir: gali ke belakang Raja (penutup Amukan Terakhir)
+
+**Perubahan:** `sekarat.akhir` adalah serangan gali yang menggantikan terjangan ke-5. Jadi Amukan Terakhir berisi 4 terjangan dengan soal bilangan negatif, lalu sapuan Bulan Sabit Bayangan. Siswa menulis fungsi terowongan dengan a > 0 dari (1, 0) ke (6, 0) melewati (2, −2), yaitu y = 0,5(x − 1)(x − 6) dengan titik terdalam −3,125. Lubang keluar ada di belakang Raja. Kalau tepat, muncul "Serangan kejutan terakhir!" dan Raja roboh. Atas permintaan j, kegagalan memakai **checkpoint di sapuan terakhir**: siswa kembali merencanakan dan menulis ulang fungsi. Tumbang di sapuan ini juga hanya mengulang sapuan, bukan terjangan.
+
+| Dimensi | Prediksi (briefing) | Hasil | Status |
+|---|---|---|---|
+| Ide kunci | Menguatkan: bos ditutup dengan soal akar/a > 0. | Bentuk akar, lubang = akar, titik "celah" menentukan a. Bukan kembaran soal gali Raja lain (0,5(x − 1)(x − 5) dan 0,5x(x − 4)). | ✅ |
+| Beban kognitif | Naik di akhir bos. | Peralihan dari panel soal hitung ke panel rencana gali, disertai toast "Gali ke belakangnya". | ⏳ siswa |
+| QTE | 4 soal hitung + QTE GALI. | Sesuai. | ✅ |
+| Motivasi | Penutup memuaskan, checkpoint jauh bisa membuat frustrasi. | Checkpoint dipindah ke sapuan terakhir (permintaan j), jadi risiko frustrasi turun. Uji: lintasan dangkal 0,25(x − 1)(x − 6) kena −30, "Terlalu dangkal!", kembali ke rencana. Setelah diperbaiki, Raja roboh. | ✅ (pratinjau) |
+| Siswa lemah vs kuat | Lemah paling berisiko. | Umpan balik dan petunjuk gali biasa tersedia di checkpoint. Percobaan dihitung. | ⏳ siswa |
+| Perangkat | Panel rencana dan kamera gali sudah teruji. | 1366×768 dan 360×670 tanpa galat. | ✅ |
+
+**Pelajaran untuk kerangka:** checkpoint sebaiknya berada di soal yang gagal, bukan di awal rangkaian. Mengulang soal yang sudah benar tidak menambah latihan, hanya waktu.
+
 ### 2026-12-05 · Lompat sebelum bersentuhan (jawaban benar)
 
 **Perubahan:** atas permintaan j, kalau jawabannya benar petualang mulai melompat saat Raja masih ±3,7 satuan jauhnya, bukan saat Raja sudah menempel. Lompatan dibuat lebih tinggi (3,6 satuan, 0,7 dtk), dan Raja menembus dengan kecepatan tetap 10,4 satuan/dtk, sehingga melewati petualang tepat di puncak lompatan. Jawaban salah atau terlambat tidak berubah.

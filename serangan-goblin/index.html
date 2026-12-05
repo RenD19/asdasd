@@ -933,6 +933,12 @@ function normalizeEnemy(m, n) {
     (fz.serangan || []).forEach(addAttack(En.frenzy.attacks, En.frenzy.projType, 'amukan, serangan ', [En.muzzle[0], En.muzzle[1] + En.frenzy.fly.h]));
     if (!En.frenzy.attacks.length) { WARN.push(`${tag}: amukan tidak punya serangan yang valid, jadi amukan dimatikan.`); En.frenzy = null; }
   }
+  if (En.throes && dt0.akhir) {   // sekarat.akhir: serangan gali penutup menggantikan terjangan terakhir
+    const L = []; addAttack(L, En.projType, 'sekarat, serangan ', En.muzzle)(dt0.akhir, 0);
+    En.throes.akhir = L[0] && L[0].dig ? L[0] : null;
+    if (L[0] && !L[0].dig) WARN.push(`${tag}: sekarat.akhir harus serangan jenis gali. Dilewati.`);
+    if (En.throes.akhir) { En.throes.akhir.label = 'serangan terakhir'; En.throes.akhir.title = dt0.akhir.judul || 'Serangan kejutan terakhir'; }
+  }
   if (!En.attacks.length) { WARN.push(`${tag}: tidak punya serangan yang valid, jadi tidak dimunculkan.`); return null; }
   return En;
 }
@@ -1089,7 +1095,7 @@ const ui = {
   fx: $('fx'), parse: $('parse'), ready: $('readyBtn'), hint: $('hintBtn'), fb: $('feedback'),
 };
 const E = () => ENEMIES[S.e];
-const ATK = () => S.frenzy && E().frenzy ? E().frenzy.attacks : E().attacks;
+const ATK = () => S.akhir && E().throes && E().throes.akhir ? [E().throes.akhir] : S.frenzy && E().frenzy ? E().frenzy.attacks : E().attacks;
 const K = () => ATK()[S.a % ATK().length];
 $('relaxed').addEventListener('change', e => { S.relaxed = e.target.checked; });
 
@@ -1202,7 +1208,7 @@ function skalaWaktu(rdt) {
   return S.ts;
 }
 function lambatSelesaiMenghindar() { if (S.lambat && S.lambat.end == null) S.lambat.end = S.lambat.t + S.lambat.lama; }
-function resetBoss() { S.lambat = null; S.tembus = null; S.gb.balik = false; S.bulan = null; S.channel = null; S.ultDone = false; S.forced = false; S.stun = false; S.inferno = null; S.thrown = []; S.shots = []; S.frenzy = false; S.xbow = null; S.dodgeBonus = 0; S.lungeT = null; S.throes = null; S.giant = null; S.throesDone = false; S.hop = null; S.needDodge = true; S.perch = null; S.missFb = null; S.shot = null; S.target = null; S.desakDone = false; S.punggung = false; S.mundur = null; setMirror(false); }
+function resetBoss() { S.akhir = false; S.lambat = null; S.tembus = null; S.gb.balik = false; S.bulan = null; S.channel = null; S.ultDone = false; S.forced = false; S.stun = false; S.inferno = null; S.thrown = []; S.shots = []; S.frenzy = false; S.xbow = null; S.dodgeBonus = 0; S.lungeT = null; S.throes = null; S.giant = null; S.throesDone = false; S.hop = null; S.needDodge = true; S.perch = null; S.missFb = null; S.shot = null; S.target = null; S.desakDone = false; S.punggung = false; S.mundur = null; setMirror(false); }
 /* Kamera cermin untuk serangan arah kiri: layar = camM·u + camT (u = posisi layar biasa).
    camM = −1 berarti dunia dicerminkan; label sumbu x menampilkan −x. */
 function setMirror(m) { S.mirror = m; S.camM = m ? -1 : 1; S.camT = m ? Wpx : 0; }
@@ -1283,7 +1289,7 @@ function enterPlan() {
   } else if (S.bulan) { S.bulan = null; S.gb.offT = 0; S.gb.ease = 2.6; }
   showPanel('plan');
   const round = S.a + 1;
-  $('pzEyebrow').textContent = `${E().name} · serangan ${round}${S.a >= E().attacks.length ? ' (ulangan)' : ''} · ${jauhTembak() ? (S.target.fly ? 'Tembak ke titik' : 'Tembak ke akar') : FORMS[Kc.kind].name}`;
+  $('pzEyebrow').textContent = `${E().name} · ${S.akhir ? E().throes.name + ' · serangan terakhir' : `serangan ${round}${S.a >= E().attacks.length ? ' (ulangan)' : ''}`} · ${jauhTembak() ? (S.target.fly ? 'Tembak ke titik' : 'Tembak ke akar') : FORMS[Kc.kind].name}`;
   $('pzTitle').textContent = Kc.title;
   $('pzForm').textContent = jauhTembak() ? (S.target.fly ? FORMS.vertex.form : FORMS.roots.form) : FORMS[Kc.kind].form;
   $('pzClues').innerHTML = jauhTembak() ? `<li title="tempat ${projKata()} lepas"><span class="dot"></span><span class="coord">${pt(S.target.rp, S.target.hy)}</span><span class="what">tanganmu</span></li><li title="${S.target.fly ? 'posisi musuh' : 'pijakan musuh'}"><span class="dot"></span><span class="coord">${pt(S.target.rx, S.target.y)}</span><span class="what">${S.target.fly ? 'posisi musuh' : 'pijakan musuh'}</span></li>` : (Kc.desak ? [[Kc.h, null, `${Kc.desak.nama} di sumbu simetri`], ...Kc.clues] : (Kc.w || Kc).clues).map(([x, y, w, h]) => `<li title="${escapeHtml(w)}"><span class="dot${h ? ' sembunyi' : ''}"></span><span class="coord">${y === null ? 'x = ' + fmt(x) : h ? `(?, ${fmt(y)})` : pt(x, y)}</span><span class="what">${escapeHtml(labelChip(w))}${h ? ' (cari dengan simetri)' : ''}</span></li>`).join('');
@@ -1433,6 +1439,25 @@ function hitPlayer(dmg, msg) {
 
 function afterJump() {
   const Kc = K(), J = S.jump;
+  if (S.akhir && S.throes) {   // serangan terakhir Amukan Terakhir
+    if (J.ok) {
+      Kc.answer = Kc.answer || J.src; Kc.jumpGrade = J.grade;
+      ui.fb.className = 'feedback good'; ui.fb.hidden = false;
+      ui.fb.innerHTML = `<span class="tag">Lolos!</span>Terowongan y = ${escapeHtml(J.src)} keluar tepat di belakang ${E().name}.`;
+      return akhirBerhasil();
+    }
+    return setTimeout(() => {
+      if (S.hp <= 0) return defeat();
+      S.pl.dig = null; S.jump = null; S.projs = [];
+      ui.fb.className = 'feedback bad'; ui.fb.hidden = false;
+      // checkpoint di serangan terakhir: perbaiki fungsi lalu gali lagi, tanpa mengulang terjangan
+      S.pl.x = Kc.p; S.pl.y = 0; S.pl.anim = 'petualang_idle'; S.mode = 'plan';
+      ui.fb.innerHTML = `<span class="tag">Terkena sapuan! (percobaan ${Kc.attempts})</span>${feedbackFor(Kc.w || Kc, S.guess.w || S.guess)}`;
+      showPanel('plan'); ui.ready.disabled = !S.guess;
+      toast(`Checkpoint! Kamu tetap di sapuan terakhir. Perbaiki fungsimu (a > 0) dan gali lagi.`, 3000);
+      if (matchMedia('(pointer: fine)').matches) ui.fx.focus({ preventScroll: true });
+    }, 1300);
+  }
   if (J.ok) {
     Kc.answer = Kc.answer || J.src;
     Kc.jumpGrade = J.grade;
@@ -2061,7 +2086,8 @@ function downOrThroes() {
 function startThroes(retry = false) {
   const En = E(), T0 = En.throes;
   S.ehp = 0; S.frenzy = !!En.frenzy; S.channel = null; renderHud();
-  S.throes = { i: 0, n: T0.n, dodged: 0, perfect: 0, hasil: [] };
+  if (S.akhir) { S.akhir = false; S.bulan = null; S.jump = null; S.pl.dig = null; ui.fb.hidden = true; }
+  S.throes = { i: 0, n: T0.n, nL: T0.akhir ? T0.n - 1 : T0.n, dodged: 0, perfect: 0, hasil: [] };
   S.mode = 'throesIntro'; S.projs = []; ui.qteSeq.hidden = true;
   S.gb.anim = 'kena'; S.gb.frame = 0; S.gb.flash = 0.5; S.gb.shake = 0.5; S.gb.offT = 0; S.gb.ease = 4;
   wait(`${T0.name}!`);
@@ -2093,7 +2119,7 @@ function throesLunge() {
    Menjawab dalam setengah waktu = "Sempurna". */
 function throesSoal(dur) {
   const En = E(), T = S.throes, T0 = En.throes;
-  if (!T.qs) T.qs = makeQuestions(T.n, soalQte());   // tiap empat terjangan memuat keempat operasi
+  if (!T.qs) T.qs = makeQuestions(T.nL, soalQte());   // tiap empat terjangan memuat keempat operasi
   const q = T.qs[T.i], lim = T0.soal.waktu*(S.relaxed ? 1.75 : 1);
   Object.assign(S.qte, { soal: q, lim, real: 0, jawab: null, picked: null, lambatDone: true });
   if (S.lungeT.kilat) S.lungeT.w = 0;   // tanpa ancang-ancang diam: Raja terus melaju sejak awal
@@ -2144,15 +2170,39 @@ function throesDodge(auto, e, nilai) {
   if (S.hp <= 0) { S.mode = 'idle'; return setTimeout(defeat, 900); }
   S.mode = 'dash';
   S.mv = { x0: S.pl.x, y0: S.pl.y, x1: S.pl.x, y1: S.pl.y, t: 0, dur: T0.tembus && ok ? 0.7 : 0.55, arc: ok ? (T0.tembus ? 3.6 : 1.8) : 0.4,   // tembus: lompatan tinggi agar Raja (±2,6 satuan) lewat di bawah face: S.gb.balik ? -1 : 1,
-    then: () => { if (T.i >= T.n) finishThroes(); else setTimeout(throesLunge, nilai && !ok ? 2600 : 380); } };   // salah: jeda membaca pembahasan
+    then: () => { if (T.i >= T.nL) { if (T0.akhir) setTimeout(startAkhir, nilai && !ok ? 2600 : 600); else finishThroes(); } else setTimeout(throesLunge, nilai && !ok ? 2600 : 380); } };   // salah: jeda membaca pembahasan
   if (!nilai) wait(`${T0.name}: ${T.i} dari ${T.n}`);
+}
+/* Serangan terakhir (sekarat.akhir): Raja menyapu tanah dengan cakar (gali), petualang harus menggali
+   ke belakang Raja. Tepat = serangan kejutan terakhir dan Raja roboh. Gagal = checkpoint di serangan ini:
+   kembali merencanakan (tumbang pun hanya mengulang serangan terakhir, bukan terjangan). */
+function startAkhir() {
+  const En = E(), Kc = En.throes.akhir;
+  S.akhir = true; S.a = 0; S.lambat = null; S.tembus = null; S.gb.balik = false;
+  ui.qteSeq.hidden = true;
+  if (S.mirror) setMirror(false);
+  S.gb.anim = 'serang'; S.gb.frame = 0; S.gb.flash = 0.4; S.gb.offT = 0; S.gb.ease = 4;
+  toast(`${En.name} menancapkan cakarnya ke tanah untuk sapuan terakhir! Gali ke belakangnya dan serang dari bawah.`, 3200);
+  S.mode = 'dash';
+  S.mv = { x0: S.pl.x, y0: S.pl.y, x1: Kc.p, y1: 0, t: 0, fast: true, arc: 1.2, face: 1, then: enterPlan };
+  wait('Sapuan terakhir!');
+}
+function akhirBerhasil() {
+  const En = E(), gb = S.gb, T = S.throes;
+  gb.flash = 0.8; gb.anim = 'kena'; gb.frame = 0; gb.shake = 0.6; gb.hop = 0.3; gb.hopK = 0.6;
+  S.floats.push({ wx: GX + gb.off - 0.6, wy: 1.6, text: 'Serangan kejutan terakhir!', t: 0, good: true });
+  for (let i = 0; i < 24; i++) S.sparks.push({ x: GX + gb.off - 0.3, y: 0.3, vx: (Math.random() - 0.5)*7, vy: Math.random()*8, t: 0, c: i % 3 ? '#b9a58a' : '#ffec96' });
+  T.akhirOk = true;
+  setTimeout(finishThroes, 900);
 }
 function finishThroes() {
   const En = E(), T = S.throes;
   S.throesLog = { name: En.throes.name, dodged: T.dodged, n: T.n, perfect: T.perfect };
   S.throes = null; S.giant = null; S.throesDone = true; ui.qteSeq.hidden = true;
   S.gb.anim = 'kena'; S.gb.frame = 0; S.gb.flash = 0.6;
-  toast(T.dodged === T.n ? `Semua ${T.n} ${lungeWord(En)} terhindar! ${En.name} roboh.` : `${En.name} kehabisan tenaga dan roboh. ${T.dodged} dari ${T.n} ${lungeWord(En)} terhindar.`, 2800);
+  S.bulan = null;   // S.akhir tetap sampai resetBoss: arena tetap menampilkan soal sapuan terakhir saat Raja roboh
+  if (T.akhirOk) toast(`${En.name} roboh oleh serangan kejutan terakhirmu! ${T.dodged} dari ${T.nL} ${lungeWord(En)} terhindar.`, 3200);
+  else toast(T.dodged === T.n ? `Semua ${T.n} ${lungeWord(En)} terhindar! ${En.name} roboh.` : `${En.name} kehabisan tenaga dan roboh. ${T.dodged} dari ${T.n} ${lungeWord(En)} terhindar.`, 2800);
   setTimeout(enemyDown, 900);
 }
 
@@ -2268,10 +2318,13 @@ function defeat() {
     <div><button class="btn" id="retryBtn">Coba lagi</button></div>`);
   const inThroes = !!S.throes, En0 = E(), cf = S.ckpt ? ckptFrac(En0) : 0;
   const ckptHp = cf ? Math.floor(cf*En0.hp) : 0, ckptFrenzy = !!(cf && En0.frenzy);
-  if (inThroes) ui.ovCard.querySelector('p:not(.eyebrow)').textContent = `Nyawamu pulih penuh. Hanya ${E().throes.name} yang diulang; soal yang sudah kamu kerjakan tetap tercatat.`;
+  if (inThroes) ui.ovCard.querySelector('p:not(.eyebrow)').textContent = S.akhir ? `Checkpoint! Nyawamu pulih penuh dan kamu mulai lagi di sapuan cakar terakhir.` : `Nyawamu pulih penuh. Hanya ${E().throes.name} yang diulang; soal yang sudah kamu kerjakan tetap tercatat.`;
   else if (cf) ui.ovCard.querySelector('p:not(.eyebrow)').textContent = `Checkpoint! Nyawamu pulih penuh dan ${En0.name} mulai lagi dari ${ckptHp} nyawa${ckptFrenzy ? ` di awal mode ${En0.frenzy.name.toLowerCase()}` : ''}, bukan dari awal. Lintasan yang sudah kamu temukan tetap tercatat.`;
   $('retryBtn').addEventListener('click', () => {
-    if (inThroes) { ui.overlay.hidden = true; S.hp = 100; S.projs = []; S.pl.anim = 'petualang_idle'; renderHud(); return startThroes(true); }
+    if (inThroes) {
+      ui.overlay.hidden = true; S.hp = 100; S.projs = []; S.pl.anim = 'petualang_idle'; S.pl.dig = null; S.jump = null; renderHud();
+      return S.akhir ? startAkhir() : startThroes(true);   // checkpoint serangan terakhir
+    }
     ui.overlay.hidden = true; S.hp = 100; S.ehp = cf ? ckptHp : E().hp; S.projs = [];
     resetBoss(); S.gb.anim = 'idle'; S.gb.frame = 0; S.gb.off = S.gb.offT = 0; S.scrollX = 0;
     S.pl.x = K().p; S.pl.y = K().yp; S.pl.anim = 'petualang_idle'; S.pl.dig = null; S.pl.face = 1;
