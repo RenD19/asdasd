@@ -101,6 +101,10 @@ Ukuran yang bisa dipakai tanpa siswa: playthrough otomatis (Playwright), hitung 
 
 Entri terbaru di atas. Status: ✅ terbukti · ⚠️ sebagian · ❌ meleset · ⏳ belum bisa diukur.
 
+### 2026-12-05 · Transisi ke sapuan cakar terakhir
+
+**Perubahan:** setelah terjangan ke-4, Raja melompat melengkung (tinggi 2,4, 0,95 dtk) ke posisi sapuan di antara kedua lubang. Pada saat yang sama, petualang otomatis melompat mundur ke lubang masuk. Raja mendarat dengan debu dan guncangan. Setelah itu wind up Tarik Ayun diputar (kamera turun, zona −1 < y < 5 berkedip), dan baru kemudian panel fungsi (a > 0) muncul, tanpa wind up kedua. Efek ke belajar: netral sampai sedikit membantu, karena siswa melihat zona bahaya sebelum mulai menulis fungsi. Fase ini bertambah ±2,5 dtk. Pratinjau 1366×768 dan 360×670 tanpa galat. ✅
+
 ### 2026-12-05 · Petualang selalu menghadap Raja (terjangan Amukan Terakhir)
 
 **Perubahan:** selama terjangan Amukan Terakhir, arah hadap petualang dihitung dari posisi Raja di setiap frame. Sebelumnya arah hadap ikut arah lompatan, sehingga petualang kadang membelakangi Raja. Efek ke belajar: netral, karena tidak ada soal yang berubah. Hasil uji pratinjau 1366×768: dari 785 frame dengan Raja berjarak > 0,3 satuan, 785 frame menghadap Raja dan 0 membelakangi. Tanpa galat. ✅

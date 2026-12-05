@@ -1208,7 +1208,7 @@ function skalaWaktu(rdt) {
   return S.ts;
 }
 function lambatSelesaiMenghindar() { if (S.lambat && S.lambat.end == null) S.lambat.end = S.lambat.t + S.lambat.lama; }
-function resetBoss() { S.akhir = false; S.lambat = null; S.tembus = null; S.gb.balik = false; S.bulan = null; S.channel = null; S.ultDone = false; S.forced = false; S.stun = false; S.inferno = null; S.thrown = []; S.shots = []; S.frenzy = false; S.xbow = null; S.dodgeBonus = 0; S.lungeT = null; S.throes = null; S.giant = null; S.throesDone = false; S.hop = null; S.needDodge = true; S.perch = null; S.missFb = null; S.shot = null; S.target = null; S.desakDone = false; S.punggung = false; S.mundur = null; setMirror(false); }
+function resetBoss() { S.rajaLompat = null; S.akhir = false; S.lambat = null; S.tembus = null; S.gb.balik = false; S.bulan = null; S.channel = null; S.ultDone = false; S.forced = false; S.stun = false; S.inferno = null; S.thrown = []; S.shots = []; S.frenzy = false; S.xbow = null; S.dodgeBonus = 0; S.lungeT = null; S.throes = null; S.giant = null; S.throesDone = false; S.hop = null; S.needDodge = true; S.perch = null; S.missFb = null; S.shot = null; S.target = null; S.desakDone = false; S.punggung = false; S.mundur = null; setMirror(false); }
 /* Kamera cermin untuk serangan arah kiri: layar = camM·u + camT (u = posisi layar biasa).
    camM = −1 berarti dunia dicerminkan; label sumbu x menampilkan −x. */
 function setMirror(m) { S.mirror = m; S.camM = m ? -1 : 1; S.camT = m ? Wpx : 0; }
@@ -1285,7 +1285,8 @@ function enterPlan() {
   if (Kc.desak && !S.desakDone) return startDesak();
   if (Kc.desak) { S.gb.offT = Kc.h - GX; S.gb.ease = 6; }
   if (bulanSabit(Kc)) {   // Bulan Sabit Bayangan: Raja maju ke antara kedua lubang, lubang keluar di belakangnya
-    S.gb.offT = Kc.q - 1.3 - GX; S.gb.ease = 3; S.bulan = { t0: S.t + 0.6 };
+    S.gb.offT = Kc.q - 1.3 - GX; S.gb.ease = 3;
+    if (!(S.akhir && S.bulan && S.bulan.t0 < S.t)) S.bulan = { t0: S.t + 0.6 };   // sapuan terakhir: wind up sudah diputar sebelum panel
   } else if (S.bulan) { S.bulan = null; S.gb.offT = 0; S.gb.ease = 2.6; }
   showPanel('plan');
   const round = S.a + 1;
@@ -2181,11 +2182,28 @@ function startAkhir() {
   S.akhir = true; S.a = 0; S.lambat = null; S.tembus = null; S.gb.balik = false;
   ui.qteSeq.hidden = true;
   if (S.mirror) setMirror(false);
-  S.gb.anim = 'serang'; S.gb.frame = 0; S.gb.flash = 0.4; S.gb.offT = 0; S.gb.ease = 4;
-  toast(`${En.name} menancapkan cakarnya ke tanah untuk sapuan terakhir! Gali ke belakangnya dan serang dari bawah.`, 3200);
+  // transisi: Raja melompat ke antara kedua lubang bersamaan dengan petualang melompat mundur ke lubang masuk,
+  // lalu wind up Tarik Ayun, baru panel fungsi muncul
+  const gb = S.gb, dur = 0.95;
+  gb.anim = 'terjang'; gb.frame = 0; gb.flash = 0.3;
+  S.rajaLompat = { t: 0, dur, x0: gb.off, x1: Kc.q - 1.3 - GX, h: 2.4 };
+  toast(`${En.name} melompat untuk sapuan terakhir! Gali ke belakangnya dan serang dari bawah.`, 3000);
   S.mode = 'dash';
-  S.mv = { x0: S.pl.x, y0: S.pl.y, x1: Kc.p, y1: 0, t: 0, fast: true, arc: 1.2, face: 1, then: enterPlan };
+  S.mv = { x0: S.pl.x, y0: S.pl.y, x1: Kc.p, y1: 0, t: 0, dur, arc: 1.8, face: 1, then: () => {
+    S.mode = 'akhirWind'; S.bulan = { t0: S.t + 0.15 }; wait(`${En.name} menarik cakarnya…`);
+    setTimeout(enterPlan, (0.15 + BULAN_WIND)*1000 + 150);
+  } };
   wait('Sapuan terakhir!');
+}
+function updateRajaLompat(dt) {
+  const R = S.rajaLompat, gb = S.gb; if (!R) return;
+  R.t += dt; const u = Math.min(1, R.t/R.dur);
+  gb.off = gb.offT = R.x0 + (R.x1 - R.x0)*u;
+  if (u >= 1) {   // mendarat: debu + guncangan
+    S.rajaLompat = null; gb.anim = 'idle'; gb.shake = 0.35; gb.ease = 9;
+    const x = GX + gb.off;
+    for (let i = 0; i < 16; i++) { const a = i/16*Math.PI*2; S.sparks.push({ x: x + Math.cos(a)*0.4, y: 0.08, vx: Math.cos(a)*3.5, vy: 0.6 + Math.abs(Math.sin(a))*2, t: 0, c: i % 2 ? '#b9a58a' : '#e8dcc6' }); }
+  }
 }
 function akhirBerhasil() {
   const En = E(), gb = S.gb, T = S.throes;
@@ -2385,7 +2403,7 @@ function update(dt) {
   // Amukan Terakhir (terjangan): petualang selalu menghadap Raja, termasuk saat Raja melintas di bawahnya
   if (S.throes && !S.akhir && !gb.dead) { const dx = GX + gb.off - pl.x; if (Math.abs(dx) > 0.05) pl.face = dx > 0 ? 1 : -1; }
   S.axA = 1;
-  const wantDeep = Kc.dig && ['move', 'plan', 'qteJump', 'jump', 'shoot', 'pan', 'introEnemy', 'idle', 'intro'].includes(S.mode);
+  const wantDeep = Kc.dig && ['move', 'plan', 'qteJump', 'jump', 'shoot', 'pan', 'introEnemy', 'idle', 'intro', 'akhirWind'].includes(S.mode);
   S.camY += ((wantDeep ? DIG_VIEW : 0) - S.camY)*Math.min(1, dt*3.5);
   if (S.mode === 'channel') {
     S.channel.t += dt;
@@ -2449,7 +2467,7 @@ function update(dt) {
   }
   if (S.xbow) S.xbow.t += dt;
   if (S.giant && S.mode !== 'lunge' && S.giant.x0 !== null) { S.giant.x += (S.giant.dir || -1)*dt*9; if (S.giant.x < XMIN - 3 || S.giant.x > XMAX + 3) S.giant = null; }
-  updateTembus(dt);
+  updateTembus(dt); updateRajaLompat(dt);
   if (S.mode === 'qteJump') {
     S.qte.t += dt;
     if (!S.qte.done && S.qte.t > S.qte.dur + S.qte.good) launch('telat');
@@ -2798,7 +2816,7 @@ function zonaBulan(rx, a) {   // siluet peringatan + garis batas y = 5 dan y = �
   ctx.restore();
 }
 function drawBulanWind() {
-  const B = S.bulan, Kc = K(); if (!B || !bulanSabit(Kc) || !['plan', 'qteJump'].includes(S.mode)) return;
+  const B = S.bulan, Kc = K(); if (!B || !bulanSabit(Kc) || !['plan', 'qteJump', 'akhirWind'].includes(S.mode)) return;
   const u = (S.t - B.t0)/BULAN_WIND, rx = GX + S.gb.off; if (u < 0) return;
   if (u < 1) {
     const r = U*(0.12 + 0.3*u), ox = sx(rx - 0.55*E().scale), oy = sy(1.35*E().scale);   // di cakar yang terangkat (tetap terlihat saat kamera gali turun)
@@ -3069,7 +3087,8 @@ function drawGoblin() {
   y -= fh*U;
   if (F.bob && !gb.dead && S.mode !== 'lunge') y -= Math.sin(S.t*3.2)*F.bob*U;
   if (gb.shake > 0) x += Math.sin(S.t*80)*3;
-  if (gb.hop > 0) y -= Math.sin(gb.hop/0.3*Math.PI)*U*(gb.hopK || 0.25);              // lompatan kecil saat terdorong
+  if (gb.hop > 0) y -= Math.sin(gb.hop/0.3*Math.PI)*U*(gb.hopK || 0.25);
+  if (S.rajaLompat) y -= Math.sin(Math.min(1, S.rajaLompat.t/S.rajaLompat.dur)*Math.PI)*U*S.rajaLompat.h;   // lompatan ke posisi sapuan              // lompatan kecil saat terdorong
   if (gb.dodge) {                                                        // menghindar: geser menjauh, lalu kembali
     const u = gb.dodge.t/gb.dodge.lama, k = u < 0.25 ? u/0.25 : u > 0.75 ? (1 - u)/0.25 : 1;
     const jauhi = (GX + gb.off >= S.pl.x ? 1 : -1)*(gb.dodge.arah ?? 1);   // dalam koordinat dunia; sx() menangani cermin
@@ -3079,7 +3098,7 @@ function drawGoblin() {
   let anim = gb.dead ? 'kena' : gb.anim, frame = gb.frame, warnK = null;
   const sp = curSprite(), alpha = gb.dead ? Math.max(0, 1 - gb.dead/1.4) : 1;
   if (gb.dead) x += gb.dead*U*1.5*(gb.balik ? -1 : 1);
-  if (S.bulan && S.mode === 'plan' && bulanSabit()) { const ub = (S.t - S.bulan.t0)/BULAN_WIND; if (ub >= -0.1 && ub < 1) { anim = 'serang'; frame = 0; } }   // wind up: cakar ditarik ke atas
+  if (S.bulan && (S.mode === 'plan' || S.mode === 'akhirWind') && bulanSabit()) { const ub = (S.t - S.bulan.t0)/BULAN_WIND; if (ub >= -0.1 && ub < 1) { anim = 'serang'; frame = 0; } }   // wind up: cakar ditarik ke atas
   const LK = S.mode === 'lunge' && S.lungeT && S.lungeT.kilat ? S.lungeT : null;
   if (LK) {
     const u = Math.min(1, S.qte.t/S.qte.dur);
